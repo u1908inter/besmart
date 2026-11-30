@@ -349,7 +349,7 @@ canvas{display:block;touch-action:none}
 .kc .ln{flex:0 0 58px;text-align:center;padding:8px 0;color:var(--bg)!important;background:var(--ink)!important;text-shadow:none}
 .kc button{margin:0;padding:8px;font-size:13px;flex:1;text-align:left}
 .kc button.cap{background:var(--ink);color:var(--bg)}
-.tapbtn{height:180px;font:400 34px var(--font)}
+.tapbtn{height:180px;font:400 34px var(--font);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .blink{animation:blink 1.1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.blink{animation:none}*{transition:none!important}}
@@ -373,7 +373,7 @@ html.smoothFont,html.smoothFont body{-webkit-font-smoothing:antialiased}
 <div id="lib" class="screen"><div id="wheel" style="display:none"></div><div class="wrap">
   <header class="libhead">
     <div class="mark" role="heading" aria-level="1">BeSmart</div>
-    <div class="tag" data-en="BMS player for your phone  VER 1.0 (1130.1732)">スマホで遊べるBMSプレイヤー　VER 1.0 (1130.1732)</div>
+    <div class="tag" data-en="BMS player for your phone  VER 1.0 (1130.2100)">スマホで遊べるBMSプレイヤー　VER 1.0 (1130.2100)</div>
   </header>
   <nav class="acts">
     <label class="ib pri" for="fileIn" data-en="Add">追加</label>
@@ -994,7 +994,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <div class="box" style="max-width:420px">
     <div style="border:2px solid var(--ink);padding:18px 16px 16px;margin-bottom:18px">
       <div class="mark" style="font-size:min(17vw,76px)" role="heading" aria-level="1">BeSmart</div>
-      <div class="hlp" style="margin:6px 0 0;font-size:13px" data-en="BMS player for your phone  VER 1.0 (1130.1732)">スマホで遊べるBMSプレイヤー　VER 1.0 (1130.1732)</div>
+      <div class="hlp" style="margin:6px 0 0;font-size:13px" data-en="BMS player for your phone  VER 1.0 (1130.2100)">スマホで遊べるBMSプレイヤー　VER 1.0 (1130.2100)</div>
     </div>
     <p style="font-size:16px;margin:0 0 22px" data-en="Tap the lanes to the music.<br>Load your own BMS / bmson songs.">音楽に合わせてレーンをタップ。<br>手持ちの BMS／bmson の曲で遊べます。</p>
     <button class="pri" id="titleStart" style="font-size:22px;padding:16px"><span data-en="START">はじめる</span><span class="blink">_</span></button>
@@ -1986,7 +1986,7 @@ function SCHEMA(){return [
   {k:'lift',t:L('判定ライン位置','Judge line height'),r:[0,50,1],f:v=>v+'%'},
  ]},
  {sec:L('判定','Timing'),items:[
-  {k:'ofs',t:L('判定タイミング','Audio offset'),r:[-400,400,1],f:v=>(v>0?'+':'')+v+'ms',h:L('音が遅れて聞こえる → プラス方向。出力先ごとに別々に保存されます。','Sound heard late → plus. Saved separately per audio output.')},
+  {k:'ofs',t:L('判定タイミング','Audio offset'),r:[-400,700,1],f:v=>(v>0?'+':'')+v+'ms',h:L('音が遅れて聞こえる → プラス方向。出力先ごとに別々に保存されます。','Sound heard late → plus. Saved separately per audio output.')},
   {k:'vofs',t:L('表示タイミング','Visual offset'),r:[-300,300,1],f:v=>(v>0?'+':'')+v+'ms',h:L('ノーツの見た目だけをずらします（プラス＝早く表示）','Shifts only the note display (plus = drawn earlier)')},
   {k:'ksMode',t:L('キー音の鳴らし方','Keysound playback'),sel:[['input',L('押した瞬間に鳴らす','On key press')],['auto',L('譜面どおり自動で鳴らす','Auto, on chart timing')]],h:L('<b>Bluetoothイヤホンでは「自動」がおすすめ</b>です。Bluetoothは音が遅れて届くため、押した瞬間に鳴らすと音がずれて聞こえます。「自動」なら曲どおりのタイミングで鳴ります（押さなくても鳴ります）。出力をBluetoothに切り替えると自動でこちらになり、スピーカー・有線に戻すと元に戻ります。','<b>Auto is recommended for Bluetooth.</b> Bluetooth audio arrives late, so sounds played on press feel off. Auto plays them on chart timing (even if you miss). Switching output to Bluetooth selects Auto; switching back restores your choice.')},
   {k:'judgeBase',t:L('判定幅の基準','Judge window basis'),sel:[['lr2',L('LR2基準（標準）','LR2 style (default)')],['beatoraja',L('beatoraja基準','beatoraja style')],['iidx',L('本家風（目安）','Arcade-like (approx.)')]],h:L('判定の幅（PGREAT・GREAT・GOOD・BADになる時間のずれ）を、どの基準に合わせるかを選びます。beatoraja基準は、譜面の判定ランク（EASY〜VERY HARD）によって幅が大きく変わります。EASYではLR2基準とほぼ同じ、VERY HARDではかなり厳しくなります。本家風は、アーケード版でよく言われている目安の幅（PGREAT ±約17ms、GREAT ±約33ms）で、譜面の判定ランクに関係なく同じ幅です。公式の数値ではありません。タッチ操作ではかなり厳しいので、キーボード・コントローラー向けです。','Choose the basis for judge windows. beatoraja style changes a lot with the chart’s judge rank: about the same as LR2 on EASY, much stricter on VERY HARD. Arcade-like uses commonly cited approximate arcade windows (PGREAT about ±17 ms, GREAT about ±33 ms), the same for every chart. These are not official figures. Very strict on touch; meant for keyboards and controllers.')},
@@ -4430,19 +4430,21 @@ $('#calBtn').onclick=()=>{
   ensureAudio();
   const sr=actx.sampleRate,b=actx.createBuffer(1,Math.floor(sr*.06),sr),d=b.getChannelData(0);
   for(let i=0;i<d.length;i++)d[i]=Math.sin(2*Math.PI*1500*i/sr)*Math.exp(-i/sr*60)*.8;
-  const period=0.6,t0=actx.currentTime+0.5;
+  const period=1.0,t0=actx.currentTime+0.5;
   cal={b,period,t0,next:0,taps:[],timer:setInterval(()=>{while(t0+cal.next*period<actx.currentTime+0.3){const s=actx.createBufferSource();s.buffer=b;s.connect(master);s.start(t0+cal.next*period);cal.next++;}},50)};
   $('#calInfo').textContent=L('音に合わせてタップ','Tap along with the sound');show('#calib',true);
 };
 $('#calTap').addEventListener('pointerdown',e=>{
   e.preventDefault();if(!cal)return;
-  const t=actx.currentTime,k=Math.round((t-cal.t0)/cal.period),d=(t-(cal.t0+k*cal.period))*1000;
-  if(k>=0&&Math.abs(d)<250)cal.taps.push(d);
+  const t=actx.currentTime;if(t<cal.t0-0.25)return;
+  // 1拍の中の位置を「早め250ms〜遅め750ms」の範囲で測る（スマホやBluetoothは300ms以上遅れることがあるため）
+  let d=(((t-cal.t0)%cal.period)+cal.period)%cal.period*1000;if(d>cal.period*1000-250)d-=cal.period*1000;
+  cal.taps.push(d);const tb=e.currentTarget;tb.style.filter='brightness(1.6)';clearTimeout(cal.fl);cal.fl=setTimeout(()=>{tb.style.filter='';},90);
   const a=cal.taps.slice(-16).sort((x,y)=>x-y),med=a.length?a[Math.floor(a.length/2)]:0;
   cal.med=Math.round(med);
   $('#calInfo').textContent=L(`${cal.taps.length} 回 ／ ズレ ${cal.med>0?'+':''}${cal.med}ms${cal.taps.length>=8?'（適用できます）':''}`,`${cal.taps.length} taps / offset ${cal.med>0?'+':''}${cal.med}ms${cal.taps.length>=8?' (ready to apply)':''}`);
 });
-$('#calApply').onclick=()=>{if(cal&&cal.taps.length>=8){S.ofs=Math.max(-400,Math.min(400,cal.med));saveS();storeOfs();syncSettings();toast(L(`判定タイミングを ${S.ofs}ms にしました`,`Audio offset set to ${S.ofs}ms`));if(calPending)$('#calClose').click();}else toast(L('8回以上タップしてください','Tap at least 8 times'));};
+$('#calApply').onclick=()=>{if(cal&&cal.taps.length>=8){S.ofs=Math.max(-400,Math.min(700,cal.med));saveS();storeOfs();syncSettings();toast(L(`判定タイミングを ${S.ofs}ms にしました`,`Audio offset set to ${S.ofs}ms`));if(calPending)$('#calClose').click();}else toast(L('8回以上タップしてください','Tap at least 8 times'));};
 $('#calClose').onclick=()=>{if(cal){clearInterval(cal.timer);cal=null;}show('#calib',false);if(calPending){const g=calPending;calPending=null;setTimeout(g,200);}};
 
 /* ---------- visual calibration ---------- */
@@ -6310,7 +6312,7 @@ function renderAdvice(R,meta){
   const adv=[];const btn=(id,t)=>`<button class="ib" data-adv="${id}" style="margin:6px 0 0">${t}</button>`;
   const d=G.dts||[];
   if(G.rate===1&&d.length>=30&&!G.practice){const s=d.slice().sort((a,b)=>a-b),med=s[Math.floor(s.length/2)];
-    if(Math.abs(med)>=12){const nv=Math.max(-400,Math.min(400,Math.round(S.ofs+med)));
+    if(Math.abs(med)>=12){const nv=Math.max(-400,Math.min(700,Math.round(S.ofs+med)));
       adv.push([med<0?L(`全体的に<b>早め</b>に押しています（平均 ${Math.round(-med)}ms）。判定タイミングを合わせると判定が良くなります。`,`You tend to press <b>early</b> (about ${Math.round(-med)} ms).`):L(`全体的に<b>遅め</b>に押しています（平均 ${Math.round(med)}ms）。判定タイミングを合わせると判定が良くなります。`,`You tend to press <b>late</b> (about ${Math.round(med)} ms).`),
         btn('ofs:'+nv,L(`判定タイミングを ${nv>0?'+':''}${nv}ms にする`,`Set timing to ${nv>0?'+':''}${nv} ms`)),3]);}}
   const c=G.chart,endT=c.endTime||(c.notes.length?c.notes[c.notes.length-1].time:1);
