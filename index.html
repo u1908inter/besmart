@@ -373,7 +373,7 @@ html.smoothFont,html.smoothFont body{-webkit-font-smoothing:antialiased}
 <div id="lib" class="screen"><div id="wheel" style="display:none"></div><div class="wrap">
   <header class="libhead">
     <div class="mark" role="heading" aria-level="1">BeSmart</div>
-    <div class="tag" data-en="BMS player for your phone  VER 1.0 (1130.2203)">スマホで遊べるBMSプレイヤー　VER 1.0 (1130.2203)</div>
+    <div class="tag" data-en="BMS player for your phone  VER 1.0 (1201.0849)">スマホで遊べるBMSプレイヤー　VER 1.0 (1201.0849)</div>
   </header>
   <nav class="acts">
     <label class="ib pri" for="fileIn" data-en="Add">追加</label>
@@ -994,7 +994,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <div class="box" style="max-width:420px">
     <div style="border:2px solid var(--ink);padding:18px 16px 16px;margin-bottom:18px">
       <div class="mark" style="font-size:min(17vw,76px)" role="heading" aria-level="1">BeSmart</div>
-      <div class="hlp" style="margin:6px 0 0;font-size:13px" data-en="BMS player for your phone  VER 1.0 (1130.2203)">スマホで遊べるBMSプレイヤー　VER 1.0 (1130.2203)</div>
+      <div class="hlp" style="margin:6px 0 0;font-size:13px" data-en="BMS player for your phone  VER 1.0 (1201.0849)">スマホで遊べるBMSプレイヤー　VER 1.0 (1201.0849)</div>
     </div>
     <p style="font-size:16px;margin:0 0 22px" data-en="Tap the lanes to the music.<br>Load your own BMS / bmson songs.">音楽に合わせてレーンをタップ。<br>手持ちの BMS／bmson の曲で遊べます。</p>
     <button class="pri" id="titleStart" style="font-size:22px;padding:16px"><span data-en="START">はじめる</span><span class="blink">_</span></button>
@@ -1409,7 +1409,14 @@ function makePlay(base,o){
   notes.forEach(n=>laneNotes[n.lane].push(n));
   mines.sort((a,b)=>a.time-b.time).forEach(m=>laneMines[m.lane].push(m));
   inv.sort((a,b)=>a.time-b.time).forEach(x=>laneInv[x.lane].push(x));
-  return Object.assign({},base,{notes,mines,laneNotes,laneMines,laneInv,arrPat:sides.map(s=>s.pat||null)});
+  let extra={};
+  if(o.noMine){mines.length=0;laneMines.forEach(a=>a.length=0);}
+  if(o.noScroll){const r=(base.mainB||base.bpm||120)/60,f=t=>t*r;
+    for(const n of notes){n.beat=n.disp=f(n.time);if(n.et!=null){n.eb=n.ed=f(n.et);}}
+    for(const m of mines){m.beat=m.disp=f(m.time);}
+    const ms=(base.measures||[]).map(m=>{const t=beatToTime(base.segs,m.beat);return Object.assign({},m,{beat:f(t),disp:f(t)});});
+    extra={segs:[{t:0,b:0,r}],segsReal:base.segs,sc:[{b:0,d:0,s:1}],measures:ms,noScroll:true};}
+  return Object.assign({},base,{notes,mines,laneNotes,laneMines,laneInv,arrPat:sides.map(s=>s.pat||null)},extra);
 }
 
 function judgeWindows(rank,defex,expand,basis,mode){
@@ -1896,7 +1903,7 @@ function toast(t,ms){const el=$('#toast');clearTimeout(toastT);const first=Strin
 /* ---------- settings ---------- */
 const DEF={gauge:'normal',gas:false,arr:'off',arr2:'off',flip:false,lnmode:'chart',autoScr:false,legacy:false,expand:false,
   hs:3,fix:'main',fhs:false,green:600,suddenOn:false,sudden:20,hiddenOn:false,hidden:15,lift:0,
-  ofs:0,vofs:0,volM:.8,volK:1,volB:1,bga:'on',bgaA:.6,laneA:.4,bgaFit:'keep',setAll:false,uiFont:'dot',bpmWarn:true,noteCol:'auto',noteEdge:false,table:'',tblMissing:true,playRate:1,arrPat:'',reduce:'off',preview:'auto',judgeBase:'lr2',scrSens:6,scrHold:90,scrRev:true,rub:true,tapAdj:true,tapOfs:{},vib:'off',wake:true,eco:false,judgeMs:true,fsDisp:'both',judgeAlg:'lowest',gasMin:'aeasy',white:true,judgeCount:true,pace:'off',ghost:'on',ghostVs:'best',recSrc:'',recoLv:'',libView:'wheel',wheelMenu:'menu',wheelFold:true,wheelGroup:true,wheelSe:true,flt:{},rnd:{src:'all',st:'all'},noteH:1,laneW:1,side:'L',edge:10,
+  ofs:0,vofs:0,volM:.8,volK:1,volB:1,bga:'on',bgaA:.6,laneA:.4,bgaFit:'keep',setAll:false,uiFont:'dot',bpmWarn:true,noteCol:'auto',noteEdge:false,noScroll:false,noMine:false,volNorm:false,rateSemi:false,hsStep:'0.25',greenStep:'10',hsAnim:0,noteA:1,barA:1,ksMiss:false,table:'',tblMissing:true,playRate:1,arrPat:'',reduce:'off',preview:'auto',judgeBase:'lr2',scrSens:6,scrHold:90,scrRev:true,rub:true,tapAdj:true,tapOfs:{},vib:'off',wake:true,eco:false,judgeMs:true,fsDisp:'both',judgeAlg:'lowest',gasMin:'aeasy',white:true,judgeCount:true,pace:'off',ghost:'on',ghostVs:'best',recSrc:'',recoLv:'',libView:'wheel',wheelMenu:'menu',wheelFold:true,wheelGroup:true,wheelSe:true,flt:{},rnd:{src:'all',st:'all'},noteH:1,laneW:1,side:'L',edge:10,
   keys:{},pad:{},sort:'title',fmode:'all',rate:1,
   preset:'',prof:null,profAuto:true,profCur:'speaker',lowProf:'speaker',fps:'auto',showFps:false,earlyGhost:true,
   lang:'auto',ksMode:'input',panel:'center',persp:false,celebrate:true,phosphor:'amber',playSkin:'crt',radarMode:'',statMode:''};
@@ -1952,17 +1959,20 @@ const ARR_OPTS=()=>[['off','OFF'],['mirror','MIRROR'],['random','RANDOM'],['rran
 function SCHEMA(){return [
  {sec:L('ゲージ・オプション','Gauge & options'),open:true,items:[
   {k:'side',t:L('スクラッチ（皿）の位置','Scratch (turntable) side'),sel:[['L',L('左','Left')],['R',L('右','Right')]],h:L('5鍵・7鍵など鍵盤が1列のモードで、スクラッチのレーンを左端か右端に置きます。','Puts the scratch lane at the left or right edge in single-side modes such as 5K and 7K.')},
-  {k:'gauge',t:L('ゲージ','Gauge'),sel:[['aeasy','ASSIST EASY'],['easy','EASY'],['normal','NORMAL'],['hard','HARD'],['exhard','EX HARD'],['hazard','HAZARD']],
+  {k:'gauge',t:L('ゲージ','Gauge'),h:L('クリアの条件になるゲージの種類です。<br>・ASSIST EASY／EASY：減りにくく、最後に一定以上残っていればクリア。<br>・NORMAL：標準。<br>・HARD／EX HARD：0%になった時点で終了しますが、最後まで残れば上のランプになります。<br>・HAZARD：BADかMISSを1回でも出すと終了。<br><b>迷ったらNORMAL</b>。クリアできない曲はEASYやASSIST EASYで。','The gauge that decides a clear.<br>• ASSIST EASY / EASY: drains slowly; clear if enough is left at the end.<br>• NORMAL: standard.<br>• HARD / EX HARD: the song ends at 0%, but surviving earns a higher lamp.<br>• HAZARD: ends on a single BAD or MISS.<br><b>If unsure, NORMAL.</b> Use EASY or ASSIST EASY for songs you cannot clear yet.'),sel:[['aeasy','ASSIST EASY'],['easy','EASY'],['normal','NORMAL'],['hard','HARD'],['exhard','EX HARD'],['hazard','HAZARD']],
    h:L('HARD以上は0%で即終了。HAZARDはBAD/MISSで即終了。','HARD and above end at 0%. HAZARD ends on any BAD/MISS.')},
-  {k:'gas',t:L('ゲージ自動降格（GAS）','Gauge auto shift (GAS)'),b:1,h:L('選んだゲージで落ちても下のゲージで続行し、最も良いランプを記録。','If you fail, continue on a lower gauge and keep the best clear.')},
+  {k:'gas',t:L('ゲージ自動降格（GAS）','Gauge auto shift (GAS)'),b:1,h:L('ONにすると、選んだゲージで0%になっても曲は止まらず、1つ下のゲージに切り替えて最後まで続けます。終わったら、残れたいちばん上のゲージのランプを記録します。<b>HARD以上で挑戦するときはONがおすすめ</b>です（途中で終わらず練習にもなります）。','When ON, failing your gauge does not stop the song: it continues on the next lower gauge and records the best lamp you survived with. <b>Recommended ON when playing HARD or above</b> — you still get to practise the whole song.')},
   {k:'gasMin',show:()=>!!S.gas,t:L('自動降格の下限','GAS lowest gauge'),sel:[['aeasy','ASSIST EASY'],['easy','EASY'],['normal','NORMAL'],['hard','HARD'],['exhard','EX HARD']],h:L('自動降格でここまで下がったら、それより下には下がりません。','GAS will not shift below this gauge.')},
   {k:'arr',t:L('配置（1P）','Arrangement (1P)'),sel:ARR_OPTS(),h:L('MIRROR＝左右反転／RANDOM＝鍵盤を並べ替え／R-RANDOM＝鍵盤を回転／S-RANDOM＝ノーツ毎にランダム／H-RANDOM＝縦連を避けたS-RANDOM／ALL-SCRATCH＝空いているときノーツを皿へ／SPIRAL＝回転が小節ごとにずれていく／RANDOM-EX＝皿も含めて並べ替え','MIRROR flips the keys / RANDOM shuffles keys / R-RANDOM rotates keys / S-RANDOM randomizes each note / H-RANDOM is S-RANDOM avoiding jacks / ALL-SCRATCH moves notes to the scratch when free / SPIRAL rotation shifts every bar / RANDOM-EX shuffles including the scratch')},
   {k:'arrPat',show:()=>S.arr==='custom'||S.arr2==='custom',t:L('並びの指定','Pattern'),txt:'1234567',h:L('「RANDOM（並びを指定）」のときの鍵盤の並びを、左から順に元の鍵盤の番号で入力します（例：7654321＝MIRROR）。RANDOMで遊んだあとのリザルトに、その回の並びが表示されます。','For “RANDOM (set pattern)”: the original key numbers from left to right (e.g. 7654321 = MIRROR). The result screen shows the pattern each RANDOM play used.')},
-  {k:'arr2',show:hasDP,t:L('配置（2P側・DP）','Arrangement (2P side)'),sel:ARR_OPTS()},
-  {k:'flip',show:hasDP,t:L('FLIP（DPの左右入替）','FLIP (swap DP sides)'),b:1},
-  {k:'lnmode',t:L('ロングノート','Long notes'),sel:[['chart',L('譜面の指定に従う','Chart default')],['ln',L('終点判定なし','No release judge')],['cn',L('離す判定あり','Release judged')],['hcn',L('押し続け必須','Must keep holding')]]},
+  {k:'arr2',show:hasDP,t:L('配置（2P側・DP）','Arrangement (2P side)'),h:L('DP（両手で遊ぶ10鍵・14鍵）の右側（2P側）の配置です。選べる内容は1P側と同じです。<b>迷ったらOFF</b>。','Arrangement for the right (2P) side in DP (10/14 keys). Same choices as the 1P side. <b>If unsure, OFF.</b>'),sel:ARR_OPTS()},
+  {k:'flip',show:hasDP,t:L('FLIP（DPの左右入替）','FLIP (swap DP sides)'),h:L('DPで、左右の鍵盤をまるごと入れ替えます。右手と左手の担当を逆にしたいときに使います。','In DP, swaps the left and right halves so your hands trade parts.'),b:1},
+  {k:'lnmode',t:L('ロングノート','Long notes'),h:L('ロングノート（押し続けるノーツ）の判定のしかたです。<br>・譜面の指定に従う：譜面に書かれた種類で遊びます（<b>おすすめ</b>）。<br>・終点判定なし（LN）：始点だけ判定。終わりで早く離しても大丈夫。<br>・離す判定あり（CN）：終わりで離すタイミングも判定します。<br>・押し続け必須（HCN）：押していない間はゲージが減り続けます。','How long notes are judged.<br>• Chart default (<b>recommended</b>): use what the chart specifies.<br>• No release judge (LN): only the start is judged.<br>• Release judged (CN): the release timing is judged too.<br>• Must keep holding (HCN): the gauge drains while you are not holding.'),sel:[['chart',L('譜面の指定に従う','Chart default')],['ln',L('終点判定なし','No release judge')],['cn',L('離す判定あり','Release judged')],['hcn',L('押し続け必須','Must keep holding')]]},
   {k:'reduce',t:L('鍵盤を減らす','Fewer keys'),sel:[['off','OFF'],['5k',L('7鍵→5鍵','7K → 5K')],['4k',L('4鍵にする（7鍵・5鍵）','4 keys (from 7K/5K)')]],h:L('7鍵・5鍵の譜面を少ない鍵盤に変換して遊びます。置けないノーツは音だけ鳴ります。変換したプレイは、通常の記録とは別に「4K」「5K」のランプとして記録され、曲一覧に表示されます。','Converts 7K/5K charts to fewer keys. Notes that cannot be placed only play their sound. Converted plays are saved separately as “4K” / “5K” lamps shown in the song list.')},
-  {k:'playRate',t:L('再生速度','Playback speed'),r:[0.5,2,0.05],f:v=>'×'+v.toFixed(2),h:L('曲全体の速さを変えます（音の高さも変わります）。×1.00以外のプレイはスコア・ランプを記録しません。','Changes the speed of the whole song (pitch changes too). Plays at a speed other than ×1.00 are not recorded.')},
+  {k:'noScroll',t:L('スピード変化をなくす','Constant scroll'),h:L('曲の途中でBPMが変わったり、ノーツが止まったり（STOP）しても、<b>ノーツの流れる速さを一定</b>にします。速さの変化で見失いやすい曲の練習に。判定のタイミングは変わりません。使うとクリアランプはASSIST CLEARになります。','Keeps the <b>scroll speed constant</b> even when the BPM changes or stops occur. Useful for practising songs with tricky speed changes. Timing is unchanged. The clear lamp becomes ASSIST CLEAR.'),b:1},
+  {k:'noMine',t:L('地雷をなくす','No mines'),h:L('地雷ノーツ（押すとゲージが減るノーツ）を取り除きます。使うとクリアランプはASSIST CLEARになります。','Removes mine notes (notes that hurt the gauge when pressed). The clear lamp becomes ASSIST CLEAR.'),b:1},
+  {k:'rateSemi',t:L('再生速度を半音単位で変える（FREQ）','Change speed in semitones (FREQ)'),b:1,h:L('ONにすると「再生速度」を半音（音階の1つ分）ずつ、−12〜+12で変えられます。BeSmartの再生速度は音の高さも一緒に変わるので、半音単位にすると曲のキーがきれいにずれて聞きやすくなります。<b>迷ったらOFF</b>のままで大丈夫です。','When ON, “Playback speed” moves in semitones from −12 to +12. Speed changes also change pitch, so semitone steps keep the music in tune. <b>If unsure, leave OFF.</b>')},
+  {k:'playRate',t:L('再生速度','Playback speed'),r:S.rateSemi?[-12,12,1]:[0.5,2,0.05],get:()=>S.rateSemi?Math.round(12*Math.log2(+S.playRate||1)):(+S.playRate||1),set:v=>{S.playRate=S.rateSemi?+Math.pow(2,v/12).toFixed(4):v;},f:v=>S.rateSemi?`${v>0?'+':''}${v}${L('半音','st')}（×${Math.pow(2,v/12).toFixed(2)}）`:'×'+(+v).toFixed(2),h:L('曲全体の速さを変えます。BeSmartでは<b>音の高さも一緒に変わります</b>（速くすると高く、遅くすると低く）。苦手な曲をゆっくり練習したいときに。×1.00以外のプレイはスコア・ランプを記録しません。<b>ふだんは×1.00</b>。','Changes the speed of the whole song. In BeSmart <b>the pitch changes too</b> (faster = higher). Handy for slow practice. Plays at anything other than ×1.00 are not recorded. <b>Normally ×1.00.</b>')},
  ]},
  {sec:L('曲選択','Song select'),items:[
   {k:'libView',t:L('曲選択の画面','Song select style'),sel:[['wheel',L('ホイール（本家風・標準）','Wheel (arcade style, default)')],['list',L('リスト','List')]],h:L('「ホイール」は、選んだ曲の情報を大きく表示し、曲名の帯を上下に回して選ぶ、アーケードの音ゲー風の画面です。上下で曲、左右で同じ曲の難易度を切り替えます。','“Wheel” shows the selected song large and scrolls a wheel of titles, like arcade rhythm games. Up/down picks a song; left/right switches difficulty.')},
@@ -1973,51 +1983,57 @@ function SCHEMA(){return [
   {k:'preview',t:L('曲のプレビュー','Song preview'),sel:[['auto',L('自動（なければ盛り上がりを再生）','Auto (busiest part if none)')],['file',L('プレビュー音源があるときだけ','Only with a preview file')],['off','OFF']],h:L('曲の詳細を開くと試聴が流れます。プレビュー音源がない曲は、譜面のいちばん盛り上がる約20秒を自動で選んで再生します。','Plays a preview when you open a song. Songs without a preview file play the busiest ~20 seconds of the chart.')},
  ]},
  {sec:L('アシスト','Assist'),items:[
-  {k:'autoScr',t:L('オートスクラッチ','Auto scratch'),b:1},{k:'legacy',t:L('ロングノートを通常ノーツに','Long notes as normal notes'),b:1},{k:'expand',t:L('判定幅拡大','Wider timing window'),b:1},
+  {k:'autoScr',t:L('オートスクラッチ','Auto scratch'),h:L('スクラッチ（皿）のノーツを自動で処理します。鍵盤だけに集中して練習したいときに。使うとクリアランプはASSIST CLEARになります。','Plays scratch notes for you so you can focus on the keys. The clear lamp becomes ASSIST CLEAR.'),b:1},{k:'legacy',t:L('ロングノートを通常ノーツに','Long notes as normal notes'),h:L('ロングノートを、始点だけの普通のノーツとして扱います（押し続けなくてよくなります）。使うとクリアランプはASSIST CLEARになります。','Treats long notes as normal notes (no holding needed). The clear lamp becomes ASSIST CLEAR.'),b:1},{k:'expand',t:L('判定幅拡大','Wider timing window'),h:L('判定の幅を広げて、少しずれてもGREATやGOODになりやすくします。タイミングに慣れるまでの練習に。使うとクリアランプはASSIST CLEARになります。','Widens the timing windows so slightly off hits still score. Good while getting used to timing. The clear lamp becomes ASSIST CLEAR.'),b:1},
   {hint:L('アシストや、配置の H-RANDOM・ALL-SCRATCH・SPIRAL・RANDOM-EX を使うと、クリアランプは ASSIST CLEAR になります。','Assists, and the H-RANDOM / ALL-SCRATCH / SPIRAL / RANDOM-EX arrangements, limit the clear lamp to ASSIST CLEAR.')}
  ]},
  {sec:L('スピード・レーンカバー','Speed & lane cover'),items:[
   {k:'hs',show:()=>!S.fhs,t:L('スピード','Speed'),r:[0.5,10,0.25],f:v=>v.toFixed(2),h:L('<b>はじめは「少し速め」がおすすめ</b>です。遅すぎるとノーツが詰まって重なり、どれを押すか見分けにくくなります。少し速いほうがノーツの間隔が広がって読みやすく、タイミングも合わせやすくなります。目安は表示時間で500〜700ms。「表示時間を固定（FLOATING）」がONのときは、下の表示時間で速さが決まります。','<b>Start a little fast.</b> Too slow and notes bunch up and overlap; a bit faster spreads them out so they are easier to read and time. Aim for 500–700 ms visible time. With FLOATING on, the visible time below sets the speed.')},
-  {k:'fix',t:L('スピード基準BPM','Speed reference BPM'),sel:[['off',L('OFF（BPMに比例）','Off (scales with BPM)')],['main',L('最も長いBPM','Main BPM')],['start',L('開始BPM','Start BPM')],['max',L('最大BPM','Max BPM')],['min',L('最小BPM','Min BPM')]]},
+  {k:'fix',t:L('スピード基準BPM','Speed reference BPM'),h:L('スピードを決める基準のBPMです。BPMが変わる曲で、どの速さに合わせて見やすくするかを選びます。<br>・OFF：BPMに比例（速い曲ほど速く流れる）。<br>・最も長いBPM：曲の大部分の速さに合わせます（<b>おすすめ</b>）。<br>・開始／最大／最小BPM：それぞれの速さに合わせます。<br>「表示時間を固定（FLOATING）」と組み合わせると、どの曲でも同じ見え方になります。','Which BPM the speed is based on, for songs that change BPM.<br>• Off: scales with BPM (faster songs scroll faster).<br>• Main BPM (<b>recommended</b>): matches the BPM used for most of the song.<br>• Start / Max / Min BPM: matches that BPM.<br>Combine with FLOATING for a consistent look across songs.'),sel:[['off',L('OFF（BPMに比例）','Off (scales with BPM)')],['main',L('最も長いBPM','Main BPM')],['start',L('開始BPM','Start BPM')],['max',L('最大BPM','Max BPM')],['min',L('最小BPM','Min BPM')]]},
   {k:'fhs',t:L('表示時間を固定（FLOATING）','Keep visible time constant (FLOATING)'),b:1,h:L('<b>おすすめはON</b>。ノーツが画面に見えている時間（表示時間）を決めておくと、スピードを自動で計算します。<br>・BPMが速い曲でも遅い曲でも、ノーツが落ちてくる速さの感覚が同じなので、曲ごとにスピードを合わせ直さなくてよい<br>・レーンカバー（SUDDEN）を動かしても見える時間が変わらないので、目が慣れたリズムのまま叩ける<br>・「いつも600msで遊ぶ」のように、自分の基準を1つの数字で覚えられる','<b>Recommended: on.</b> You set how long notes stay visible and the speed is calculated for you.<br>• Fast and slow BPM songs feel the same, so no re-tuning per song<br>• Moving the lane cover keeps the visible time, so your eyes stay used to it<br>• Your preference becomes one number, e.g. “always 600 ms”')},
   {k:'green',show:()=>!!S.fhs,t:L('表示時間','Visible time'),r:[150,2000,10],f:v=>v+'ms',h:L('ノーツが上に出てから判定ラインに届くまでの時間です。<b>小さいほど速く</b>なります。はじめての人は600〜700ms、慣れてきたら500ms前後が目安。遅く感じるより「少し速いかな」くらいのほうが、ノーツの間隔が開いて叩きやすくなります。','Time from a note appearing to reaching the judge line. <b>Smaller = faster.</b> Beginners: 600–700 ms; later around 500 ms. Slightly fast is easier than slow because notes are spread out.')},
-  {k:'suddenOn',hide:1,t:L('上カバー','Top cover'),b:1},{k:'sudden',t:L('上カバー','Top cover'),r:[0,80,1],f:v=>v?v+'%':'OFF',get:()=>S.suddenOn?S.sudden:0,set:v=>{S.suddenOn=v>0;if(v>0)S.sudden=v;},also:['suddenOn'],h:L('レーンの上側を隠して、ノーツが見える範囲を狭めます。0でOFFです。','Hides the top of the lanes. 0 = off.')},
-  {k:'hiddenOn',hide:1,t:L('下カバー','Bottom cover'),b:1},{k:'hidden',t:L('下カバー','Bottom cover'),r:[0,60,1],f:v=>v?v+'%':'OFF',get:()=>S.hiddenOn?S.hidden:0,set:v=>{S.hiddenOn=v>0;if(v>0)S.hidden=v;},also:['hiddenOn'],h:L('判定ラインの手前を隠します。0でOFFです。','Hides the lanes just above the judge line. 0 = off.')},
-  {k:'lift',t:L('判定ライン位置','Judge line height'),r:[0,50,1],f:v=>v+'%'},
+  {k:'suddenOn',hide:1,t:L('上カバー','Top cover'),b:1},{k:'sudden',t:L('上カバー','Top cover'),r:[0,80,1],f:v=>v?v+'%':'OFF',get:()=>S.suddenOn?S.sudden:0,set:v=>{S.suddenOn=v>0;if(v>0)S.sudden=v;},also:['suddenOn'],h:L('レーンの上側を隠して、ノーツが見える範囲を狭めます。0でOFF。ノーツが多すぎて目が追いつかないときに、見る範囲を減らすと読みやすくなることがあります。','Hides the top of the lanes to narrow what you see; 0 = off. Seeing less can make dense charts easier to read.')},
+  {k:'hiddenOn',hide:1,t:L('下カバー','Bottom cover'),b:1},{k:'hidden',t:L('下カバー','Bottom cover'),r:[0,60,1],f:v=>v?v+'%':'OFF',get:()=>S.hiddenOn?S.hidden:0,set:v=>{S.hiddenOn=v>0;if(v>0)S.hidden=v;},also:['hiddenOn'],h:L('判定ラインの手前を隠します。0でOFF。上級者向けの見え方の調整です。<b>ふだんはOFF</b>。','Hides the part just above the judge line; 0 = off. An advanced visual option. <b>Normally off.</b>')},
+  {k:'lift',t:L('判定ライン位置','Judge line height'),h:L('判定ラインを画面の下から持ち上げます。0%がいちばん下です。指で画面の下のほうが押しにくいときや、ノーツをもう少し早めに見たいときに上げます。<b>はじめは0〜10%</b>。','Raises the judge line from the bottom. 0% is the very bottom. Raise it if the bottom of the screen is hard to reach. <b>Start at 0–10%.</b>'),r:[0,50,1],f:v=>v+'%'},
+  {k:'hsStep',show:()=>!S.fhs,t:L('スピードを変える刻み','Speed step'),h:L('曲の途中で上下にドラッグしたり、キーボードの↑↓でスピードを変えたときの、1回で変わる量です。細かく合わせたい人は0.1、すばやく大きく変えたい人は0.5や1.0。<b>迷ったら0.25</b>。','How much the speed changes per step when you drag or press ↑/↓ during play. 0.1 for fine control, 0.5–1.0 for quick big changes. <b>If unsure, 0.25.</b>'),sel:[['0.1','0.1'],['0.25','0.25'],['0.5','0.5'],['1','1.0']]},
+  {k:'greenStep',show:()=>!!S.fhs,t:L('表示時間を変える刻み','Visible time step'),h:L('「表示時間を固定（FLOATING）」のとき、プレイ中に表示時間を変える1回分の量です。<b>迷ったら10ms</b>。','Step size for changing the visible time during play when FLOATING is on. <b>If unsure, 10 ms.</b>'),sel:[['5','5ms'],['10','10ms'],['20','20ms'],['50','50ms']]},
+  {k:'hsAnim',t:L('スピード変更のアニメーション','Speed change animation'),h:L('プレイ中にスピードを変えたとき、急に切り替えずに、なめらかに速さを変えます。数字はかかる時間の目安です。0でOFF（すぐ切り替わる）。急に変わると見失いやすい人は100〜200msがおすすめです。','Smoothly animates speed changes during play instead of jumping. The value is roughly how long the change takes; 0 = off. 100–200 ms helps if sudden jumps make you lose track.'),r:[0,500,10],f:v=>v?v+'ms':'OFF'},
  ]},
  {sec:L('判定','Timing'),items:[
-  {k:'ofs',t:L('判定タイミング','Audio offset'),r:[-400,700,1],f:v=>(v>0?'+':'')+v+'ms',h:L('音が遅れて聞こえる → プラス方向。出力先ごとに別々に保存されます。','Sound heard late → plus. Saved separately per audio output.')},
-  {k:'vofs',t:L('表示タイミング','Visual offset'),r:[-300,300,1],f:v=>(v>0?'+':'')+v+'ms',h:L('ノーツの見た目だけをずらします（プラス＝早く表示）','Shifts only the note display (plus = drawn earlier)')},
+  {k:'ofs',t:L('判定タイミング','Audio offset'),r:[-400,700,1],f:v=>(v>0?'+':'')+v+'ms',h:L('ノーツを押したときの判定のずれを補正します。<b>音が遅れて聞こえる → プラス方向</b>。Bluetoothイヤホンなどは+100〜+300msくらいになることがあります。手で合わせるより、下の「自動調整（音）」で測るのがおすすめです。出力先（スピーカー・Bluetoothなど）ごとに別々に保存されます。','Corrects the timing of your hits. <b>Sound arrives late → plus.</b> Bluetooth earphones can need +100 to +300 ms. Measuring with “Calibration (audio)” is recommended. Saved separately per output.')},
+  {k:'vofs',t:L('表示タイミング','Visual offset'),r:[-300,300,1],f:v=>(v>0?'+':'')+v+'ms',h:L('ノーツの見た目の位置だけをずらします（プラス＝早く表示）。判定のタイミングは変わりません。音には合っているのに、ノーツが判定ラインに重なって見える瞬間とずれるときに使います。下の「自動調整（見た目）」で測れます。','Shifts only where notes are drawn (plus = earlier). Timing is unchanged. Use it when hits sound right but the notes look early or late. Measure with “Calibration (visual)”.')},
   {k:'ksMode',t:L('キー音の鳴らし方','Keysound playback'),sel:[['input',L('押した瞬間に鳴らす','On key press')],['auto',L('譜面どおり自動で鳴らす','Auto, on chart timing')]],h:L('<b>Bluetoothイヤホンでは「自動」がおすすめ</b>です。Bluetoothは音が遅れて届くため、押した瞬間に鳴らすと音がずれて聞こえます。「自動」なら曲どおりのタイミングで鳴ります（押さなくても鳴ります）。出力をBluetoothに切り替えると自動でこちらになり、スピーカー・有線に戻すと元に戻ります。','<b>Auto is recommended for Bluetooth.</b> Bluetooth audio arrives late, so sounds played on press feel off. Auto plays them on chart timing (even if you miss). Switching output to Bluetooth selects Auto; switching back restores your choice.')},
+  {k:'ksMiss',show:()=>S.ksMode!=='auto',t:L('押しそびれたノーツのキー音も鳴らす','Play keysounds of missed notes'),h:L('「押した瞬間に鳴らす」のとき、押しそびれたノーツや遅れて押したノーツのキー音も、譜面のタイミングで鳴らします。メロディが途切れにくくなります。','With “On key press”, also plays the keysounds of notes you miss or hit late, at chart timing, so the melody does not drop out.'),b:1},
   {k:'judgeBase',t:L('判定幅の基準','Judge window basis'),sel:[['lr2',L('LR2基準（標準）','LR2 style (default)')],['beatoraja',L('beatoraja基準','beatoraja style')],['iidx',L('本家風（目安）','Arcade-like (approx.)')]],h:L('判定の幅（PGREAT・GREAT・GOOD・BADになる時間のずれ）を、どの基準に合わせるかを選びます。beatoraja基準は、譜面の判定ランク（EASY〜VERY HARD）によって幅が大きく変わります。EASYではLR2基準とほぼ同じ、VERY HARDではかなり厳しくなります。本家風は、アーケード版でよく言われている目安の幅（PGREAT ±約17ms、GREAT ±約33ms）で、譜面の判定ランクに関係なく同じ幅です。公式の数値ではありません。タッチ操作ではかなり厳しいので、キーボード・コントローラー向けです。','Choose the basis for judge windows. beatoraja style changes a lot with the chart’s judge rank: about the same as LR2 on EASY, much stricter on VERY HARD. Arcade-like uses commonly cited approximate arcade windows (PGREAT about ±17 ms, GREAT about ±33 ms), the same for every chart. These are not official figures. Very strict on touch; meant for keyboards and controllers.')},
   {k:'judgeAlg',t:L('判定アルゴリズム','Judge algorithm'),sel:[['lowest',L('LOWEST（手前のノーツを優先）','LOWEST (earliest note first)')],['combo',L('COMBO（コンボがつながる方を優先）','COMBO (keep the combo)')],['duration',L('DURATION（タイミングが近い方を優先）','DURATION (closest timing)')]],h:L('ノーツが密集していて、1回押したときに複数のノーツが判定の範囲に入る場合、どれを判定するかを決めます。','Decides which note a press hits when several notes are within the timing window.')},
  ]},
  {sec:L('プレイ中の表示','Play display'),items:[
-  {k:'fsDisp',t:L('FAST/SLOW表示','FAST/SLOW display'),sel:[['both',L('FAST/SLOW＋ズレ(ms)','FAST/SLOW + ms')],['text',L('FAST/SLOWのみ','FAST/SLOW only')],['ms',L('ズレ(ms)のみ','ms only')],['off','OFF']]},{k:'judgeCount',t:L('判定カウントを表示','Show judge counts'),b:1},{k:'white',t:L('白数字（上カバーの量）を表示','Show white number (top cover)'),b:1},
-  {k:'pace',t:L('ペースメーカー','Pacemaker'),sel:[['off','OFF'],['best',L('自己ベスト','Personal best')],['max','MAX'],['aaa','AAA'],['aa','AA'],['a','A']]},
+  {k:'fsDisp',t:L('FAST/SLOW表示','FAST/SLOW display'),h:L('判定の下に、早かったか（FAST）遅かったか（SLOW）と、ずれの大きさ（ms）を表示します。タイミングの癖を直したいときは「FAST/SLOW＋ズレ」がおすすめです。','Shows whether each hit was early (FAST) or late (SLOW), and by how many ms. “FAST/SLOW + ms” is best for fixing timing habits.'),sel:[['both',L('FAST/SLOW＋ズレ(ms)','FAST/SLOW + ms')],['text',L('FAST/SLOWのみ','FAST/SLOW only')],['ms',L('ズレ(ms)のみ','ms only')],['off','OFF']]},{k:'judgeCount',t:L('判定カウントを表示','Show judge counts'),h:L('プレイ中に、PGREAT・GREAT・GOOD・BAD・POORの数を画面の端に表示します。','Shows running counts of PGREAT / GREAT / GOOD / BAD / POOR during play.'),b:1},{k:'white',t:L('白数字（上カバーの量）を表示','Show white number (top cover)'),h:L('上カバーの量を、白い数字で表示します。カバーの量を毎回そろえたい人向けです。','Shows the top-cover amount as a white number, for keeping it consistent.'),b:1},
+  {k:'pace',t:L('ペースメーカー','Pacemaker'),h:L('目標のスコアとの差を、プレイ中に表示します。自己ベストやAAA・AAなどのランクと比べて、今どれくらいのペースかがわかります。','Shows your score difference from a target (personal best, AAA, AA …) during play.'),sel:[['off','OFF'],['best',L('自己ベスト','Personal best')],['max','MAX'],['aaa','AAA'],['aa','AA'],['a','A']]},
   {k:'ghost',t:L('ゴースト','Ghost'),sel:[['off','OFF'],['on',L('スコア差','Score gap')],['lane',L('スコア差＋レーン','Gap + lanes')]],h:L('自己ベストのリプレイと同時に競います。スコア差を判定の下に表示し、リザルトで勝敗を出します。「＋レーン」はゴーストが押したレーンを判定ラインの上に半透明で表示します（通常プレイで、自己ベストのリプレイがある曲のみ）','Race your best replay: the score gap shows under the judgement and the result says WIN or LOSE. Gap + lanes also marks where the ghost pressed (normal plays with a saved best replay only)')},
   {k:'bpmWarn',t:L('速さが変わる前に予告','Warn before speed changes'),b:1,h:L('BPMが大きく変わる場所や、ノーツが止まる場所（STOP）の少し前に、画面に予告を出します。','Shows a notice shortly before big BPM changes and stops.')},
   {k:'noteCol',t:L('ノーツの色','Note colors'),sel:[['auto',L('テーマに合わせる','Match theme')],['classic',L('白・青・赤（定番）','White/blue/red (classic)')],['cb',L('色覚に配慮した配色','Color-blind friendly')],['mono',L('白黒（形で見る）','Monochrome')]],h:L('ノーツの色だけを変えます。「色覚に配慮した配色」は、赤と緑の区別がつきにくい方でも見分けやすい組み合わせ（白・空色・橙）です。','Changes only note colors. Color-blind friendly uses white / sky blue / orange.')},
   {k:'noteEdge',t:L('ノーツに縁どり','Note outlines'),b:1,h:L('ノーツのまわりに黒い縁をつけて、BGAや明るい背景の上でも見やすくします。','Adds a dark outline so notes stand out over BGA or bright themes.')},
   {k:'earlyGhost',t:L('早押しで消えたノーツを薄く残す','Keep early-hit notes faintly'),b:1,h:L('早く押しすぎてBAD・GOODになったノーツを、判定ラインに届くまで薄く表示します。判定は変わりません。リズムの目印が急になくならないので、立て直しやすくなります。','Notes hit too early (BAD/GOOD) stay faintly visible until they reach the line. Judgement is unchanged.')},
-  {k:'celebrate',t:L('フルコンボ演出','Full combo effect'),b:1},
+  {k:'noteA',t:L('ノーツの濃さ','Note opacity'),h:L('ノーツの濃さ（透明度）です。下げると後ろのBGAやレーンが透けて見えます。<b>ふだんは100%</b>。','Note opacity. Lower it to see the BGA through the notes. <b>Normally 100%.</b>'),r:[0.2,1,0.05],f:v=>Math.round(v*100)+'%'},
+  {k:'barA',t:L('小節線の濃さ','Bar line opacity'),h:L('小節の区切りを示す横線の濃さです。0%で表示しません。リズムの目安にしたい人は濃く、すっきりさせたい人は薄くします。','Opacity of the bar lines; 0% hides them. Darker helps you count measures; lighter looks cleaner.'),r:[0,1,0.05],f:v=>v?Math.round(v*100)+'%':'OFF'},
+  {k:'celebrate',t:L('フルコンボ演出','Full combo effect'),h:L('フルコンボしたときに、画面に演出を出します。','Shows an effect when you get a full combo.'),b:1},
  ]},
  {sec:L('画面・BGA','Screen & BGA'),items:[
   {k:'fps',t:L('フレームレート','Frame rate'),sel:[['auto',L('自動（画面の最大）','Auto (display max)')],['120','120fps'],['60','60fps'],['30',L('30fps（省電力）','30fps (battery saver)')]],h:L('判定は音の時計とタッチの瞬間で行うので、fpsを下げても判定の精度は変わりません。','Judging uses the audio clock and touch time, so lowering fps does not affect accuracy.')},
-  {k:'showFps',t:L('FPSを表示','Show FPS'),b:1},
+  {k:'showFps',t:L('FPSを表示','Show FPS'),h:L('画面の隅に、今の描画の速さ（fps）を表示します。動きが重いと感じたときの確認用です。','Shows the current frame rate in a corner, for checking performance.'),b:1},
   {hint:'<span id="hzInfo">'+L('画面の更新頻度を測定中…','Measuring refresh rate…')+'</span>'},
-  {k:'bga',t:'BGA',sel:[['on',L('表示','Show')],['off',L('非表示','Hide')]]},
-  {k:'bgaFit',show:()=>S.bga!=='off',t:L('BGAの表示サイズ','BGA size'),sel:[['keep',L('縦横比を保つ','Keep aspect')],['full',L('引き伸ばす','Stretch to fill')],['int',L('整数倍（ドットをくっきり）','Integer scale (crisp pixels)')]]},
+  {k:'bga',t:'BGA',h:L('曲に入っている背景の画像・動画（BGA）を表示するかどうかです。端末が重いときは非表示にすると軽くなります。','Whether to show the song’s background images/videos (BGA). Hiding it can help slow devices.'),sel:[['on',L('表示','Show')],['off',L('非表示','Hide')]]},
+  {k:'bgaFit',show:()=>S.bga!=='off',t:L('BGAの表示サイズ','BGA size'),h:L('BGAの表示のしかたです。<br>・縦横比を保つ：元の形のまま（<b>おすすめ</b>）。<br>・引き伸ばす：画面いっぱいに広げます。<br>・整数倍：昔のドット絵のBGAを、にじませずくっきり表示します。','How the BGA is scaled.<br>• Keep aspect (<b>recommended</b>).<br>• Stretch to fill.<br>• Integer scale: crisp pixels for old low-resolution BGAs.'),sel:[['keep',L('縦横比を保つ','Keep aspect')],['full',L('引き伸ばす','Stretch to fill')],['int',L('整数倍（ドットをくっきり）','Integer scale (crisp pixels)')]]},
   {k:'laneA',t:L('レーン背景の濃さ','Lane background opacity'),r:[0,1,0.05],f:v=>Math.round(v*100)+'%',h:L('下げるとレーンの後ろのBGAが透けて見えます。縦画面でBGAを見たいときに。','Lower it to see the BGA behind the lanes (useful in portrait).')},
   {k:'bgaA',show:()=>S.bga!=='off',t:L('BGAの明るさ','BGA brightness'),r:[0.1,1,0.05],f:v=>Math.round(v*100)+'%',h:L('レーンの後ろに表示するBGAの明るさです。','Brightness of the BGA shown behind the lanes.')},
-  {k:'persp',t:L('レーンを立体表示','3D lane view'),b:1},
-  {k:'panel',t:L('レーンの位置（横画面）','Lane position (landscape)'),sel:[['center',L('中央','Center')],['left',L('左','Left')],['right',L('右','Right')]]},
-  {k:'noteH',t:L('ノーツの太さ','Note thickness'),r:[0.5,2.5,0.1],f:v=>'×'+v.toFixed(1)},
-  {k:'laneW',t:L('レーン幅','Lane width'),r:[0.5,1,0.05],f:v=>Math.round(v*100)+'%'},
+  {k:'persp',t:L('レーンを立体表示','3D lane view'),h:L('レーンを奥から手前に向かって立体的に表示します。アーケードの雰囲気が好きな人向けの見た目の設定です。判定は変わりません。','Draws the lanes in 3D perspective, arcade style. Visual only.'),b:1},
+  {k:'panel',t:L('レーンの位置（横画面）','Lane position (landscape)'),h:L('横画面のとき、レーンを画面の中央・左・右のどこに置くかです。','Where the lanes sit in landscape: centre, left or right.'),sel:[['center',L('中央','Center')],['left',L('左','Left')],['right',L('右','Right')]]},
+  {k:'noteH',t:L('ノーツの太さ','Note thickness'),h:L('ノーツの縦の太さです。細いとタイミングが見やすく、太いと見落としにくくなります。','Note thickness. Thinner shows timing precisely; thicker is harder to miss.'),r:[0.5,2.5,0.1],f:v=>'×'+v.toFixed(1)},
+  {k:'laneW',t:L('レーン幅','Lane width'),h:L('レーン全体の横幅です。狭くすると目の移動が少なくなり、広くすると押しやすくなります。スマホでは<b>広め（90〜100%）がおすすめ</b>です。','Overall lane width. Narrower means less eye movement; wider is easier to hit. <b>90–100% is recommended on phones.</b>'),r:[0.5,1,0.05],f:v=>Math.round(v*100)+'%'},
  ]},
  {sec:L('難易度表','Difficulty tables'),items:[{hint:'<div id="tblBox"></div>'}]},
  {sec:L('スマホ・コントローラー','Phone & controller'),items:[
-  {k:'edge',dev:'touch',t:L('境目の同時押し','Edge double-press'),r:[0,45,5],f:v=>v?v+'%':'OFF',h:L('レーンの境目付近を押すと1本の指で両隣を同時押し。','Pressing near a lane boundary presses both neighbours with one finger.')},
+  {k:'edge',dev:'touch',t:L('境目の同時押し','Edge double-press'),r:[0,45,5],f:v=>v?v+'%':'OFF',h:L('レーンとレーンの境目の近くを押したとき、1本の指で両隣の鍵盤を同時に押したことにします。数字はその範囲（レーン幅に対する割合）です。同時押しが多い曲で楽になります。0でOFF。','Pressing near a lane boundary presses both neighbouring keys with one finger. The value is the size of that zone (% of a lane). Helps with chords. 0 = off.')},
   {k:'scrSens',dev:'pad',t:L('コントローラーの皿の感度','Turntable sensitivity'),r:[1,10,1],f:v=>String(v),h:L('専用コントローラーのターンテーブル（アナログスクラッチ）が、どれだけ回したら反応するかです。数字が大きいほど、少し回しただけで反応します。反応しにくいときは上げ、触れただけで反応してしまうときは下げてください。','How far the controller turntable (analog scratch) must turn to register. Higher reacts to smaller movements.')},
   {k:'scrHold',dev:'pad',t:L('皿を止めてから離すまで','Turntable release time'),r:[30,200,10],f:v=>v+'ms',h:L('ターンテーブルの回転が止まってから、押していない状態に戻るまでの時間です。短いと細かい連続スクラッチに強く、長いと回しっぱなしのスクラッチ（長いスクラッチ）が切れにくくなります。','Time from when the turntable stops until the scratch is released. Shorter suits quick repeated scratches; longer keeps long scratches from cutting out.')},
   {k:'scrRev',dev:'pad',t:L('皿の逆回転で新しい入力','Reverse turn = new scratch'),b:1,h:L('ターンテーブルを回す向きを変えたとき、新しいスクラッチとして判定します（往復の連続スクラッチ向け）。','Treats changing the turning direction as a new scratch (for back-and-forth scratches).')},
@@ -2025,28 +2041,29 @@ function SCHEMA(){return [
   {k:'tapAdj',dev:'touch',t:L('タップ位置の補正','Tap position correction'),b:1,h:L('ノーツを叩いた位置を覚えて、レーンの境目をあなたの押し方に合わせて少しずつずらします（最大でレーン幅の3割）。','Learns where you hit notes and gradually shifts lane borders to match (up to 30% of a lane).')},
   {dev:'touch',hint:`<button class="ib" id="tapReset">${L('タップ位置の補正をリセット','Reset tap correction')}</button>`},
   {k:'vib',dev:'touch',t:L('振動','Vibration'),sel:[['off','OFF'],['weak',L('弱','Weak')],['strong',L('強','Strong')]],h:L('押したときとフルコンボのときに振動します（Androidのみ。iPhoneのブラウザは振動に対応していません）。切り替えると試しに振動します。振動しないときは、スマホがマナーモードの「ミュート（消音）」になっていないか、本体の設定で振動がオフになっていないかを確かめてください。','Vibrates on hits and full combos (Android only). Changing it gives a test buzz. If nothing happens, check that the phone is not in mute (silent) mode and that vibration is on in the system settings.')},
-  {k:'wake',t:L('プレイ中は画面を消灯させない','Keep the screen on while playing'),b:1},
+  {k:'wake',t:L('プレイ中は画面を消灯させない','Keep the screen on while playing'),h:L('プレイ中にスマホの画面が自動で暗くなったり消えたりしないようにします。<b>ONがおすすめ</b>です。','Keeps the screen from dimming or turning off during play. <b>Recommended ON.</b>'),b:1},
   {k:'eco',t:L('省電力モード','Battery saver'),b:1,h:L('30fps・光の効果と走査線なし・画面を少し暗くして、電池の減りを抑えます。','30 fps, no glow or scanlines and a slightly dimmer screen to save battery.')},
   {hint:L('Bluetoothのゲームコントローラーも使えます。割り当ては「キー設定」から変えられます。','Bluetooth game controllers work too; change the mapping in Key config.')},
   {hint:'<div id="pwaBox"></div>'}
  ]},
  {sec:L('音量','Volume'),items:[
-  {k:'volM',t:L('音量（全体）','Volume (master)'),r:[0,1,0.05],f:v=>Math.round(v*100)+'%'},
-  {k:'volK',t:L('キー音','Keysounds'),r:[0,1.5,0.05],f:v=>Math.round(v*100)+'%'},
-  {k:'volB',t:'BGM',r:[0,1.5,0.05],f:v=>Math.round(v*100)+'%'},
+  {k:'volM',t:L('音量（全体）','Volume (master)'),h:L('BeSmart全体の音量です。','Overall volume.'),r:[0,1,0.05],f:v=>Math.round(v*100)+'%'},
+  {k:'volK',t:L('キー音','Keysounds'),h:L('ノーツを押したときに鳴る音（キー音）の音量です。BGMとのバランスを変えたいときに。','Volume of the sounds your key presses play.'),r:[0,1.5,0.05],f:v=>Math.round(v*100)+'%'},
+  {k:'volB',t:'BGM',h:L('自動で流れる伴奏（BGM）の音量です。キー音を聞き取りやすくしたいときは少し下げます。','Volume of the background music that plays automatically.'),r:[0,1.5,0.05],f:v=>Math.round(v*100)+'%'},
+  {k:'volNorm',t:L('曲ごとの音量をそろえる','Even out song loudness'),h:L('曲ごとの音量の差を自動でならします。音が小さい曲は大きく、大きい曲は少し小さくして、曲を変えても同じくらいの音量で遊べます。','Evens out loudness between songs, so quiet songs are raised and loud ones lowered.'),b:1},
  ]},
  {sec:L('画面の色・文字・言語','Colour, type & language'),items:[
   {k:'playSkin',t:L('プレイ画面のデザイン','Play screen style'),sel:[['crt',L('デフォルト','Default')],['classic',L('ポップ','Pop')],['neon',L('ネオン','Neon')]],h:L('デフォルト：テーマカラーのドット文字。ポップ：白と青の鍵盤にピンクの判定ライン、太い文字。ネオン：黒地に青緑とピンクが光る、くっきりした表示。','Default: pixel text in the theme colour. Pop: white/blue keys, pink judge line, bold type. Neon: black background with glowing cyan and pink.')},
   {k:'phosphor',t:L('テーマカラー','Theme colour'),h:L('文字・枠線・ノーツなど、画面全体の色（文字の色）を変えます。','Changes the colour of the whole screen: text, frames and notes.'),sel:[['amber',L('オレンジ','Orange')],['green',L('グリーン','Green')],['white',L('ホワイト','White')],['purple',L('パープル','Purple')],['pink',L('ピンク','Pink')],['yellow',L('イエロー','Yellow')],['blue',L('ブルー','Blue')],['random',L('ランダム（プレイごとに変わる）','Random (changes every play)')]]},
   {k:'uiFont',t:L('文字の書体','Typeface'),sel:[['dot',L('ドット（標準）','Pixel (default)')],['gothic',L('ゴシック','Sans-serif')],['mincho',L('明朝','Serif')]],h:L('画面の文字の書体を選びます。ゴシックと明朝は、端末に入っている文字を使うので、端末によって見た目が少し変わります。小さい文字を読みやすくしたいときはゴシックがおすすめです。','Choose the typeface for on-screen text. Sans-serif and serif use fonts installed on your device, so they look a little different per device. Sans-serif is easiest to read at small sizes.')},
-  {k:'lang',t:L('表示言語','Language'),sel:[['auto',L('自動','Auto')],['ja','日本語'],['en','English']]},
+  {k:'lang',t:L('表示言語','Language'),h:L('画面の言語です。「自動」は端末の言語に合わせます。','Interface language. Auto follows your device.'),sel:[['auto',L('自動','Auto')],['ja','日本語'],['en','English']]},
  ]},
 ];}
 const QUICK=['libView','hs','green','sudden','gauge','arr','side','ofs','vofs','playSkin','volM','edge'];
 let setQ='';
 function findItem(k){for(const sec of SCHEMA())for(const it of sec.items)if(it.k===k)return it;return null;}
 function isChanged(k){return k in DEF&&JSON.stringify(S[k])!==JSON.stringify(DEF[k]);}
-function itChanged(it){if(it.get)return JSON.stringify(it.get())!==JSON.stringify(it.k==='sudden'?(DEF.suddenOn?DEF.sudden:0):it.k==='hidden'?(DEF.hiddenOn?DEF.hidden:0):DEF[it.k]);return isChanged(it.k);}
+function itChanged(it){if(it.k==='playRate')return isChanged('playRate');if(it.get)return JSON.stringify(it.get())!==JSON.stringify(it.k==='sudden'?(DEF.suddenOn?DEF.sudden:0):it.k==='hidden'?(DEF.hiddenOn?DEF.hidden:0):DEF[it.k]);return isChanged(it.k);}
 const hasDP=()=>S.arr2!=='off'||S.flip||CHARTS.some(c=>c.mode==='14k'||c.mode==='10k');
 const IS_TOUCH=()=>{try{return matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;}catch(e){return false;}};
 const PAD_ON=()=>{try{if(localStorage.getItem(LSK+'padSeen')==='1')return true;}catch(e){}try{return [...(navigator.getGamepads?navigator.getGamepads():[])].some(Boolean);}catch(e){return false;}};
@@ -2362,7 +2379,7 @@ function wirePresetBox(){
     if($('#psDel').dataset.armed!=='1'){$('#psDel').dataset.armed='1';$('#psDel').textContent=L('もう一度押すと削除','Tap again to delete');setTimeout(()=>{const b=$('#psDel');if(b){b.dataset.armed='';b.textContent=L('削除','Delete');}},3000);return;}
     PRESETS.splice(PRESETS.indexOf(p),1);if(S.preset===p.name)S.preset='';saveS();savePresets();toast(L('削除しました','Deleted'));re();};
 }
-function afterSet(k){saveS();setTimeout(depSync,0);applyVol();if(k==='ofs')storeOfs();if(k==='lang'){applyI18n();buildSettings();renderLibrary();}if(k==='phosphor')applyPhosphor();if(k==='uiFont')applyFont();if(k==='vib'&&S.vib!=='off'){vib(S.vib==='strong'?[45,80,45]:[25,80,25]);if(!navigator.vibrate)toast(L('このブラウザは振動に対応していません（iPhoneは非対応）','This browser does not support vibration (not available on iPhone)'),3500);}}
+function afterSet(k){if(k==='rateSemi')setTimeout(()=>{try{document.querySelectorAll('.row').forEach(r=>{if(r._it&&r._it.k==='playRate'&&r.parentNode){const tmp=document.createElement('div'),it=findItem('playRate');renderItem(it,tmp,r.closest('#dOpt')?true:false);if(tmp.firstChild)r.replaceWith(tmp.firstChild);}});}catch(e){console.warn(e);}},0);if(k==='volNorm'&&G&&G.chart){try{if(S.volNorm&&!G.normG)G.normG=chartNormGain(G.chart,G.buffers);}catch(e){}}saveS();setTimeout(depSync,0);applyVol();if(k==='ofs')storeOfs();if(k==='lang'){applyI18n();buildSettings();renderLibrary();}if(k==='phosphor')applyPhosphor();if(k==='uiFont')applyFont();if(k==='vib'&&S.vib!=='off'){vib(S.vib==='strong'?[45,80,45]:[25,80,25]);if(!navigator.vibrate)toast(L('このブラウザは振動に対応していません（iPhoneは非対応）','This browser does not support vibration (not available on iPhone)'),3500);}}
 function renderItem(it,inn,compact){
   if(it.hint){if(!compact){const d=document.createElement('div');d.className='hlp dep';d.innerHTML=it.hint;d._it=it;inn.appendChild(d);if(!itVisible(it))d.style.display='none';}return;}
   const row=document.createElement('div');row.className='row';row._it=it;
@@ -2469,7 +2486,7 @@ function ensureAudio(){
   if(actx.state!=='running')actx.resume().catch(()=>{});
   const b=actx.createBuffer(1,1,22050),s=actx.createBufferSource();s.buffer=b;s.connect(actx.destination);s.start(0);
 }
-function applyVol(){if(!master)return;const vw=G&&G.chart?(G.chart.P.volwav||100)/100:1;master.gain.value=S.volM*vw;gKey.gain.value=S.volK;gBgm.gain.value=S.volB;}
+function applyVol(){if(!master)return;const vw=G&&G.chart?(G.chart.P.volwav||100)/100:1;master.gain.value=S.volM*vw*(G&&G.normG&&S.volNorm?G.normG:1);gKey.gain.value=S.volK;gBgm.gain.value=S.volB;}
 function parseWavPCM(ab){
   const dv=new DataView(ab);
   if(dv.byteLength<12||dv.getUint32(0,false)!==0x52494646)return null;
@@ -4770,7 +4787,7 @@ function startCourse(co){
 const bufCache=new Map(),imgCache=new Map();
 function setLoad(t,r){$('#loadTxt').textContent=t;$('#loadBar').style.width=Math.round(r*100)+'%';}
 let lastPlay=null,lastMode=null,lastMeta=null;
-function snapOpts(){return {judgeBase:S.judgeBase,arr:S.arr,arr2:S.arr2,flip:S.flip,legacy:S.legacy,lnmode:S.lnmode,autoScr:S.autoScr,expand:S.expand,gauge:S.gauge,gas:S.gas,gasMin:S.gasMin,judgeAlg:S.judgeAlg,reduce:S.reduce,arrPat:S.arrPat,playRate:S.playRate};}
+function snapOpts(){return {judgeBase:S.judgeBase,arr:S.arr,arr2:S.arr2,flip:S.flip,legacy:S.legacy,lnmode:S.lnmode,autoScr:S.autoScr,expand:S.expand,gauge:S.gauge,gas:S.gas,gasMin:S.gasMin,judgeAlg:S.judgeAlg,reduce:S.reduce,arrPat:S.arrPat,playRate:S.playRate,noScroll:!!S.noScroll,noMine:!!S.noMine};}
 async function startPlay(meta,mode){
   track(mode.viewer?'viewer':mode.auto?'play-auto':mode.practice?'practice':mode.replay?'replay':mode.tutorial?'tutorial':mode.course?'course':'play',
     mode.viewer?'譜面ビューア':mode.auto?'オートプレイ':mode.practice?'練習':mode.replay?'リプレイ':mode.tutorial?'チュートリアル':mode.course?'コース':'プレイ開始');
@@ -5003,6 +5020,7 @@ function startGame(chart,buffers,images,o){
   G.glogA=[];G.mT=(chart.measures||[]).map(m=>m.time);
   G.msec=(!o.auto&&!o.replay&&!o.viewer&&!o.tutorial&&!o.practice&&!o.course&&rate===1&&G.mT.length>1&&!(o.meta&&o.meta.demo))?[]:null;
   G.bpmAl=bpmAlerts(chart);G.bpmI=0;
+  try{if(S.volNorm)G.normG=chartNormGain(chart,G.buffers);applyVol();}catch(e){console.warn(e);}
   if(RECV)recStop(false);
   if(RECMODE&&!BT&&!o.viewer){G.recOn=true;recStart();}
   try{jbPaint();}catch(e){}
@@ -5027,6 +5045,14 @@ function resumeTails(ts,withNotes){
   for(const e of c.bgm){if(e.time>=ts-0.001)break;const sk=ts-e.time;if(sk<soundLen(e.id))playSound(e.id,when,'bgm',sk);}
   if(withNotes)for(const n of c.notes){if(n.time>=ts-0.001)break;if(!n.id)continue;const sk=ts-n.time;if(sk<soundLen(n.id))playSound(n.id,when,'key',sk);}
 }
+function chartNormGain(c,buffers){const E=new Map();
+  const en=id=>{if(E.has(id))return E.get(id);const b=buffers[id];let e=0;
+    if(b){const ab=b.b||b,off=b.b?b.off:0,dur=b.b&&b.dur!=null?b.dur:ab.duration-off,sr=ab.sampleRate,chn=Math.min(2,ab.numberOfChannels),s0=Math.floor(off*sr),s1=Math.min(ab.length,s0+Math.floor(Math.min(dur,30)*sr));
+      for(let ch=0;ch<chn;ch++){const d=ab.getChannelData(ch);for(let i=s0;i<s1;i+=8)e+=d[i]*d[i];}e=e*8/chn/sr;}
+    E.set(id,e);return e;};
+  let tot=0;for(const n of c.notes)if(n.id)tot+=en(n.id);for(const x of c.bgm)tot+=en(x.id);
+  const T=Math.max(10,c.endTime||60),rms=Math.sqrt(tot/T)*((c.P&&c.P.volwav||100)/100);if(!(rms>1e-5))return 1;
+  return Math.max(0.4,Math.min(2.5,Math.pow(10,-18/20)/rms));}
 function playSound(id,when,bus,skip){
   const b=G.buffers[id];if(!b)return;skip=skip||0;
   const src=actx.createBufferSource();src.playbackRate.value=G.rate;src.connect(bus==='bgm'?gBgm:gKey);
@@ -5102,7 +5128,7 @@ function press(lane,src,tOv){
       else if(alg==='combo'){if(ad<=G.W.GD){best=x;break;}}}
     if(best)n=best;
   }
-  if(!G.ksAuto){const id=keysoundFor(lane,t,n);if(id)playSound(id,0,'key');}
+  if(!G.ksAuto&&!(n&&n.ksp)){const id=keysoundFor(lane,t,n);if(id)playSound(id,0,'key');}
   if(!n)return;
   const dt=(t-n.time)/G.rate;
   if(Math.abs(dt)<=G.W.BD){G.lastHit={lane,t:performance.now()};
@@ -5161,6 +5187,7 @@ function update(){
         break;
       }
       if(n.state===0){
+        if(S.ksMiss&&!G.ksAuto&&!n.ksp&&n.id&&t>=n.time&&!G.replay){n.ksp=true;playSound(n.id,0,'key');}
         if((t-n.time)/R>W.BD){n.state=2;JK=n.ch?'chord':'tap';applyJudge('PR',null,lane);JK='ln';if(n.et!=null&&G.lnmode!=='ln')applyJudge('PR',null,lane);JK='tap';i++;continue;}
         break;
       }
@@ -5192,7 +5219,9 @@ function curBpmAt(segs,t){let r=segs[0].r;for(const s of segs){if(s.t<=t){if(s.r
 function curScroll(sc,b){return sc[segSearch(sc,'b',b)].s;}
 function coverFrac(){return (S.suddenOn?S.sudden/100:0)+(S.hiddenOn?S.hidden/100:0);}
 function effHS(){if(!S.fhs)return S.hs;return Math.max(0.25,(1-coverFrac())*4000/S.green);}
-function ppb(){const f=G.ppbFix;return effHS()*L_.len*0.1*(f?150/f:1);}
+function animHS(){const tg=effHS(),ms=+S.hsAnim||0;if(!G||ms<=0){if(G)G.hsA=null;return tg;}const now=performance.now();
+  if(!G.hsA){G.hsA={v:tg,t:now};return tg;}const a=G.hsA,dt=now-a.t;a.t=now;a.v+=(tg-a.v)*Math.min(1,dt/ms*3);if(Math.abs(tg-a.v)<1e-3)a.v=tg;return a.v;}
+function ppb(){const f=G.ppbFix;return animHS()*L_.len*0.1*(f?150/f:1);}
 function greenNum(t){const b=timeToBeat(G.chart.segs,t),s=Math.abs(curScroll(G.chart.sc,b))||1;return Math.round((1-coverFrac())*L_.len/(ppb()*curBpmAt(G.chart.segs,t)/60*s)*1000);}
 function trunc(s,maxW){let o=s;while(o.length>1&&g.measureText(o).width>maxW)o=o.slice(0,-1);return o===s?s:o+'…';}
 /* BMS layer images use pure black as the transparent colour: make a keyed copy once per image */
@@ -5235,8 +5264,8 @@ function draw(){
   L_.order.forEach((l,i)=>{if(i%2){g.fillStyle=hexA(PP.faint,.18);quad(xs[l],0,ws[l],judgeY);}g.fillStyle=hexA(PP.faint,.8);quad(xs[l],0,1,judgeY);quad(xs[l]+ws[l]-1,0,1,judgeY);g.fillRect(xs[l],judgeY,1,H-judgeY);g.fillRect(xs[l]+ws[l]-1,judgeY,1,H-judgeY);});
   const P=ppb();
   const yOf=d=>judgeY-(d-cd)*P;
-  g.fillStyle=hexA(PP.faint,.9);
-  for(const m of c.measures){const y=yOf(m.disp);if(y<=judgeY&&y>=0)for(const l of L_.order)quad(xs[l],y,ws[l],1);}
+  g.fillStyle=hexA(PP.faint,.9*(S.barA??1));
+  if((S.barA??1)>0)for(const m of c.measures){const y=yOf(m.disp);if(y<=judgeY&&y>=0)for(const l of L_.order)quad(xs[l],y,ws[l],1);}
   for(const l of L_.order){
     const a=G.pressed[l]?1:Math.max(0,1-(nowMs-G.beam[l])/140);
     if(a>0){const gr=g.createLinearGradient(0,judgeY,0,P3?pj(judgeY-len*.5)[0]:judgeY-len*.5);gr.addColorStop(0,hexA(colors[l],.4*a));gr.addColorStop(1,hexA(colors[l],0));g.fillStyle=gr;quad(xs[l],judgeY-len*.5,ws[l],len*.5);}
@@ -5245,7 +5274,7 @@ function draw(){
   const notes=c.notes;
   while(G.drawIdx<notes.length&&notes[G.drawIdx].state===2&&(notes[G.drawIdx].eb??notes[G.drawIdx].beat)<beat-2)G.drawIdx++;
   const vis=y=>y>-nh&&y<judgeY+nh;
-  const NE_=!!S.noteEdge;
+  const NE_=!!S.noteEdge;g.globalAlpha=Math.max(0.2,Math.min(1,S.noteA??1));
   for(let i=G.drawIdx;i<notes.length;i++){
     const n=notes[i];
     if(n.beat>beat+64)break;
@@ -5268,6 +5297,7 @@ function draw(){
     g.fillStyle=col;quad(x,y-nh/2,w,nh);
     g.fillStyle='rgba(255,255,255,.55)';quad(x,y-nh/2,w,Math.max(1,nh*0.2));
   }
+  g.globalAlpha=1;
   for(const l of L_.order){for(const m of c.laneMines[l]){if(m.time<t-0.05)continue;const y=yOf(m.disp);if(y<-nh)break;if(y>judgeY)continue;
     const [py,s]=pj(y),cx0=xs[l]+ws[l]/2,x=P3?P3.cx+(cx0-P3.cx)*s:cx0,hw=ws[l]*.35*s,hh=nh*s;
     g.fillStyle='#c22';g.beginPath();g.moveTo(x,py-hh);g.lineTo(x+hw,py);g.lineTo(x,py+hh);g.lineTo(x-hw,py);g.fill();}}
@@ -5331,7 +5361,7 @@ function draw(){
     g.font='20px '+GF();g.fillStyle=PP.ink;
     const fmt=s=>`${Math.floor(Math.max(0,s)/60)}:${String(Math.floor(Math.max(0,s)%60)).padStart(2,'0')}`;
     g.fillText(`${fmt(t)} / ${fmt(c.endTime)}`,hx,top+15);
-    g.font='13px '+GF();g.fillStyle=PP.ink;g.fillText(`#${String(mi<0?c.measures.length-1:mi).padStart(3,'0')}  BPM ${Math.round(curBpmAt(c.segs,t))}  COMBO ${G.combo}  ×${G.rate.toFixed(2)}`,hx,top+38);
+    g.font='13px '+GF();g.fillStyle=PP.ink;g.fillText(`#${String(mi<0?c.measures.length-1:mi).padStart(3,'0')}  BPM ${Math.round(curBpmAt(c.segsReal||c.segs,t))}  COMBO ${G.combo}  ×${G.rate.toFixed(2)}`,hx,top+38);
     if(!$('#vSeek').matches(':active'))$('#vSeek').value=Math.max(0,t);
   }else{
     const ex=G.counts.PG*2+G.counts.GR,rate=G.judged?ex/(2*G.judged):0;
@@ -5349,7 +5379,7 @@ function draw(){
       else{g.textAlign='right';g.fillText(pTxt,hx+hw,top+38);g.textAlign='left';}
     }
     g.font='12px '+GF();g.fillStyle=PP.dim;
-    g.fillText(`BPM ${Math.round(curBpmAt(c.segs,t))}  ${L('スピード','SPD')} ${effHS().toFixed(2)}  ${greenTxt}${S.white&&S.suddenOn?`  ${L('白','W')} ${Math.round(S.sudden*10)}`:''}${S.white&&S.lift>0?`  LIFT ${Math.round(S.lift*10)}`:''}`,hx,top+38);
+    g.fillText(`BPM ${Math.round(curBpmAt(c.segsReal||c.segs,t))}  ${L('スピード','SPD')} ${effHS().toFixed(2)}  ${greenTxt}${S.white&&S.suddenOn?`  ${L('白','W')} ${Math.round(S.sudden*10)}`:''}${S.white&&S.lift>0?`  LIFT ${Math.round(S.lift*10)}`:''}`,hx,top+38);
     const gy=top+54,gt=GT[G.cur],gv=G.gauges[G.cur].v;
     g.strokeStyle=PP.faint;g.lineWidth=1;g.strokeRect(hx+.5,gy-.5,hw-1,9);
     const fill=Math.floor(gv/2);
@@ -5798,7 +5828,7 @@ cv.addEventListener('pointermove',e=>{if(G)EVT=evT(e);queueMicrotask(clrEVT);
     const dy=e.clientY-ctrlPtr.y;if(Math.abs(dy)<4)return;ctrlPtr.y=e.clientY;
     if(S.suddenOn){S.sudden=Math.round(Math.max(0,Math.min(80,S.sudden+dy/L_.len*100)));G.ctrlMsg={s:L(`上カバー ${S.sudden}%`,`Top cover ${S.sudden}%`),t:performance.now()};}
     else if(S.fhs){S.green=Math.max(150,Math.min(2000,Math.round(S.green-dy*3)));G.ctrlMsg={s:msgHS(),t:performance.now()};}
-    else{S.hs=Math.max(0.5,Math.min(10,Math.round((S.hs-dy/60)*4)/4));G.ctrlMsg={s:msgHS(),t:performance.now()};}
+    else{const st=+S.hsStep||0.25;S.hs=Math.max(0.5,Math.min(10,+(Math.round((S.hs-dy/60)/st)*st).toFixed(2)));G.ctrlMsg={s:msgHS(),t:performance.now()};}
     saveS();return;
   }
   if(!ptr.has(e.pointerId))return;
@@ -5828,7 +5858,7 @@ const QO_COV=[['off','OFF'],['sud','SUDDEN'],['hid','HIDDEN'],['sudhid','SUD+HID
 function qoCov(){const l=S.lift>0;return l?(S.suddenOn?'liftsud':'lift'):S.suddenOn&&S.hiddenOn?'sudhid':S.suddenOn?'sud':S.hiddenOn?'hid':'off';}
 function qoSetCov(v){if(S.lift>0)S.liftQ=S.lift;S.suddenOn=v==='sud'||v==='sudhid'||v==='liftsud';S.hiddenOn=v==='hid'||v==='sudhid';S.lift=(v==='lift'||v==='liftsud')?(S.liftQ||15):0;}
 const qoCyc=(arr,cur,d=1)=>arr[(arr.indexOf(cur)+d+arr.length)%arr.length];
-function qoSpeed(d){if(S.fhs)S.green=Math.max(150,Math.min(2000,S.green-d*10));else S.hs=Math.max(0.5,Math.min(10,+(S.hs+d*0.25).toFixed(2)));}
+function qoSpeed(d){if(S.fhs)S.green=Math.max(150,Math.min(2000,S.green-d*(+S.greenStep||10)));else S.hs=Math.max(0.5,Math.min(10,+(S.hs+d*(+S.hsStep||0.25)).toFixed(2)));}
 function qoSpeedTxt(){return S.fhs?`${S.green}ms`:S.hs.toFixed(2);}
 function qoDefs(){
   const sel=(k)=>{const it=findItem(k);const o=it&&it.sel&&it.sel.find(x=>x[0]===S[k]);return o?o[1]:String(S[k]);};
@@ -5983,8 +6013,8 @@ addEventListener('keydown',e=>{if(G)EVT=evT(e);queueMicrotask(clrEVT);
   if(BT){const bm=BKEYS[G.chart.mode]||[];for(let i=0;i<bm.length;i++){if(bm[i][e.code]!==undefined){e.preventDefault();if(!e.repeat){bAct(i);grab(bm[i][e.code],'k'+e.code);}return;}}}
   const m=keyMap(G.chart.mode);
   if(m[e.code]!==undefined){e.preventDefault();if(!e.repeat)grab(m[e.code],'k'+e.code);return;}
-  if(e.code==='ArrowUp'){S.hs=Math.min(10,S.hs+.25);saveS();G.ctrlMsg={s:msgHS(),t:performance.now()};}
-  if(e.code==='ArrowDown'){S.hs=Math.max(.5,S.hs-.25);saveS();G.ctrlMsg={s:msgHS(),t:performance.now()};}
+  if(e.code==='ArrowUp'){S.hs=Math.min(10,+(S.hs+(+S.hsStep||.25)).toFixed(2));saveS();G.ctrlMsg={s:msgHS(),t:performance.now()};}
+  if(e.code==='ArrowDown'){S.hs=Math.max(.5,+(S.hs-(+S.hsStep||.25)).toFixed(2));saveS();G.ctrlMsg={s:msgHS(),t:performance.now()};}
   if(e.code==='ArrowRight'||e.code==='ArrowLeft'){S.suddenOn=true;S.sudden=Math.max(0,Math.min(80,S.sudden+(e.code==='ArrowRight'?2:-2)));saveS();G.ctrlMsg={s:L(`上カバー ${S.sudden}%`,`Top cover ${S.sudden}%`),t:performance.now()};}
 });
 addEventListener('keyup',e=>{if(!G)return;EVT=evT(e);queueMicrotask(clrEVT);
@@ -6008,7 +6038,7 @@ function togglePause(force){
   else{show('#pause',false);G.lastFrame=0;actx.resume();}
 }
 function pauseQ(q){
-  if(q==='hs-'||q==='hs+'){const d=q==='hs+'?1:-1;if(S.fhs)S.green=Math.max(150,Math.min(2000,S.green-d*20));else S.hs=Math.max(.5,Math.min(10,S.hs+d*.25));}
+  if(q==='hs-'||q==='hs+'){const d=q==='hs+'?1:-1;if(S.fhs)S.green=Math.max(150,Math.min(2000,S.green-d*2*(+S.greenStep||10)));else S.hs=Math.max(.5,Math.min(10,+(S.hs+d*(+S.hsStep||.25)).toFixed(2)));}
   if(q==='sud-'||q==='sud+'){S.suddenOn=true;S.sudden=Math.max(0,Math.min(80,S.sudden+(q==='sud+'?2:-2)));}
   if(q==='ofs-'||q==='ofs+'){S.ofs+=q==='ofs+'?5:-5;if(G&&!G.replay)G.ofs=S.ofs;storeOfs();}
   saveS();syncPause();
@@ -6060,7 +6090,7 @@ function battleResult(){
 /* always open the result at the top: #resultBox is reused, so it keeps the last scroll position */
 function resTop(){const f=()=>{for(const q of ['#result','#resultBox']){const e=$(q);if(e)e.scrollTop=0;}};f();requestAnimationFrame(f);setTimeout(f,120);}
 const ASSIST_ARR=['hrandom','allscr','spiral','randomex'];
-function isAssist(o){return !!(o.autoScr||o.legacy||o.expand||ASSIST_ARR.includes(o.arr)||(G&&G.meta&&/^(10k|14k)$/.test(G.meta.mode)&&ASSIST_ARR.includes(o.arr2)));}
+function isAssist(o){return !!(o.autoScr||o.legacy||o.expand||o.noScroll||o.noMine||ASSIST_ARR.includes(o.arr)||(G&&G.meta&&/^(10k|14k)$/.test(G.meta.mode)&&ASSIST_ARR.includes(o.arr2)));}
 /* ---------- screen wake lock ---------- */
 let wakeLk=null;
 async function wakeOn(){if(!S.wake||!('wakeLock' in navigator))return;try{if(!wakeLk){wakeLk=await navigator.wakeLock.request('screen');wakeLk.addEventListener('release',()=>{wakeLk=null;});}}catch(e){}}
