@@ -373,7 +373,7 @@ html.smoothFont,html.smoothFont body{-webkit-font-smoothing:antialiased}
 <div id="lib" class="screen"><div id="wheel" style="display:none"></div><div class="wrap">
   <header class="libhead">
     <div class="mark" role="heading" aria-level="1">BeSmart</div>
-    <div class="tag" data-en="BMS player for your phone  VER 1.0 (1130.2100)">スマホで遊べるBMSプレイヤー　VER 1.0 (1130.2100)</div>
+    <div class="tag" data-en="BMS player for your phone  VER 1.0 (1130.2203)">スマホで遊べるBMSプレイヤー　VER 1.0 (1130.2203)</div>
   </header>
   <nav class="acts">
     <label class="ib pri" for="fileIn" data-en="Add">追加</label>
@@ -994,7 +994,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <div class="box" style="max-width:420px">
     <div style="border:2px solid var(--ink);padding:18px 16px 16px;margin-bottom:18px">
       <div class="mark" style="font-size:min(17vw,76px)" role="heading" aria-level="1">BeSmart</div>
-      <div class="hlp" style="margin:6px 0 0;font-size:13px" data-en="BMS player for your phone  VER 1.0 (1130.2100)">スマホで遊べるBMSプレイヤー　VER 1.0 (1130.2100)</div>
+      <div class="hlp" style="margin:6px 0 0;font-size:13px" data-en="BMS player for your phone  VER 1.0 (1130.2203)">スマホで遊べるBMSプレイヤー　VER 1.0 (1130.2203)</div>
     </div>
     <p style="font-size:16px;margin:0 0 22px" data-en="Tap the lanes to the music.<br>Load your own BMS / bmson songs.">音楽に合わせてレーンをタップ。<br>手持ちの BMS／bmson の曲で遊べます。</p>
     <button class="pri" id="titleStart" style="font-size:22px;padding:16px"><span data-en="START">はじめる</span><span class="blink">_</span></button>
@@ -3169,25 +3169,30 @@ function jbTrim(){const keep=new Set([JB.idx-1,JB.idx,JB.idx+1,JB.idx+2].map(i=>
   for(const [k,r] of JB.cache)if(!keep.has(k)){try{URL.revokeObjectURL(r.url);}catch(e){}JB.cache.delete(k);}}
 async function jbPlayIdx(i,tries=0){
   if(!JB.list.length)return;i=(i+JB.list.length)%JB.list.length;JB.idx=i;const c=JB.list[i],a=jbAudio();JB.on=true;
-  jbPaint(L('♪ 準備中…','♪ Preparing…'));
-  try{const r=await jbGet(i);if(JB.idx!==i||!JB.on)return;a.src=r.url;JB.counted=false;await a.play().catch(()=>{});jbMeta(c);jbPaint();
+  if(tries===0&&JB.want===undefined)JB.want=true;
+  const cached=JB.cache.has(jbSongKey(c));if(!cached){JB.loading=true;if(!a.paused)a.pause();}
+  jbPaint();
+  try{const r=await jbGet(i);if(JB.idx!==i||!JB.on)return;JB.loading=false;a.src=r.url;JB.counted=false;
+    if(JB.want)await a.play().catch(()=>{});jbMeta(c);jbPaint();
     setTimeout(()=>{if(JB.on&&JB.idx===i)jbGet(jbStep(i,1)).catch(()=>{});},800);}
-  catch(e){console.warn(e);if(JB.idx!==i||!JB.on)return;if(tries<JB.list.length-1)return jbPlayIdx(jbStep(i,1),tries+1);JB.on=false;jbPaint();toast(L('⚠ 再生できる曲がありませんでした','⚠ No playable songs'),3000);}
+  catch(e){console.warn(e);if(JB.idx!==i||!JB.on)return;JB.loading=false;if(tries<JB.list.length-1)return jbPlayIdx(jbStep(i,1),tries+1);JB.on=false;jbPaint();toast(L('⚠ 再生できる曲がありませんでした','⚠ No playable songs'),3000);}
 }
-function jbNext(d){if(!JB.list.length)return;const a=jbAudio();if(d<0&&a.currentTime>3){a.currentTime=0;return;}jbPlayIdx(jbStep(JB.idx,d<0?-1:1));}
-function jbToggle(){const a=jbAudio();if(!JB.on){jbStart();return;}if(a.paused)a.play().catch(()=>{});else a.pause();}
-function jbPause(){if(JB.au&&!JB.au.paused)JB.au.pause();}
-function jbStop(){if(JBV.on)closeJbBga();JB.on=false;if(JB.au){JB.au.pause();JB.au.removeAttribute('src');try{JB.au.load();}catch(e){}}for(const [,r] of JB.cache)try{URL.revokeObjectURL(r.url);}catch(e){}JB.cache.clear();
+function jbNext(d){if(!JB.list.length)return;const a=jbAudio();if(d<0&&a.currentTime>3&&!JB.loading){a.currentTime=0;return;}JB.want=true;jbPlayIdx(jbStep(JB.idx,d<0?-1:1));}
+function jbToggle(){const a=jbAudio();if(!JB.on){jbStart();return;}if(JB.loading){JB.want=!JB.want;jbPaint();return;}if(a.paused){JB.want=true;a.play().catch(()=>{});}else{JB.want=false;a.pause();}}
+function jbPlayReq(){if(!JB.on)return jbStart();JB.want=true;if(JB.loading)return jbPaint();jbAudio().play().catch(()=>{});}
+function jbPause(){JB.want=false;if(JB.au&&!JB.au.paused)JB.au.pause();jbPaint();}
+function jbStop(){if(JBV.on)closeJbBga();JB.on=false;JB.loading=false;if(JB.au){JB.au.pause();JB.au.removeAttribute('src');try{JB.au.load();}catch(e){}}for(const [,r] of JB.cache)try{URL.revokeObjectURL(r.url);}catch(e){}JB.cache.clear();
   try{if(navigator.mediaSession)navigator.mediaSession.metadata=null;}catch(e){}jbPaint();}
-function jbStart(){track('jukebox','ジュークボックス開始');stopPreview();const l=jbSource(JB.src);if(!l.length){toast(L('曲がありません','No songs'));return;}
+function jbStart(){track('jukebox','ジュークボックス開始');stopPreview();JB.want=true;const l=jbSource(JB.src);if(!l.length){toast(L('曲がありません','No songs'));return;}
   JB.list=jbOrder(l);for(const [,r] of JB.cache)try{URL.revokeObjectURL(r.url);}catch(e){}JB.cache.clear();jbPlayIdx(0);}
 function jbMeta(c){if(!('mediaSession' in navigator))return;try{
   navigator.mediaSession.metadata=new MediaMetadata({title:c.title||'',artist:c.artist||'',album:'BeSmart '+L('ジュークボックス','Jukebox'),artwork:c.thumb?[{src:c.thumb,sizes:'256x256'}]:[]});
-  const h={play:()=>jbAudio().play(),pause:()=>jbAudio().pause(),nexttrack:()=>jbNext(1),previoustrack:()=>jbNext(-1),stop:jbStop,
+  const h={play:jbPlayReq,pause:jbPause,nexttrack:()=>jbNext(1),previoustrack:()=>jbNext(-1),stop:jbStop,
     seekto:e=>{if(e.seekTime!=null)jbAudio().currentTime=e.seekTime;}};
   for(const k in h)try{navigator.mediaSession.setActionHandler(k,h[k]);}catch(e){}}catch(e){}}
 function jbPaint(msg){
-  const a=JB.au,c=JB.on?JB.list[JB.idx]:null,playing=a&&!a.paused&&JB.on;
+  if(JB.loading&&typeof msg!=='string')msg=L('♪ 準備中…','♪ Preparing…');
+  const a=JB.au,c=JB.on?JB.list[JB.idx]:null,playing=JB.on&&(JB.loading?!!JB.want:!!(a&&!a.paused));
   let mb=$('#jbMini');
   if(c){if(!mb){mb=document.createElement('div');mb.id='jbMini';mb.style.cssText='position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:12;display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--card,#111);border:1px solid var(--faint,#444);border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.5)';
       document.body.appendChild(mb);}
@@ -3300,7 +3305,7 @@ function jbvFrame(){
     if(JBV.loading||!playing){x.font=`${Math.round(Math.min(W,H)*0.03)}px sans-serif`;x.globalAlpha=.6;x.fillText(JBV.loading?L('BGAを読み込み中…','Loading BGA…'):(a&&a.src?L('一時停止中','Paused'):L('準備中…','Preparing…')),W/2,H*0.93);x.globalAlpha=1;}
   }
   const bar=$('#jbvBar');if(bar){const on=JBV.ui||!playing;bar.style.opacity=on?1:0;bar.style.pointerEvents=on?'auto':'none';
-    const tt=bar.querySelector('#jbvT');if(tt&&c)tt.textContent=`${c.title||''} ／ ${c.artist||''}`;const pp=bar.querySelector('#jbvP');if(pp)pp.textContent=playing?'❚❚':'▶';
+    const tt=bar.querySelector('#jbvT');if(tt&&c)tt.textContent=`${c.title||''} ／ ${c.artist||''}`;const pp=bar.querySelector('#jbvP');if(pp)pp.textContent=(JB.loading?JB.want:playing)?'❚❚':'▶';
     const pt=bar.querySelector('#jbvTime');if(pt&&a&&a.duration)pt.textContent=fmtT(t)+' / '+fmtT(a.duration);}
   if(JBV.ui&&playing&&performance.now()-JBV.uiT>3500)JBV.ui=false;
 }
