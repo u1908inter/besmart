@@ -373,7 +373,7 @@ html.smoothFont,html.smoothFont body{-webkit-font-smoothing:antialiased}
 <div id="lib" class="screen"><div id="wheel" style="display:none"></div><div class="wrap">
   <header class="libhead">
     <div class="mark" role="heading" aria-level="1">BeSmart</div>
-    <div class="tag" data-en="BMS player for your phone  VER 1.0 (1130.1728)">スマホで遊べるBMSプレイヤー　VER 1.0 (1130.1728)</div>
+    <div class="tag" data-en="BMS player for your phone  VER 1.0 (1130.1732)">スマホで遊べるBMSプレイヤー　VER 1.0 (1130.1732)</div>
   </header>
   <nav class="acts">
     <label class="ib pri" for="fileIn" data-en="Add">追加</label>
@@ -994,7 +994,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <div class="box" style="max-width:420px">
     <div style="border:2px solid var(--ink);padding:18px 16px 16px;margin-bottom:18px">
       <div class="mark" style="font-size:min(17vw,76px)" role="heading" aria-level="1">BeSmart</div>
-      <div class="hlp" style="margin:6px 0 0;font-size:13px" data-en="BMS player for your phone  VER 1.0 (1130.1728)">スマホで遊べるBMSプレイヤー　VER 1.0 (1130.1728)</div>
+      <div class="hlp" style="margin:6px 0 0;font-size:13px" data-en="BMS player for your phone  VER 1.0 (1130.1732)">スマホで遊べるBMSプレイヤー　VER 1.0 (1130.1732)</div>
     </div>
     <p style="font-size:16px;margin:0 0 22px" data-en="Tap the lanes to the music.<br>Load your own BMS / bmson songs.">音楽に合わせてレーンをタップ。<br>手持ちの BMS／bmson の曲で遊べます。</p>
     <button class="pri" id="titleStart" style="font-size:22px;padding:16px"><span data-en="START">はじめる</span><span class="blink">_</span></button>
@@ -3051,7 +3051,7 @@ function recStart(){
     const px=cv.width*cv.height,vb=px>2e6?8e6:px>9e5?5e6:3e6;
     const mr=new MediaRecorder(ms,mime?{mimeType:mime,videoBitsPerSecond:vb,audioBitsPerSecond:160000}:{videoBitsPerSecond:vb});
     const chunks=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
-    RECV={mr,chunks,dest,vs,mime:mr.mimeType||mime,title:(G.chart.title||'play')};mr.start(1000);
+    RECV={mr,chunks,dest,vs,mime:mr.mimeType||mime,title:(G.chart.title||'play')};mr.start(1000);track('rec','録画して遊ぶ');
   }catch(e){console.warn(e);RECV=null;toast(L('⚠ この端末・ブラウザでは録画を開始できませんでした','⚠ Recording could not start on this browser'),3500);}
 }
 function recPause(p){if(!RECV)return;try{if(p&&RECV.mr.state==='recording')RECV.mr.pause();else if(!p&&RECV.mr.state==='paused')RECV.mr.resume();}catch(e){}}
@@ -3076,8 +3076,9 @@ function recResultUI(box){
       <div class="hlp" style="margin:4px 0 0">${L('iPhoneは「共有・保存」→「ビデオを保存」で写真アプリに入ります。この画面を離れると動画は消えます。','On iPhone, “Share / save” → “Save Video” puts it in Photos. The video is discarded when you leave this screen.')}</div>`;
     const f=new File([o.blob],o.name,{type:o.blob.type});
     const sb=st.querySelector('#recShare');
-    if(navigator.canShare&&navigator.canShare({files:[f]}))sb.onclick=()=>navigator.share({files:[f],title:o.title}).catch(()=>{});
-    else sb.style.display='none';});
+    if(navigator.canShare&&navigator.canShare({files:[f]}))sb.onclick=()=>{track('rec-share','録画を共有・保存');navigator.share({files:[f],title:o.title}).catch(()=>{});};
+    else sb.style.display='none';
+    {const dl=st.querySelector('#recDl');if(dl)dl.addEventListener('click',()=>track('rec-download','録画をダウンロード'));}});
 }
 // ===== ジュークボックス（画面を消しても流れる） =====
 const JB=Object.assign({on:false,list:[],idx:-1,au:null,cache:new Map(),busy:new Map(),srcName:'',src:'folder',ord:'shuf',norm:true,trim:true,sleep:null},(()=>{try{const o=JSON.parse(localStorage.getItem(LSK+'jbopt')||'{}');return {src:o.src||'folder',ord:o.ord||'shuf',norm:o.norm!==false,trim:o.trim!==false,bgaOnly:!!o.bgaOnly};}catch(e){return {};}})());
@@ -3360,7 +3361,7 @@ function openWMenu(){
   if(q('#wmTbl')){q('#wmTbl').value=S.table||'';q('#wmTbl').onchange=()=>{$('#wTbl').value=q('#wmTbl').value;$('#wTbl').onchange();};}
   const go=(id,f)=>{const el=q(id);if(el)el.onclick=()=>{close();setTimeout(f,30);};};
   go('#wmFav',wheelFav);go('#wmFlt',()=>$('#wFlt').click());go('#wmRnd',()=>$('#wRnd').click());go('#wmRndC',()=>$('#rndCfg').click());
-  go('#wmCourse',()=>$('#courseBtn').click());go('#wmJuke',openJukebox);go('#wmDaily',()=>{const D=dailyState();if(!D){toast(L('曲を追加すると今日のチャレンジが出ます','Add songs to get a daily challenge'));return;}const c=CHARTS.find(x=>x.hash===D.hash);if(c)openDetail(c);});go('#wmRec',()=>$('#recBtn').click());go('#wmGuide',openSongGuide);
+  go('#wmCourse',()=>$('#courseBtn').click());go('#wmJuke',openJukebox);go('#wmDaily',()=>{track('daily-open','今日のチャレンジを開く');const D=dailyState();if(!D){toast(L('曲を追加すると今日のチャレンジが出ます','Add songs to get a daily challenge'));return;}const c=CHARTS.find(x=>x.hash===D.hash);if(c)openDetail(c);});go('#wmRec',()=>$('#recBtn').click());go('#wmGuide',openSongGuide);
   go('#wmOut',()=>$('#outBtn').click());go('#wmSet',()=>$('#setBtn').click());go('#wmList',()=>{S.libView='list';saveS();renderLibrary();});
   q('#wmAdd').addEventListener('click',()=>setTimeout(close,50));
   NAV.ctx='';if(NAV.on)setTimeout(()=>navMark(navCtx()),30);
@@ -4038,10 +4039,10 @@ function dailyHTML(c){const D=dailyState();if(!D||D.hash!==c.hash)return '';
 function goalsAfterPlay(R,meta){
   const out=[];if(!meta||!meta.hash)return out;const r={lamp:G&&G.failed?1:R.lamp,ex:R.ex,max:R.max,bp:R.bp};
   const g=GOALS[meta.hash];
-  if(g&&goalMet(g,r)){out.push(L(`🚩 目標達成！「${goalText(g)}」（目標リストから外しました）`,`🚩 Goal reached: “${goalText(g)}” (removed from the list)`));delete GOALS[meta.hash];goalsSave();}
+  if(g&&goalMet(g,r)){out.push(L(`🚩 目標達成！「${goalText(g)}」（目標リストから外しました）`,`🚩 Goal reached: “${goalText(g)}” (removed from the list)`));delete GOALS[meta.hash];goalsSave();track('goal-done','目標達成');}
   const D=dailyState();
   if(D&&D.hash===meta.hash&&!D.done&&goalMet(D.g,r)){const y=new Date();y.setDate(y.getDate()-1);
-    D.streak=D.last===ymd(y)?(D.streak||0)+1:1;D.best=Math.max(D.best||0,D.streak);D.last=D.date;D.done=true;D.total=(D.total||0)+1;jset('daily',D);
+    D.streak=D.last===ymd(y)?(D.streak||0)+1:1;track('daily-done','今日のチャレンジ達成');D.best=Math.max(D.best||0,D.streak);D.last=D.date;D.done=true;D.total=(D.total||0)+1;jset('daily',D);
     out.push(L(`📅 今日のチャレンジ達成！（連続 ${D.streak}日）`,`📅 Today’s challenge done! (streak ${D.streak})`));}
   return out;
 }
@@ -4056,12 +4057,12 @@ function memoGoalHTML(c){const g=GOALS[c.hash]||{},m=MEMO[c.hash]||'';
     <textarea id="dMemo" rows="3" maxlength="400" style="width:100%;box-sizing:border-box;font:inherit;background:var(--bg2,#111);color:inherit;border:1px solid var(--faint,#444);border-radius:6px;padding:6px" placeholder="${L('例：中盤の階段はHS 3.0で／ラストの皿に注意','e.g. Use HS 3.0 for the middle stairs / watch the last scratch')}">${esc(m)}</textarea>
     <div class="hlp" style="margin:4px 0 0">${L('メモは一時停止の画面にも出ます。','The memo also shows on the pause screen.')}</div></div></details>`;}
 function bindMemoGoal(c,reopen){
-  const ta=$('#dMemo');if(ta)ta.oninput=()=>{const v=ta.value.trim();if(v)MEMO[c.hash]=v;else delete MEMO[c.hash];memoSave();};
+  const ta=$('#dMemo');if(ta)ta.onchange=()=>{if(ta.value.trim())track('memo','譜面メモを書いた');};if(ta)ta.oninput=()=>{const v=ta.value.trim();if(v)MEMO[c.hash]=v;else delete MEMO[c.hash];memoSave();};
   if($('#gSet'))$('#gSet').onclick=()=>{const l=+$('#gL').value,r=+$('#gR').value,bv=$('#gB').value.trim(),g={t:Date.now()};
     if(l)g.l=l;if(r)g.r=r;if(bv!==''&&!isNaN(+bv))g.b=Math.max(0,Math.floor(+bv));
     if(!g.l&&!g.r&&g.b==null){toast(L('ランク・ランプ・BPのどれかを選んでください','Pick a lamp, rank or BP'));return;}
     if(goalMet(g,recNow(c))){toast(L('その目標はもう達成しています','You have already reached that goal'),2200);return;}
-    GOALS[c.hash]=g;goalsSave();toast(L('🚩 目標リストに追加しました','🚩 Added to the goal list'));reopen();};
+    GOALS[c.hash]=g;goalsSave();track('goal-set','目標を設定');toast(L('🚩 目標リストに追加しました','🚩 Added to the goal list'));reopen();};
   if($('#gDel'))$('#gDel').onclick=()=>{delete GOALS[c.hash];goalsSave();toast(L('目標を外しました','Goal removed'));reopen();};
 }
 async function openDetail(c){
