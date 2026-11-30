@@ -373,7 +373,7 @@ html.smoothFont,html.smoothFont body{-webkit-font-smoothing:antialiased}
 <div id="lib" class="screen"><div id="wheel" style="display:none"></div><div class="wrap">
   <header class="libhead">
     <div class="mark" role="heading" aria-level="1">BeSmart</div>
-    <div class="tag" data-en="BMS player for your phone  VER 1.0 (1124.0855)">スマホで遊べるBMSプレイヤー　VER 1.0 (1124.0855)</div>
+    <div class="tag" data-en="BMS player for your phone  VER 1.0 (1130.1728)">スマホで遊べるBMSプレイヤー　VER 1.0 (1130.1728)</div>
   </header>
   <nav class="acts">
     <label class="ib pri" for="fileIn" data-en="Add">追加</label>
@@ -994,7 +994,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <div class="box" style="max-width:420px">
     <div style="border:2px solid var(--ink);padding:18px 16px 16px;margin-bottom:18px">
       <div class="mark" style="font-size:min(17vw,76px)" role="heading" aria-level="1">BeSmart</div>
-      <div class="hlp" style="margin:6px 0 0;font-size:13px" data-en="BMS player for your phone  VER 1.0 (1124.0855)">スマホで遊べるBMSプレイヤー　VER 1.0 (1124.0855)</div>
+      <div class="hlp" style="margin:6px 0 0;font-size:13px" data-en="BMS player for your phone  VER 1.0 (1130.1728)">スマホで遊べるBMSプレイヤー　VER 1.0 (1130.1728)</div>
     </div>
     <p style="font-size:16px;margin:0 0 22px" data-en="Tap the lanes to the music.<br>Load your own BMS / bmson songs.">音楽に合わせてレーンをタップ。<br>手持ちの BMS／bmson の曲で遊べます。</p>
     <button class="pri" id="titleStart" style="font-size:22px;padding:16px"><span data-en="START">はじめる</span><span class="blink">_</span></button>
@@ -3092,7 +3092,7 @@ function jbOrder(l){const o=JB.ord;if(o==='shuf')return jbShuffle(l.slice());con
   return a;}
 function jbAudio(){if(JB.au)return JB.au;const a=new Audio();a.preload='auto';a.setAttribute('playsinline','');a.style.display='none';document.body.appendChild(a);
   a.addEventListener('ended',()=>{if(JB.sleep&&JB.sleep.song){JB.sleep=null;jbStop();toast(L('😴 スリープタイマーで止めました','😴 Stopped by sleep timer'));return;}jbNext(1);});a.addEventListener('play',jbPaint);a.addEventListener('pause',jbPaint);
-  a.addEventListener('timeupdate',()=>{jbSleepTick();if(JB.on&&!JB.counted&&a.duration&&a.currentTime>Math.min(a.duration*0.6,90)){JB.counted=true;lsAdd(JB.list[JB.idx]);}const p=$('#jbPos');if(p&&a.duration)p.value=a.currentTime/a.duration*1000;const t=$('#jbTime');if(t&&a.duration)t.textContent=fmtT(a.currentTime)+' / '+fmtT(a.duration);
+  a.addEventListener('timeupdate',()=>{jbSleepTick();if(JB.on&&!JB.counted&&a.duration&&a.currentTime>Math.min(a.duration*0.6,90)){JB.counted=true;lsAdd(JB.list[JB.idx]);track('jukebox-song','ジュークボックスで1曲聴いた');}const p=$('#jbPos');if(p&&a.duration)p.value=a.currentTime/a.duration*1000;const t=$('#jbTime');if(t&&a.duration)t.textContent=fmtT(a.currentTime)+' / '+fmtT(a.duration);
     try{if(navigator.mediaSession&&navigator.mediaSession.setPositionState&&a.duration)navigator.mediaSession.setPositionState({duration:a.duration,playbackRate:1,position:Math.min(a.currentTime,a.duration)});}catch(e){}});
   JB.au=a;return a;}
 const fmtT=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
@@ -3100,7 +3100,7 @@ function jbSleepTick(){const z=JB.sleep;if(!z||z.song||!JB.au)return;const left=
   if(left<=0){JB.sleep=null;JB.au.volume=1;jbStop();toast(L('😴 スリープタイマーで止めました','😴 Stopped by sleep timer'));return;}
   JB.au.volume=left<8000?Math.max(0.05,left/8000):1;const e=$('#jbSlpL');if(e)e.textContent=L(`あと${Math.ceil(left/60000)}分`,`${Math.ceil(left/60000)} min left`);}
 function jbSetSleep(v){if(JB.slT)clearTimeout(JB.slT);if(JB.au)JB.au.volume=1;
-  if(v==='off')JB.sleep=null;else if(v==='song')JB.sleep={song:true};else{const ms=(+v)*60000;JB.sleep={until:Date.now()+ms};JB.slT=setTimeout(jbSleepTick,ms+500);}
+  if(v!=='off')track('jukebox-sleep','ジュークボックス：スリープタイマー');if(v==='off')JB.sleep=null;else if(v==='song')JB.sleep={song:true};else{const ms=(+v)*60000;JB.sleep={until:Date.now()+ms};JB.slT=setTimeout(jbSleepTick,ms+500);}
   const e=$('#jbSlpL');if(e)e.textContent=JB.sleep?(JB.sleep.song?L('この曲で終わり','After this song'):L(`あと${Math.ceil((JB.sleep.until-Date.now())/60000)}分`,'')):'';}
 function jbFavBtn(c){return c&&FAV.has(c.hash)?'♥':'♡';}
 function jbFav(){const c=JB.on?JB.list[JB.idx]:null;if(!c)return;if(FAV.has(c.hash)){FAV.delete(c.hash);toast(L('お気に入りから外しました','Removed from favourites'));}else{FAV.add(c.hash);toast(L('♥ お気に入りに追加しました','♥ Added to favourites'));}saveFav();jbPaint();}
@@ -3178,7 +3178,7 @@ function jbToggle(){const a=jbAudio();if(!JB.on){jbStart();return;}if(a.paused)a
 function jbPause(){if(JB.au&&!JB.au.paused)JB.au.pause();}
 function jbStop(){if(JBV.on)closeJbBga();JB.on=false;if(JB.au){JB.au.pause();JB.au.removeAttribute('src');try{JB.au.load();}catch(e){}}for(const [,r] of JB.cache)try{URL.revokeObjectURL(r.url);}catch(e){}JB.cache.clear();
   try{if(navigator.mediaSession)navigator.mediaSession.metadata=null;}catch(e){}jbPaint();}
-function jbStart(){stopPreview();const l=jbSource(JB.src);if(!l.length){toast(L('曲がありません','No songs'));return;}
+function jbStart(){track('jukebox','ジュークボックス開始');stopPreview();const l=jbSource(JB.src);if(!l.length){toast(L('曲がありません','No songs'));return;}
   JB.list=jbOrder(l);for(const [,r] of JB.cache)try{URL.revokeObjectURL(r.url);}catch(e){}JB.cache.clear();jbPlayIdx(0);}
 function jbMeta(c){if(!('mediaSession' in navigator))return;try{
   navigator.mediaSession.metadata=new MediaMetadata({title:c.title||'',artist:c.artist||'',album:'BeSmart '+L('ジュークボックス','Jukebox'),artwork:c.thumb?[{src:c.thumb,sizes:'256x256'}]:[]});
@@ -3236,6 +3236,7 @@ function openJukebox(){
 // ===== ノーツつきで見る（オートプレイで次々に） =====
 let JBAUTO=false,JBW_T=0;
 function jbWatchNotes(){
+  track('jukebox-notes','ジュークボックス：ノーツつきで見る');
   if(!JB.list.length){const l=jbSource(JB.src);if(!l.length){toast(L('曲がありません','No songs'));return;}JB.list=jbOrder(l);JB.idx=0;}
   if(JB.idx<0)JB.idx=0;const c=JB.list[JB.idx];jbPause();if(JBV.on)closeJbBga();
   startPlay(c,{auto:true,jbw:true});
@@ -3307,6 +3308,7 @@ async function jbBgaPrep(){if(!JB.bgaOnly)return;if(!JB.list.length)JB.list=jbOr
   if(!JB.list.some(c=>jbHasBga(c))){toast(L('この中にBGAのある曲がありません。すべての曲を流します','No songs with BGA here; playing all songs'),3000);return;}
   if(!JBV.on)return;const cur=JB.list[JB.idx];if(!JB.on||JB.idx<0||jbHasBga(cur)===false)jbPlayIdx(jbStep(JB.idx<0?-1:JB.idx,1));}
 function openJbBga(){
+  if(!$('#jbv'))track('jukebox-bga','ジュークボックス：BGAつきで見る');
   if(JB.bgaOnly){if(!JB.list.length||!JB.on)JB.list=jbOrder(jbSource(JB.src));}
   else if(!JB.on){jbStart();}
   if($('#jbv'))return;const d=document.createElement('div');d.id='jbv';
