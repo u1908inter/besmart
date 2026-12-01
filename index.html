@@ -373,7 +373,7 @@ html.smoothFont,html.smoothFont body{-webkit-font-smoothing:antialiased}
 <div id="lib" class="screen"><div id="wheel" style="display:none"></div><div class="wrap">
   <header class="libhead">
     <div class="mark" role="heading" aria-level="1">BeSmart</div>
-    <div class="tag" data-en="BMS player for your phone  VER 1.0 (1201.0849)">スマホで遊べるBMSプレイヤー　VER 1.0 (1201.0849)</div>
+    <div class="tag" data-en="BMS player for your phone  VER 1.0 (1201.2124)">スマホで遊べるBMSプレイヤー　VER 1.0 (1201.2124)</div>
   </header>
   <nav class="acts">
     <label class="ib pri" for="fileIn" data-en="Add">追加</label>
@@ -994,7 +994,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <div class="box" style="max-width:420px">
     <div style="border:2px solid var(--ink);padding:18px 16px 16px;margin-bottom:18px">
       <div class="mark" style="font-size:min(17vw,76px)" role="heading" aria-level="1">BeSmart</div>
-      <div class="hlp" style="margin:6px 0 0;font-size:13px" data-en="BMS player for your phone  VER 1.0 (1201.0849)">スマホで遊べるBMSプレイヤー　VER 1.0 (1201.0849)</div>
+      <div class="hlp" style="margin:6px 0 0;font-size:13px" data-en="BMS player for your phone  VER 1.0 (1201.2124)">スマホで遊べるBMSプレイヤー　VER 1.0 (1201.2124)</div>
     </div>
     <p style="font-size:16px;margin:0 0 22px" data-en="Tap the lanes to the music.<br>Load your own BMS / bmson songs.">音楽に合わせてレーンをタップ。<br>手持ちの BMS／bmson の曲で遊べます。</p>
     <button class="pri" id="titleStart" style="font-size:22px;padding:16px"><span data-en="START">はじめる</span><span class="blink">_</span></button>
@@ -6223,7 +6223,7 @@ function gaugeSimHTML(){
     else if(s.v>=t.border){st=L(`クリア（${v}%）`,`Clear (${v}%)`);col=gcol(k);}
     else st=L(`届かず（${v}% / ${t.border}%）`,`Short (${v}% / ${t.border}%)`);
     return `<span class="k">${t.n}${k===G.cur?' ◀':''}</span><span style="color:${col}">${st}</span>`;}).join('');
-  return `<details class="card" style="margin:8px 0;padding:8px 10px"><summary style="cursor:pointer"><b>📈 ${L('ほかのゲージだったら','With other gauges')}</b></summary>
+  return `<details class="card" open style="margin:8px 0;padding:8px 10px"><summary style="cursor:pointer"><b>📈 ${L('ほかのゲージだったら','With other gauges')}</b></summary>
     <div class="grid2" style="margin:6px 0 0">${rows}</div><div class="hlp" style="margin:4px 0 0">${L('今のプレイを、ほかのゲージで遊んでいた場合で計算した結果です。グラフの薄い線がほかのゲージです。','This play recalculated for each gauge. Faint lines on the gauge graph show the other gauges.')}</div></details>`;}
 /* per-measure records: misses of recent plays and the best play's EX per measure */
 const MSK=LSK+'msec';let MSEC=null;
