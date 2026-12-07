@@ -37,16 +37,16 @@
    "src": "https://stellabms.xyz/sl/table.html",
    "name": "Satellite",
    "symbol": "sl",
-   "count": 2584,
-   "updated": "2026-11-23"
+   "count": 2604,
+   "updated": "2026-12-07"
   },
   {
    "id": "st",
    "src": "https://stellabms.xyz/st/table.html",
    "name": "Stella",
    "symbol": "st",
-   "count": 2447,
-   "updated": "2026-11-23"
+   "count": 2475,
+   "updated": "2026-12-07"
   },
   {
    "id": "sr",
