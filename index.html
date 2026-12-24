@@ -1903,7 +1903,7 @@ function toast(t,ms){const el=$('#toast');clearTimeout(toastT);const first=Strin
 /* ---------- settings ---------- */
 const DEF={gauge:'normal',gas:false,arr:'off',arr2:'off',flip:false,lnmode:'chart',autoScr:false,legacy:false,expand:false,
   hs:3,fix:'main',fhs:false,green:600,suddenOn:false,sudden:20,hiddenOn:false,hidden:15,lift:0,
-  ofs:0,vofs:0,volM:.8,volK:1,volB:1,bga:'on',bgaA:.6,laneA:.4,bgaFit:'keep',setAll:false,uiFont:'dot',bpmWarn:true,birOn:true,birView:'all_clients',irOn:false,noteCol:'auto',noteEdge:false,noScroll:false,noMine:false,volNorm:false,volPv:0.5,rateSemi:false,hsStep:'0.25',greenStep:'10',hsAnim:0,noteA:1,barA:1,ksMiss:false,table:'',tblMissing:true,playRate:1,arrPat:'',reduce:'off',preview:'auto',judgeBase:'lr2',scrSens:6,scrHold:90,scrRev:true,rub:true,tapAdj:true,tapOfs:{},vib:'off',wake:true,eco:false,judgeMs:true,fsDisp:'both',judgeAlg:'lowest',gasMin:'aeasy',white:true,judgeCount:true,pace:'off',ghost:'on',ghostVs:'best',recSrc:'',recoLv:'',libView:'wheel',wheelMenu:'menu',wheelFold:true,wheelGroup:true,wheelSe:true,flt:{},rnd:{src:'all',st:'all'},noteH:1,laneW:1,side:'L',edge:10,
+  ofs:0,vofs:0,volM:.8,volK:1,volB:1,bga:'on',bgaA:.6,laneA:.4,bgaFit:'keep',setAll:false,uiFont:'dot',bpmWarn:true,birOn:true,birView:'all_clients',irOn:false,noteCol:'auto',noteEdge:false,noScroll:false,noMine:false,volNorm:false,volPv:0.5,rateSemi:false,hsStep:'0.25',greenStep:'10',hsAnim:0,noteA:1,barA:1,ksMiss:false,table:'',tblMissing:true,playRate:1,arrPat:'',reduce:'off',preview:'auto',pvPre:true,judgeBase:'lr2',scrSens:6,scrHold:90,scrRev:true,rub:true,tapAdj:true,tapOfs:{},vib:'off',wake:true,eco:false,judgeMs:true,fsDisp:'both',judgeAlg:'lowest',gasMin:'aeasy',white:true,judgeCount:true,pace:'off',ghost:'on',ghostVs:'best',recSrc:'',recoLv:'',libView:'wheel',wheelMenu:'menu',wheelFold:true,wheelGroup:true,wheelSe:true,flt:{},rnd:{src:'all',st:'all'},noteH:1,laneW:1,side:'L',edge:10,
   keys:{},pad:{},sort:'title',fmode:'all',rate:1,
   preset:'',prof:null,profAuto:true,profCur:'speaker',lowProf:'speaker',fps:'auto',showFps:false,earlyGhost:true,
   lang:'auto',ksMode:'input',panel:'center',persp:false,celebrate:true,phosphor:'amber',playSkin:'crt',radarMode:'',statMode:''};
@@ -1981,6 +1981,7 @@ function SCHEMA(){return [
   {k:'wheelSe',t:L('曲選択の効果音','Song select sounds'),b:1,h:L('ホイールを回したときの「カチッ」という音と、決定したときの音です。','Tick when the wheel moves and a sound when you decide.')},
   {k:'wheelMenu',t:L('ホイール画面のボタン','Wheel screen buttons'),sel:[['menu',L('メニューボタンにまとめる（標準）','One menu button (standard)')],['bar',L('上のバーに並べる','Top bar')]],h:L('ホイール型の曲選択で、追加・絞り込み・おまかせ・設定などのボタンを、上のバーに並べるか、☰メニューの中にまとめるかを選びます。メニューにすると画面が広く使えます。','On the wheel screen, show the buttons in a top bar or gather them in a ☰ menu for more room.')},
   {k:'preview',t:L('曲のプレビュー','Song preview'),sel:[['auto',L('自動（なければ盛り上がりを再生）','Auto (busiest part if none)')],['file',L('プレビュー音源があるときだけ','Only with a preview file')],['off','OFF']],h:L('曲の詳細を開くと試聴が流れます。プレビュー音源がない曲は、譜面のいちばん盛り上がる約20秒を自動で選んで再生します。','Plays a preview when you open a song. Songs without a preview file play the busiest ~20 seconds of the chart.')},
+  {k:'pvPre',t:L('プレビューの先読み','Preload previews'),b:1,show:()=>S.preview!=='off',h:L('曲選択で、いま選んでいる曲の前後の曲のプレビューを先に作っておきます。カーソルを動かしたとき、すぐにプレビューが流れます。一度流した曲のプレビューも少しの間覚えておくので、戻ったときもすぐ流れます。<b>迷ったらON</b>。電池やメモリを節約したいときはOFFにしてください。','Prepares previews of the songs next to the selected one, so they start instantly when you move. Recently played previews are also kept for a while. <b>If unsure, ON.</b> Turn OFF to save battery or memory.')},
  ]},
  {sec:L('アシスト','Assist'),items:[
   {k:'autoScr',t:L('オートスクラッチ','Auto scratch'),h:L('スクラッチ（皿）のノーツを自動で処理します。鍵盤だけに集中して練習したいときに。使うとクリアランプはASSIST CLEARになります。','Plays scratch notes for you so you can focus on the keys. The clear lamp becomes ASSIST CLEAR.'),b:1},{k:'legacy',t:L('ロングノートを通常ノーツに','Long notes as normal notes'),h:L('ロングノートを、始点だけの普通のノーツとして扱います（押し続けなくてよくなります）。使うとクリアランプはASSIST CLEARになります。','Treats long notes as normal notes (no holding needed). The clear lamp becomes ASSIST CLEAR.'),b:1},{k:'expand',t:L('判定幅拡大','Wider timing window'),h:L('判定の幅を広げて、少しずれてもGREATやGOODになりやすくします。タイミングに慣れるまでの練習に。使うとクリアランプはASSIST CLEARになります。','Widens the timing windows so slightly off hits still score. Good while getting used to timing. The clear lamp becomes ASSIST CLEAR.'),b:1},
@@ -3438,8 +3439,10 @@ function wheelFling(v){cancelAnimationFrame(WHL.raf);stopPreview();v=Math.max(-4
   const step=now=>{const dt=Math.min(0.05,(now-last)/1000);last=now;WHL.pos+=v*dt;v*=Math.exp(-dt*4.5);wheelPaint();
     if(Math.abs(v)<3){wheelAnim(Math.round(WHL.pos+v*0.12));return;}WHL.raf=requestAnimationFrame(step);};
   WHL.raf=requestAnimationFrame(step);}
-function wheelAnim(t){WHL.target=t;cancelAnimationFrame(WHL.raf);stopPreview();WHL.moving=true;
-  const step=()=>{if(WHL.target==null){WHL.moving=false;return;}const d=WHL.target-WHL.pos;if(Math.abs(d)<0.002){WHL.pos=WHL.target;WHL.target=null;WHL.moving=false;if(WHL.n)WHL.pos=((Math.round(WHL.pos)%WHL.n)+WHL.n)%WHL.n;clearTimeout(WHL.infoT);WHL.lastIdx=-2;wheelPaint();wheelSettle();return;}
+function wheelAnim(t){WHL.target=t;cancelAnimationFrame(WHL.raf);stopPreview();pvPrefetchStop();WHL.moving=true;WHL.pvEarly=0;
+  const step=()=>{if(WHL.target==null){WHL.moving=false;return;}const d=WHL.target-WHL.pos;
+    // a ready preview starts while the wheel is still sliding into place
+    if(!WHL.pvEarly&&Math.abs(d)<0.12&&WHL.n){WHL.pvEarly=1;const c=WHL.list[((Math.round(WHL.target)%WHL.n)+WHL.n)%WHL.n];if(c&&c.hash&&PVC.has(c.hash)&&$('#detail').style.display==='none'&&S.preview!=='off'&&!(JB.on&&JB.au&&!JB.au.paused)){stopPreview();ensureAudio();const h=PVC.get(c.hash);pvPut(c.hash,h);pvPlayCached(h);PV_ON=c.hash;}}if(Math.abs(d)<0.002){WHL.pos=WHL.target;WHL.target=null;WHL.moving=false;if(WHL.n)WHL.pos=((Math.round(WHL.pos)%WHL.n)+WHL.n)%WHL.n;clearTimeout(WHL.infoT);WHL.lastIdx=-2;wheelPaint();wheelSettle();return;}
     WHL.pos+=d*((WHL.streak||0)>10?0.4:0.25);wheelPaint();WHL.raf=requestAnimationFrame(step);};WHL.raf=requestAnimationFrame(step);}
 function wheelStep(d){if(!WHL.n)return;const now=performance.now();WHL.streak=now-(WHL.lastStep||0)<160?(WHL.streak||0)+1:0;WHL.lastStep=now;const m=WHL.streak>24?4:WHL.streak>10?2:1;wheelAnim(Math.round(WHL.target??WHL.pos)+d*m);}
 function wheelGoto(c,open){let i=WHL.list.findIndex(x=>x.hash===c.hash);
@@ -3449,7 +3452,7 @@ function wheelDiff(d){const c=WHL.cur;if(!c||!c.hash)return;const sb=wheelSibs(c
 function wheelSwap(nx){const i=wheelIdx();if(i<0)return;WHL.prefDiff=nx.difficulty||null;try{localStorage.setItem(LSK+'wheelDiff',String(WHL.prefDiff||''));}catch(e){}
   WHL.list=WHL.list.map(e=>e.hash&&WHL.gmap.has(wGk(e))?wPick(WHL.gmap.get(wGk(e))):e);WHL.list[i]=nx;stopPreview();wSe('tick');WHL.lastIdx=-1;WHL.rows.forEach(r=>r._h=null);wheelPaint();wheelSettle();}
 function wheelSettle(){clearTimeout(WHL.pvT);const c=WHL.cur;if(!c)return;try{localStorage.setItem(LSK+'wheelSel',c.hash||c.fid);}catch(e){}if(!c.hash)return;
-  WHL.pvT=setTimeout(()=>{if(wheelVisible()&&WHL.cur===c&&$('#detail').style.display==='none')playPreview(c);},450);
+  if(PV_ON===c.hash&&pvSrcs.length){pvPrefetch();}else WHL.pvT=setTimeout(()=>{if(wheelVisible()&&WHL.cur===c&&$('#detail').style.display==='none')playPreview(c);},PVC.has(c.hash)?0:150);
   DB.get('replays',RIV(c.hash)).then(rv=>{const t=$('#wRiv');if(t&&WHL.cur===c)t.innerHTML=rv?`🎯 ${L('ライバル','Rival')}: ${esc(rv.rname)} ${rv.ex}`:'';}).catch(()=>{});}
 /* keep the info panel at one height in portrait, so the wheel does not move when switching between Back / folders and songs */
 function wheelInfo(){wheelInfo0();try{wInfoFix();}catch(e){}try{wIRSched();}catch(e){}}
@@ -3870,10 +3873,10 @@ $('#dirIn').onchange=e=>{if(e.target.files.length)importFiles([...e.target.files
 
 /* ---------- detail sheet ---------- */
 /* preview on the detail sheet: #PREVIEW file → preview*.ogg in the folder → automatic preview from the chart's busiest part */
-let previewSrc=null,pvSrcs=[],pvGain=null,pvTok=0;
+let previewSrc=null,pvSrcs=[],pvGain=null,pvTok=0,PV_ON='';
 const PV_DUR=20;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPreview();});
-function stopPreview(){pvTok++;
+function stopPreview(){pvTok++;PV_ON='';
   if(previewSrc){try{previewSrc.stop();}catch(e){}previewSrc=null;}
   if(pvGain){const g=pvGain;try{g.gain.cancelScheduledValues(actx.currentTime);g.gain.setValueAtTime(g.gain.value,actx.currentTime);g.gain.linearRampToValueAtTime(0,actx.currentTime+0.15);}catch(e){}
     const ss=pvSrcs;setTimeout(()=>{ss.forEach(x=>{try{x.stop();}catch(e){}});try{g.disconnect();}catch(e){}},200);}
@@ -3890,50 +3893,96 @@ function pvOut(){if(PV_OUT&&PV_OUT.context===actx)return PV_OUT;const c=actx.cre
 function bufEnergy(ab,off,dur){const sr=ab.sampleRate,chn=Math.min(2,ab.numberOfChannels),s0=Math.max(0,Math.floor((off||0)*sr)),s1=Math.min(ab.length,s0+Math.floor(Math.min(dur==null?ab.duration:dur,30)*sr));let e=0;
   for(let ch=0;ch<chn;ch++){const d=ab.getChannelData(ch);for(let i=s0;i<s1;i+=8)e+=d[i]*d[i];}return e*8/chn/sr;}
 const pvNorm=rms=>rms>1e-5?Math.max(0.3,Math.min(2,Math.pow(10,-18/20)/rms)):1;
+/* rendered previews, kept in memory so a song's preview starts instantly the next time (and for the songs next to the cursor) */
+const PVC=new Map(),PV_SR=32000,PV_MAX=10;
+const pvKey=c=>c.hash;
+function pvPut(k,ent){PVC.delete(k);PVC.set(k,ent);while(PVC.size>PV_MAX)PVC.delete(PVC.keys().next().value);}
+const pvBusy=()=>{const ld=$('#loading'),gm=$('#game');return (ld&&ld.style.display&&ld.style.display!=='none')||(gm&&gm.style.display==='block');};
+function pvPlayCached(ent){
+  const g=actx.createGain();g.gain.value=S.volM*(S.volPv??0.5)*ent.norm;g.connect(pvOut());
+  const sr=actx.createBufferSource();sr.buffer=ent.b;sr.loop=true;sr.connect(g);sr.start(actx.currentTime+0.02);
+  pvSrcs=[sr];pvGain=g;pvLabel(ent.label);}
+/* find what to play: a preview file, or the busiest part of the chart with the sounds it needs */
+async function pvPrep(c,alive){
+  const arch=await DB.get('archives',c.archiveId);if(!arch||!alive())return null;
+  ensureAudio();
+  const ix=await getArchive(arch);if(!alive())return null;
+  let pf=c.preview?ix.resolve(c.dir,c.preview):null;
+  if(!pf){const d=(c.dir||'').toLowerCase();for(const [p,f] of ix.byPath){const lp=p.toLowerCase();if(lp.startsWith(d)&&!lp.slice(d.length).includes('/')&&/(^|\/)preview[^\/]*\.(ogg|wav|mp3|flac|m4a)$/i.test(lp)){pf=f;break;}}}
+  if(pf)return {pf};
+  if(S.preview!=='auto')return null;
+  const f=ix.byPath.get(c.path);if(!f)return null;
+  const base=compileBase(decodeText(await f.get()),c.ext,mulberry32(1));if(!alive())return null;
+  const nt=base.notes.filter(n=>n.id).map(n=>n.time);
+  const end=Math.max(PV_DUR,c.endTime||0);
+  const t0=peakStart(nt.length?nt:base.bgm.map(x=>x.time),end,PV_DUR),t1=t0+PV_DUR;
+  const evs=[...base.notes.filter(n=>n.id),...base.bgm];
+  const cnt=new Map();for(const e of evs)cnt.set(e.id,(cnt.get(e.id)||0)+1);
+  // sounds in the window, plus a few earlier background sounds that may still be ringing (e.g. one long BGM file).
+  // Only BGM-channel sounds used once or twice, and only the latest 24 of them: fully keysounded songs use
+  // thousands of one-shot sounds, and taking all of them pushed the window's own sounds out of the load list.
+  const early=base.bgm.filter(e=>e.time<t0&&cnt.get(e.id)<=2).sort((a,b)=>b.time-a.time).slice(0,24);
+  const pick=evs.filter(e=>e.time>=t0&&e.time<t1).concat(early);
+  const first=new Map();for(const e of pick){const k=e.time<t0?-1:e.time;if(!first.has(e.id)||k<first.get(e.id))first.set(e.id,k);}
+  const ids=[...first.keys()].sort((a,b)=>first.get(a)-first.get(b)).slice(0,1500);
+  const byId=new Map();for(const e of pick){if(!byId.has(e.id))byId.set(e.id,[]);byId.get(e.id).push(e);}
+  const byName=new Map();
+  const loadFile=ff=>{const key=c.archiveId+'|'+ff.n;if(!bufCache.has(key))bufCache.set(key,ff.get().then(decodeAudio).then(b=>{if(!b)bufCache.delete(key);return b;}).catch(()=>{bufCache.delete(key);return null;}));return bufCache.get(key);};
+  const loadId=async id=>{
+    if(base.slices){const sl=base.slices[id];if(!sl)return null;if(!byName.has(sl.name)){const ff=ix.resolve(c.dir,sl.name);byName.set(sl.name,ff?loadFile(ff):Promise.resolve(null));}
+      const bb=await byName.get(sl.name);return bb?{b:bb,off:sl.off,dur:sl.dur}:null;}
+    if(!base.P.wav[id])return null;const ff=ix.resolve(c.dir,base.P.wav[id]);if(!ff)return null;
+    const bb=await loadFile(ff);return bb?{b:bb,off:0,dur:bb.duration}:null;};
+  const mm=Math.floor(t0/60),ss=String(Math.floor(t0%60)).padStart(2,'0');
+  return {base,t0,first,ids,byId,loadId,label:L(`♪ 自動プレビュー（${mm}:${ss}〜）`,`♪ Auto preview (from ${mm}:${ss})`),vw:(base.P.volwav||100)/100};
+}
+/* mix the window into one short buffer (fades included, a little silence at the end so it can loop) */
+async function pvRender(pp,bufs){
+  const len=Math.ceil((PV_DUR+0.5)*PV_SR),oc=new OfflineAudioContext(2,len,PV_SR),g=oc.createGain();
+  g.gain.setValueAtTime(0,0);g.gain.linearRampToValueAtTime(1,0.6);g.gain.setValueAtTime(1,PV_DUR-2.5);g.gain.linearRampToValueAtTime(0,PV_DUR);g.connect(oc.destination);
+  let n=0;
+  for(const [id,list] of pp.byId){const bf=bufs[id];if(!bf)continue;
+    for(const e of list){let when=e.time-pp.t0,skip=0;if(when<0){skip=-when;when=0;}if(skip>=bf.dur||when>=PV_DUR)continue;
+      const sr=oc.createBufferSource();sr.buffer=bf.b;sr.connect(g);try{sr.start(when,bf.off+skip,Math.max(0.01,Math.min(bf.dur-skip,PV_DUR-when)));n++;}catch(err){}}}
+  if(!n)return null;
+  const out=await oc.startRendering();
+  const rms=Math.sqrt(bufEnergy(out,0,PV_DUR)/PV_DUR);
+  return {b:out,norm:pp.vw*pvNorm(rms*pp.vw),label:pp.label};
+}
+async function pvFileEntry(pf){const bf=await decodeAudio(await pf.get());if(!bf)return null;
+  return {b:bf,norm:pvNorm(Math.sqrt(bufEnergy(bf,0,bf.duration)/Math.max(1,Math.min(30,bf.duration)))),label:L('♪ プレビュー','♪ Preview')};}
+/* load every sound of a prepared preview (6 at a time) */
+function pvLoadAll(pp,bufs,alive,onOne){const q=pp.ids.filter(id=>!bufs[id]);
+  const worker=async()=>{while(q.length&&alive()){const id=q.shift();let bf=null;try{bf=await pp.loadId(id);}catch(e){}if(bf){bufs[id]=bf;if(onOne)onOne(id);}else if(onOne)onOne(id,true);}};
+  return Promise.all([1,2,3,4,5,6].map(worker)).then(()=>!q.length);}
+/* prepare the previews of the songs next to the cursor, one at a time, while nothing else is happening */
+let pfTok=0;
+function pvPrefetchStop(){pfTok++;}
+async function pvPrefetch(){
+  if(S.pvPre===false||S.preview==='off'||!wheelVisible())return;
+  const tok=++pfTok,alive=()=>tok===pfTok&&!pvBusy()&&wheelVisible()&&!document.hidden;
+  const i=wheelIdx(),n=WHL.n;if(i<0||!n)return;
+  const cand=[1,-1,2].map(d=>WHL.list[((i+d)%n+n)%n]).filter(x=>x&&x.hash&&!x.demo&&!PVC.has(pvKey(x)));
+  for(const c of cand){if(!alive())return;
+    await new Promise(r=>setTimeout(r,150));if(!alive())return;
+    try{const pp=await pvPrep(c,alive);if(!pp||!alive())continue;
+      if(pp.pf){const ent=await pvFileEntry(pp.pf);if(ent)pvPut(pvKey(c),ent);continue;}
+      const bufs={};const done=await pvLoadAll(pp,bufs,alive);if(!done||!alive())return;
+      const ent=await pvRender(pp,bufs);if(ent)pvPut(pvKey(c),ent);}catch(e){}}
+}
 async function playPreview(c){
   stopPreview();if(c.demo||S.preview==='off'||(JB.on&&JB.au&&!JB.au.paused))return;
-  const tok=++pvTok;const busy=()=>{const ld=$('#loading'),gm=$('#game');return (ld&&ld.style.display&&ld.style.display!=='none')||(gm&&gm.style.display==='block');};
-  const alive=()=>tok===pvTok&&!busy()&&($('#detail').style.display.includes('flex')||(wheelVisible()&&WHL.cur&&WHL.cur.hash===c.hash));
+  const tok=++pvTok;
+  const alive=()=>tok===pvTok&&!pvBusy()&&($('#detail').style.display.includes('flex')||(wheelVisible()&&WHL.cur&&WHL.cur.hash===c.hash));
+  const k=pvKey(c),hit=PVC.get(k);
+  if(hit){ensureAudio();pvPut(k,hit);pvPlayCached(hit);pvPrefetch();return;}
   try{
-    const arch=await DB.get('archives',c.archiveId);if(!arch||!alive())return;
-    ensureAudio();
-    const ix=await getArchive(arch);if(!alive())return;
+    const pp=await pvPrep(c,alive);if(!pp||!alive())return;
     // 1) a preview sound file named by the chart or placed in the folder
-    let pf=c.preview?ix.resolve(c.dir,c.preview):null;
-    if(!pf){const d=(c.dir||'').toLowerCase();for(const [p,f] of ix.byPath){const lp=p.toLowerCase();if(lp.startsWith(d)&&!lp.slice(d.length).includes('/')&&/(^|\/)preview[^\/]*\.(ogg|wav|mp3|flac|m4a)$/i.test(lp)){pf=f;break;}}}
-    if(pf){
-      const bf=await decodeAudio(await pf.get());if(!bf||!alive())return;
-      const g=actx.createGain();g.gain.value=S.volM*(S.volPv??0.5)*pvNorm(Math.sqrt(bufEnergy(bf,0,bf.duration)/Math.max(1,Math.min(30,bf.duration))));g.connect(pvOut());
-      const sr=actx.createBufferSource();sr.buffer=bf;sr.loop=true;sr.connect(g);sr.start();
-      pvSrcs=[sr];pvGain=g;pvLabel(L('♪ プレビュー','♪ Preview'));return;
-    }
-    if(S.preview!=='auto')return;
+    if(pp.pf){const ent=await pvFileEntry(pp.pf);if(!ent||!alive())return;pvPut(k,ent);pvPlayCached(ent);pvPrefetch();return;}
     // 2) automatic preview: play the busiest ~20 s of the chart with its own keysounds
     pvLabel(L('♪ プレビューを準備中…','♪ Preparing preview…'));
-    const f=ix.byPath.get(c.path);if(!f)return;
-    const base=compileBase(decodeText(await f.get()),c.ext,mulberry32(1));if(!alive())return;
-    const nt=base.notes.filter(n=>n.id).map(n=>n.time);
-    const end=Math.max(PV_DUR,c.endTime||0);
-    const t0=peakStart(nt.length?nt:base.bgm.map(x=>x.time),end,PV_DUR),t1=t0+PV_DUR;
-    const evs=[...base.notes.filter(n=>n.id),...base.bgm];
-    const cnt=new Map();for(const e of evs)cnt.set(e.id,(cnt.get(e.id)||0)+1);
-    // sounds in the window, plus a few earlier background sounds that may still be ringing (e.g. one long BGM file).
-    // Only BGM-channel sounds used once or twice, and only the latest 24 of them: fully keysounded songs use
-    // thousands of one-shot sounds, and taking all of them pushed the window's own sounds out of the load list.
-    const early=base.bgm.filter(e=>e.time<t0&&cnt.get(e.id)<=2).sort((a,b)=>b.time-a.time).slice(0,24);
-    const pick=evs.filter(e=>e.time>=t0&&e.time<t1).concat(early);
-    // load sounds in the order they are heard, and start as soon as the opening is ready:
-    // sounds that finish loading later are added while the preview is already playing
-    const first=new Map();for(const e of pick){const k=e.time<t0?-1:e.time;if(!first.has(e.id)||k<first.get(e.id))first.set(e.id,k);}
-    const ids=[...first.keys()].sort((a,b)=>first.get(a)-first.get(b)).slice(0,1500);
-    const byId=new Map();for(const e of pick){if(!byId.has(e.id))byId.set(e.id,[]);byId.get(e.id).push(e);}
-    const bufs={},byName=new Map();
-    const loadFile=ff=>{const key=c.archiveId+'|'+ff.n;if(!bufCache.has(key))bufCache.set(key,ff.get().then(decodeAudio).then(b=>{if(!b)bufCache.delete(key);return b;}).catch(()=>{bufCache.delete(key);return null;}));return bufCache.get(key);};
-    const loadId=async id=>{
-      if(base.slices){const sl=base.slices[id];if(!sl)return null;if(!byName.has(sl.name)){const ff=ix.resolve(c.dir,sl.name);byName.set(sl.name,ff?loadFile(ff):Promise.resolve(null));}
-        const bb=await byName.get(sl.name);return bb?{b:bb,off:sl.off,dur:sl.dur}:null;}
-      if(!base.P.wav[id])return null;const ff=ix.resolve(c.dir,base.P.wav[id]);if(!ff)return null;
-      const bb=await loadFile(ff);return bb?{b:bb,off:0,dur:bb.duration}:null;};
+    const {t0,first,ids,byId}=pp,bufs={};
     let g=null,now=0,srcs=[];
     const sched=id=>{const bf=bufs[id];if(!bf||!g)return;
       for(const e of byId.get(id)||[]){let when=now+(e.time-t0),skip=0;
@@ -3942,32 +3991,28 @@ async function playPreview(c){
         if(skip>=bf.dur||when>=now+PV_DUR)continue;
         const sr=actx.createBufferSource();sr.buffer=bf.b;sr.connect(g);
         try{sr.start(when,bf.off+skip,Math.max(0.01,Math.min(bf.dur-skip,now+PV_DUR-when)));srcs.push(sr);}catch(err){}}};
+    // load sounds in the order they are heard, and start as soon as the opening is ready (at most 1.2 s):
+    // sounds that finish loading later are added while the preview is already playing
     const opening=new Set(ids.filter(id=>first.get(id)<t0+2));
     let openLeft=opening.size,openDone;const openP=new Promise(r=>{openDone=r;if(!openLeft)r();});
-    const q=ids.slice(),tried=new Set();
-    const worker=async()=>{while(q.length&&alive()){const id=q.shift();let bf=null;try{bf=await loadId(id);}catch(e){}
-      if(bf){bufs[id]=bf;if(g&&alive())sched(id);}
-      if(opening.has(id)&&!tried.has(id)&&--openLeft<=0)openDone();tried.add(id);}};
-    const runWorkers=()=>Promise.all([1,2,3,4,5,6].map(worker));
-    const all=runWorkers();
-    // wait for the opening sounds (at most 1.5 s), then start
-    await Promise.race([openP,all,new Promise(r=>setTimeout(r,1500))]);
+    const all=pvLoadAll(pp,bufs,alive,id=>{if(g&&alive()&&bufs[id])sched(id);if(opening.has(id)&&--openLeft<=0)openDone();});
+    await Promise.race([openP,all,new Promise(r=>setTimeout(r,1200))]);
     if(!alive())return;
+    // once everything is loaded, keep a mixed copy so the next time starts instantly, then prepare the neighbours
+    all.then(async ok=>{if(!ok||tok!==pvTok)return;try{const ent=await pvRender(pp,bufs);if(ent)pvPut(k,ent);}catch(e){}if(tok===pvTok)pvPrefetch();});
     const pvVol=()=>{let e=0;for(const [id,evs] of byId){const bf=bufs[id];if(!bf)continue;const en=bufEnergy(bf.b,bf.off,bf.dur),D=Math.max(0.01,Math.min(bf.dur,30));for(const x of evs){const ov=Math.min(x.time+D,t0+PV_DUR)-Math.max(x.time,t0);if(ov>0)e+=en*ov/D;}}
-      return S.volM*(S.volPv??0.5)*((base.P.volwav||100)/100)*pvNorm(Math.sqrt(e/PV_DUR)*((base.P.volwav||100)/100));};
-    let vol=0;const mm=Math.floor(t0/60),ss=String(Math.floor(t0%60)).padStart(2,'0');
-    // the preview repeats while the song stays selected; sounds that were still loading during one pass,
-    // or failed once, are tried again and play in full on the next pass
-    let pass=0;
+      return S.volM*(S.volPv??0.5)*pp.vw*pvNorm(Math.sqrt(e/PV_DUR)*pp.vw);};
+    let vol=0,pass=0;
+    // the preview repeats while the song stays selected; from the second pass the mixed copy is used when it is ready
     const startPass=()=>{if(!alive()){if(tok===pvTok){pvSrcs=[];pvGain=null;pvLabel('');}return;}
-      if(pass>0){const miss=ids.filter(id=>!bufs[id]);if(miss.length&&pass<3){q.push(...miss);runWorkers();}}
-      pass++;srcs=[];g=actx.createGain();now=actx.currentTime+0.1;vol=pvVol();
+      if(pass>0){const h=PVC.get(k);if(h){pvPlayCached(h);return;}const miss=ids.filter(id=>!bufs[id]);if(miss.length&&pass<3)pvLoadAll(pp,bufs,alive);}
+      pass++;srcs=[];g=actx.createGain();now=actx.currentTime+0.05;vol=pvVol();
       g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(vol,now+0.6);
       g.gain.setValueAtTime(vol,now+PV_DUR-2.5);g.gain.linearRampToValueAtTime(0,now+PV_DUR);
       g.connect(pvOut());
       for(const id of Object.keys(bufs))sched(id);
       pvSrcs=srcs;pvGain=g;
-      pvLabel(L(`♪ 自動プレビュー（${mm}:${ss}〜）`,`♪ Auto preview (from ${mm}:${ss})`));
+      pvLabel(pp.label);
       const gg=g;setTimeout(()=>{if(tok!==pvTok)return;try{gg.disconnect();}catch(e){}startPass();},PV_DUR*1000+400);};
     startPass();
   }catch(e){if(tok===pvTok)pvLabel('');}
