@@ -4245,7 +4245,7 @@ function irRowsHTML(rows,myEx){
   if(!rows.length)return '';
   let mine=false;
   const tr=rows.map(e=>{const me=!!e.me;if(me)mine=true;
-    return `<div class="row" style="gap:6px;${me?'background:rgba(255,255,255,.08);':''}"><span style="min-width:2.4em;text-align:right">${e.rank}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.name)}${e.client?` <small style="color:var(--dim)">${esc(e.client)}</small>`:''}</span>${irLampChip(e.lamp)}<span style="min-width:4.6em;text-align:right">${e.ex}<small style="color:var(--dim)"> ${irPct(e.ex,e.notes,e.rate).toFixed(1)}%</small></span><span style="min-width:3.2em;text-align:right;color:var(--dim)">BP${e.bp??'-'}</span></div>`;}).join('');
+    return `<div class="row" style="gap:6px;${me?'background:rgba(255,255,255,.08);':''}"><span style="min-width:2.4em;text-align:right">${e.rank}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.name)}${e.client?` <small style="color:var(--dim)">${esc(e.client)}</small>`:''}${e.tags?`<small style="display:block;color:var(--dim);font-size:10px;line-height:1.2;overflow:visible">${esc(e.tags)}</small>`:''}</span>${irLampChip(e.lamp)}<span style="min-width:4.6em;text-align:right">${e.ex}<small style="color:var(--dim)"> ${irPct(e.ex,e.notes,e.rate).toFixed(1)}%</small></span><span style="min-width:3.2em;text-align:right;color:var(--dim)">BP${e.bp??'-'}</span></div>`;}).join('');
   return tr;
 }
 function irEquiv(entries,myEx,total){
@@ -4267,12 +4267,12 @@ async function birHTML(c){
 }
 async function beHTML(c,v){
   v=v||'';const d=await beRanking(c.md5,50,v);
-  const vs=irVars(c),vsel=vs.length>1?`<div class="btns" style="margin:0 0 6px">${vs.map(x=>`<button data-irv="${x}" class="${x===v?'pri':''}">${x?RED_N[x]:L('通常','Normal')}</button>`).join('')}</div>`:'';
+  const vs=irVars(c),vsel=vs.length>1?`<div class="btns" style="margin:0 0 6px;display:grid;grid-template-columns:repeat(${vs.length},1fr);gap:6px">${vs.map(x=>`<button data-irv="${x}" class="${x===v?'pri':''}">${x?RED_N[x]:L('通常','Normal')}</button>`).join('')}</div>`:'';
   const join=!irJoined()?`<div class="btns" style="margin-top:6px"><button id="irJoinB">🌐 ${L('BeSmartランキングに参加する','Join the BeSmart ranking')}</button></div>`:'';
   if(!d||d.ok===false)return `<div class="hlp">${L('ランキングを読み込めませんでした。時間をおいて開き直してください。','Could not load the ranking. Try again later.')}</div>${join}`;
   const es=d.entries||[];
   const me=d.me?`<div class="hlp" style="margin:0 0 4px">${L(`あなた：${d.me.rank}位（${d.me.total}人中）`,`You: #${d.me.rank} of ${d.me.total}`)}</div>`:'';
-  return `${vsel}${es.length?`<div class="hlp" style="margin:0 0 4px">${esc(irVarName(v))}：${L(`${d.total}人が記録`,`${d.total} players`)}</div>${me}${irRowsHTML(es.map(e=>Object.assign({},e,{client:irTags(e.opts)})))}`:`<div class="hlp">${esc(irVarName(v))}：${L('まだ誰も記録していません。最初の1人になりましょう。','No records yet. Be the first!')}</div>`}${join}`;
+  return `${vsel}${es.length?`<div class="hlp" style="margin:0 0 4px">${esc(irVarName(v))}：${L(`${d.total}人が記録`,`${d.total} players`)}</div>${me}${irRowsHTML(es.map(e=>Object.assign({},e,{tags:irTags(e.opts)})))}`:`<div class="hlp">${esc(irVarName(v))}：${L('まだ誰も記録していません。最初の1人になりましょう。','No records yet. Be the first!')}</div>`}${join}`;
 }
 function irCardHTML(c){
   if(c.demo||!c.md5)return '';
