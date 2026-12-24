@@ -454,11 +454,11 @@ html.smoothFont,html.smoothFont body{-webkit-font-smoothing:antialiased}
     <b>非対応：</b>動画BGA、分割・パスワード付き書庫、オンラインランキング。</div>
   </div>
   <details class="card"><summary data-en="About &amp; licenses">このアプリについて・ライセンス</summary><div class="in help">
-    <div data-en="<p><b>BeSmart</b> is an independent, non-commercial web player for the community-made BMS / bmson chart formats. It is not affiliated with, endorsed by, or connected to any game company or any other BMS player. Product and company names mentioned belong to their respective owners.</p><p><b>Content:</b> this app contains no songs except an original demo and tutorial generated in code. Only load files you have the right to use, and follow each song's distribution terms.</p><p><b>Privacy:</b> songs, scores, replays and settings are stored only in this browser on this device (IndexedDB / localStorage). Songs and scores are never uploaded. To see how much the app is used, GoatCounter (cookie-free, no personal data) counts page views and events such as “play started” and “songs added”; no song titles, scores or file contents are sent.</p><p><b>No warranty:</b> provided as-is. Stored data may be lost if the browser clears site data.</p>">
+    <div data-en="<p><b>BeSmart</b> is an independent, non-commercial web player for the community-made BMS / bmson chart formats. It is not affiliated with, endorsed by, or connected to any game company or any other BMS player. Product and company names mentioned belong to their respective owners.</p><p><b>Content:</b> this app contains no songs except an original demo and tutorial generated in code. Only load files you have the right to use, and follow each song's distribution terms.</p><p><b>Privacy:</b> songs, scores, replays and settings are stored in this browser on this device (IndexedDB / localStorage). Song files are never uploaded. Scores are sent only if you join the BeSmart ranking, together with your player name and the chart ID (hash); joining is optional and you can delete your records at any time. Showing rankings sends the chart ID to the BeSmart ranking server and BMS-IR. To see how much the app is used, GoatCounter (cookie-free, no personal data) counts page views and events such as “play started” and “songs added”; no song titles, scores or file contents are sent.</p><p><b>No warranty:</b> provided as-is. Stored data may be lost if the browser clears site data.</p>">
     <p><b>BeSmart</b> は、コミュニティで作られた BMS／bmson 形式の譜面を遊ぶための、個人による非商用のWebプレイヤーです。特定のゲーム会社や他のBMSプレイヤーとは一切関係がなく、承認・提携も受けていません。記載の製品名・会社名は各社の商標です。</p>
     <p><b>コンテンツ：</b>コードで生成したオリジナルのテストプレイ曲とチュートリアル以外、楽曲は含まれていません。読み込むファイルは利用する権利のあるものだけにし、各楽曲の配布条件に従ってください。</p>
     <p><a href="https://u1908inter.github.io/besmart/about.html" target="_blank" rel="noopener" style="color:var(--hi)">機能と仕様の詳しい説明（紹介ページ）</a></p>
-    <p><b>プライバシー：</b>曲・スコア・リプレイ・設定は、この端末のブラウザ内（IndexedDB／localStorage）にだけ保存されます。曲やスコアを外部に送ったり、アップロードしたりすることはありません。利用状況を知るために GoatCounter（Cookieを使わず、個人を特定しない解析サービス）で、ページの表示回数と「プレイ開始」「曲の追加」などの回数だけを数えています。曲名・スコア・ファイルの中身は送りません。「URLから追加」を使ったときは、入力した配布元からファイルをダウンロードします（その配布元には通常のダウンロードと同じ通信が届きます）。</p>
+    <p><b>プライバシー：</b>曲・スコア・リプレイ・設定は、この端末のブラウザ内（IndexedDB／localStorage）に保存されます。曲のファイルを外部に送ることはありません。スコアは、BeSmartランキングに参加した場合だけ、プレイヤー名・譜面の識別番号（ハッシュ値）などと一緒にランキングサーバーに送ります（参加は任意で、いつでもやめて記録を消せます）。ランキングを表示するときは、譜面の識別番号だけをBeSmartのランキングサーバーとBMS-IRに問い合わせます。利用状況を知るために GoatCounter（Cookieを使わず、個人を特定しない解析サービス）で、ページの表示回数と「プレイ開始」「曲の追加」などの回数だけを数えています。曲名・スコア・ファイルの中身は送りません。「URLから追加」を使ったときは、入力した配布元からファイルをダウンロードします（その配布元には通常のダウンロードと同じ通信が届きます）。</p>
     <p><b>免責：</b>現状のまま提供します。ブラウザのサイトデータ消去などで保存内容が失われる場合があります。</p></div>
     <h2 style="margin-top:14px" data-en="Third-party notices">使用しているソフトウェア</h2>
     <details><summary>node-unrar-js (MIT) / UnRAR</summary><pre style="white-space:pre-wrap;font-size:10px">Copyright (c) 2017 Jianrong Yu.
@@ -1000,7 +1000,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <p style="font-size:16px;margin:0 0 22px" data-en="Tap the lanes to the music.<br>Load your own BMS / bmson songs.">音楽に合わせてレーンをタップ。<br>手持ちの BMS／bmson の曲で遊べます。</p>
     <button class="pri" id="titleStart" style="font-size:22px;padding:16px"><span data-en="START">はじめる</span><span class="blink">_</span></button>
     <button id="titleTut" data-en="Learn how to play first">先に遊び方を練習する</button>
-    <p class="hlp" style="margin-top:16px" data-en="Songs and scores stay on this device. Nothing is uploaded.">曲とスコアはこの端末の中だけに保存され、どこにも送信されません。</p>
+    <p class="hlp" style="margin-top:16px" data-en="Songs and scores are saved on this device. Scores are sent only if you join the online ranking.">曲とスコアはこの端末の中に保存されます。スコアを送るのは、ランキングに参加したときだけです。</p>
     <p class="hlp" id="plicyNote" style="display:none;margin-top:10px" data-en="PLiCy version. For home-screen / offline play, use the main version: &lt;a href=&quot;https://u1908inter.github.io/besmart/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot; style=&quot;color:var(--hi)&quot;&gt;u1908inter.github.io/besmart&lt;/a&gt;">PLiCy版です。ホーム画面に追加してオフラインで遊ぶなら本家版へ：<a href="https://u1908inter.github.io/besmart/" target="_blank" rel="noopener" style="color:var(--hi)">u1908inter.github.io/besmart</a></p>
   </div>
 </div>
@@ -4198,6 +4198,46 @@ const irVars=c=>c.mode==='7k'?['','5k','4k']:c.mode==='5k'?['','4k']:[''];
 const irVarName=v=>v?L(`${RED_N[v]||v}（鍵盤を減らす）`,`${RED_N[v]||v} (fewer keys)`):L('通常','Normal');
 const irCurVar=c=>{const r=S.reduce&&S.reduce!=='off'?S.reduce:'';return irVars(c).includes(r)?r:'';};
 const birNorm=e=>({rank:e.rank,name:e.player_name??e.name??'',ex:+(e.ex_score??e.ex??0),rate:e.rate,lamp:e.lamp,bp:e.bp,notes:e.notes,client:e.client||''});
+/* conditions stored with a record: gauge/arrangement/long-note type/judge basis/assist flags */
+const irOptStr=()=>{const o=(G&&G.opts)||S;return [o.gauge,o.arr,(G&&G.lnmode)||'',o.judgeBase||'lr2',(o.autoScr?'a':'')+(o.legacy?'l':'')].join('/');};
+const irTags=o=>{const a=String(o||'').split('/');if(a.length<4)return '';
+  return [({lr2:'LR2',beatoraja:'beatoraja',iidx:L('本家風','Arcade')})[a[3]]||'',(a[4]||'').includes('a')?L('皿オート','Auto-scr'):'',(a[4]||'').includes('l')?L('LNなし','No LN'):''].filter(Boolean).join('・');};
+/* plays that cannot be compared fairly are not sent; returns the reason, or '' when the play counts */
+function irWhyNot(meta){
+  if(!G)return '';
+  if(G.opts.expand)return L('「判定幅拡大」を使ったプレイは対象外です','plays with the wider judge window do not count');
+  const def=meta.lnmode===2?'cn':meta.lnmode===3?'hcn':'ln',ln=meta.ln||0;
+  if(ln&&(G.lnmode!==def||(G.opts.legacy&&def!=='ln')))return L('ロングノートの種類を譜面の指定から変えたプレイは対象外です','plays with a changed long-note type do not count');
+  if(!G.redSaved&&G.N!==meta.notesN+(def==='ln'?0:ln))return L('遊ぶたびにノーツ数が変わる譜面は対象外です','charts whose note count changes every play do not count');
+  return '';
+}
+/* sending: one at a time (the server wants 3 s between records); records that could not reach the server wait on this device */
+const irQLoad=()=>{try{const q=JSON.parse(localStorage.getItem(LSK+'irq')||'[]');return Array.isArray(q)?q.filter(b=>b&&b.at>Date.now()-29*86400000):[];}catch(e){return [];}};
+const irQSave=q=>{try{if(q.length)localStorage.setItem(LSK+'irq',JSON.stringify(q.slice(-200)));else localStorage.removeItem(LSK+'irq');}catch(e){}};
+function irQAdd(b){const q=irQLoad(),i=q.findIndex(x=>x.pid===b.pid&&x.md5===b.md5&&x.var===b.var&&x.notes===b.notes);
+  if(i<0)q.push(b);else{const o=q[i],w=b.ex>o.ex?b:o,mn=(x,y)=>x==null?y:y==null?x:Math.min(x,y);
+    q[i]=Object.assign({},w,{lamp:Math.max(o.lamp,b.lamp),bp:mn(o.bp,b.bp),combo:Math.max(o.combo,b.combo)});}
+  irQSave(q);}
+let irChain=Promise.resolve(),irLastT=0;
+function irSend(b){const run=async()=>{for(let k=0;k<3;k++){
+      const w=irLastT+3300-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w));
+      let d=null;try{d=await irPost('/v1/score',Object.assign({},b,{secret:IRID.secret}));}catch(e){}
+      irLastT=Date.now();if(d&&d.error==='too_fast')continue;return d;}return null;};
+  const p=irChain.then(run,run);irChain=p.catch(()=>{});return p;}
+const irNoReach=d=>!d||d.error==='server'||d.error==='too_fast';
+let irFlushing=false;
+async function irFlush(){
+  if(irFlushing||!irJoined())return;irFlushing=true;let n=0;
+  try{for(const b of irQLoad()){
+      if(!irJoined())break;
+      if(b.pid===IRID.pid){const d=await irSend(b);if(irNoReach(d))break;if(d.ok)n++;}
+      const k=JSON.stringify(b);irQSave(irQLoad().filter(x=>JSON.stringify(x)!==k));}
+  }finally{irFlushing=false;}
+  if(n){WIR.clear();IRC.clear();if(!G)toast(L(`🌐 送れていなかった記録を${n}件、ランキングに送りました`,`🌐 Sent ${n} waiting record(s) to the ranking`),2500);}
+}
+addEventListener('online',()=>setTimeout(irFlush,1500));setTimeout(irFlush,8000);
+const irErrText=d=>({notes_mismatch:L('ほかの人の記録とノーツ数が違うため、受け付けられませんでした','the note count differs from other records'),
+  auth:L('参加の登録が見つかりませんでした','your registration was not found'),banned:L('この登録は停止されています','this registration is suspended')})[d.error]||L(`サーバーが記録を受け付けませんでした（${esc(d.error||'?')}）`,`the server did not accept the record (${esc(d.error||'?')})`);
 const irPct=(ex,notes,rate)=>{let r=rate!=null&&rate!==''?+rate:(notes?ex/(2*notes)*100:0);if(r<=1.0001&&rate!=null&&notes&&ex>2)r*=100;return isFinite(r)?r:0;};
 function irLampChip(l){const i=typeof l==='number'?l:(BIR_LAMP[String(l||'').toUpperCase()]??0);const nm=typeof l==='number'?LAMPS[l]:String(l||'');
   return `<span style="display:inline-block;min-width:5.5em;font-size:11px;color:${LAMPC[i]||'var(--dim)'}">${esc(nm)}</span>`;}
@@ -4232,11 +4272,11 @@ async function beHTML(c,v){
   if(!d||d.ok===false)return `<div class="hlp">${L('ランキングを読み込めませんでした。時間をおいて開き直してください。','Could not load the ranking. Try again later.')}</div>${join}`;
   const es=d.entries||[];
   const me=d.me?`<div class="hlp" style="margin:0 0 4px">${L(`あなた：${d.me.rank}位（${d.me.total}人中）`,`You: #${d.me.rank} of ${d.me.total}`)}</div>`:'';
-  return `${vsel}${es.length?`<div class="hlp" style="margin:0 0 4px">${esc(irVarName(v))}：${L(`${d.total}人が記録`,`${d.total} players`)}</div>${me}${irRowsHTML(es)}`:`<div class="hlp">${esc(irVarName(v))}：${L('まだ誰も記録していません。最初の1人になりましょう。','No records yet. Be the first!')}</div>`}${join}`;
+  return `${vsel}${es.length?`<div class="hlp" style="margin:0 0 4px">${esc(irVarName(v))}：${L(`${d.total}人が記録`,`${d.total} players`)}</div>${me}${irRowsHTML(es.map(e=>Object.assign({},e,{client:irTags(e.opts)})))}`:`<div class="hlp">${esc(irVarName(v))}：${L('まだ誰も記録していません。最初の1人になりましょう。','No records yet. Be the first!')}</div>`}${join}`;
 }
 function irCardHTML(c){
-  if(c.demo||c.builtin||!c.md5)return '';
-  const tabs=[IR_API?['be','BeSmart']:null,S.birOn!==false?['bir','BMS-IR']:null].filter(Boolean);
+  if(c.demo||!c.md5)return '';
+  const tabs=[IR_API?['be','BeSmart']:null,S.birOn!==false&&!c.builtin?['bir','BMS-IR']:null].filter(Boolean);
   if(!tabs.length)return '';
   return `<details class="card" id="dIR" style="margin-top:6px"><summary>🌐 ${L('インターネットランキング','Internet ranking')}</summary><div class="in">
     ${tabs.length>1?`<div class="btns" id="irTabs">${tabs.map(([k,n])=>`<button data-irt="${k}">${n}</button>`).join('')}</div>`:''}
@@ -4258,7 +4298,7 @@ function irJoinDlg(done){
   if(!IR_API)return;if($('#irDlg'))return;
   const ov=document.createElement('div');ov.className='overlay';ov.id='irDlg';ov.style.display='flex';ov.style.zIndex=40;
   ov.innerHTML=`<div class="box card"><h2>🌐 ${L('BeSmartランキングに参加','Join the BeSmart ranking')}</h2>
-    <div class="hlp">${L('参加すると、遊び終わったときに<b>プレイヤー名・譜面の識別番号（ハッシュ）・スコア・クリアランプ・BP・最大コンボ・遊んだ日時</b>を、BeSmartのランキングサーバーに送ります。<br>曲のファイル、メールアドレスなどの個人情報は送りません。参加はいつでもやめられて、やめるときに送った記録をすべて消せます。','When you join, your player name and, for each finished play, the chart ID (hash), score, clear lamp, BP, max combo and date are sent to the BeSmart ranking server. Song files and personal information are never sent. You can leave at any time and delete everything you sent.')}</div>
+    <div class="hlp">${L('参加すると、遊び終わったときに<b>プレイヤー名・譜面の識別番号（ハッシュ）・スコア・クリアランプ・BP・最大コンボ・使ったオプション・遊んだ日時</b>を、BeSmartのランキングサーバーに送ります。<br>曲のファイル、メールアドレスなどの個人情報は送りません。参加はいつでもやめられて、やめるときに送った記録をすべて消せます。','When you join, your player name and, for each finished play, the chart ID (hash), score, clear lamp, BP, max combo, options used and date are sent to the BeSmart ranking server. Song files and personal information are never sent. You can leave at any time and delete everything you sent.')}</div>
     <div class="row"><span>${L('プレイヤー名','Player name')}</span><input id="irName" maxlength="16" autocomplete="off" style="max-width:55%" value="${esc(IRID.name||'')}" placeholder="${L('16文字まで','Up to 16 chars')}"></div>
     <div class="hlp" style="margin-top:2px">${L('ほかの人に見える名前です。本名は使わないでください。','Shown to other players. Please do not use your real name.')}</div>
     <div id="irErr" class="hlp" style="color:var(--hi)"></div>
@@ -4277,7 +4317,7 @@ async function irLeave(){
   if(!IRID.pid)return;
   if(!confirm(L('BeSmartランキングへの参加をやめて、送った記録をすべてサーバーから消します。よろしいですか？','Leave the BeSmart ranking and delete everything you sent?')))return;
   try{const d=await irPost('/v1/delete',{pid:IRID.pid,secret:IRID.secret});if(!d||!d.ok)throw 0;
-    for(const k of Object.keys(IRID))delete IRID[k];irSave();S.irOn=false;saveS();toast(L('参加をやめて、記録を消しました','Left the ranking and deleted your records'));}
+    for(const k of Object.keys(IRID))delete IRID[k];irSave();irQSave([]);S.irOn=false;saveS();toast(L('参加をやめて、記録を消しました','Left the ranking and deleted your records'));}
   catch(e){toast(L('⚠ 消せませんでした。ネットの接続を確かめてください','⚠ Could not delete. Check your connection'),3000);}
   try{renderIrBox();}catch(e){}
 }
@@ -4298,14 +4338,17 @@ async function irAfterPlay(R,meta){
   const box=$('#irBox');if(!box||!meta||!meta.md5)return;
   const parts=[],put=()=>{box.innerHTML=parts.length?`<div class="advc"><b>🌐 ${L('インターネットランキング','Internet ranking')}</b>${parts.map(x=>`<div>${x}</div>`).join('')}</div>`:'';};
   const tasks=[];
-  if(irJoined()){const i=parts.push(L('BeSmart：送信中…','BeSmart: sending…'))-1;put();
-    const body={pid:IRID.pid,secret:IRID.secret,md5:meta.md5,sha256:meta.sha256||'',title:meta.title||'',artist:meta.artist||'',keys:meta.mode||'',notes:meta.notesN,
-      ex:R.ex,lamp:G&&G.failed?1:Math.max(1,R.lamp|0),bp:R.bp??null,combo:(G&&G.maxCombo)|0,opts:[S.gauge,S.arr,S.lnmode].join('/'),var:(G&&G.redSaved)||''};
-    if(body.var&&R.max>0)body.notes=Math.round(R.max/2);
-    tasks.push((async()=>{let d=null;for(let k=0;k<2;k++){try{d=await irPost('/v1/score',body);}catch(e){d=null;}if(d&&d.error==='too_fast'){await new Promise(r=>setTimeout(r,3200));continue;}break;}
-      if(d&&d.ok){WIR.clear();parts[i]=L(`BeSmart${body.var?'（'+RED_N[body.var]+'）':''}：<b>${d.rank}位</b>（${d.total}人中）${d.best&&d.best.ex===R.ex?'　自己ベストを記録しました':''}`,`BeSmart: <b>#${d.rank}</b> of ${d.total}`);IRC.clear();track('ir-submit','BeSmartランキングに送信');}
-      else parts[i]=L('BeSmart：送れませんでした（ネットの接続を確かめてください）','BeSmart: could not send (check your connection)');put();})());}
-  if(S.birOn!==false&&!(G&&G.redSaved)){const i=parts.push(L('BMS-IR：読み込み中…','BMS-IR: loading…'))-1;put();
+  const why=irWhyNot(meta);
+  if(irJoined()&&why){parts.push('BeSmart：'+why);put();}
+  else if(irJoined()){const i=parts.push(L('BeSmart：送信中…','BeSmart: sending…'))-1;put();
+    // the total is taken from the play itself: long notes can count twice
+    const body={pid:IRID.pid,md5:meta.md5,sha256:meta.sha256||'',title:meta.title||'',artist:meta.artist||'',keys:meta.mode||'',notes:Math.round(R.max/2),
+      ex:R.ex,lamp:G&&G.failed?1:Math.max(1,R.lamp|0),bp:R.bp??null,combo:(G&&G.maxCombo)|0,opts:irOptStr(),var:(G&&G.redSaved)||'',at:Date.now()};
+    tasks.push((async()=>{const d=await irSend(body);
+      if(d&&d.ok){WIR.clear();parts[i]=L(`BeSmart${body.var?'（'+RED_N[body.var]+'）':''}：<b>${d.rank}位</b>（${d.total}人中）${d.best&&d.best.ex===R.ex?'　自己ベストを記録しました':''}`,`BeSmart: <b>#${d.rank}</b> of ${d.total}`);IRC.clear();track('ir-submit','BeSmartランキングに送信');setTimeout(irFlush,500);}
+      else if(irNoReach(d)){if(IRID.pid===body.pid)irQAdd(body);parts[i]=L('BeSmart：サーバーにつながらないので、記録を端末に残しました。つながったときに自動で送ります','BeSmart: could not reach the server. The record is kept here and sent automatically later');}
+      else parts[i]='BeSmart：'+irErrText(d);put();})());}
+  if(S.birOn!==false&&!(G&&G.redSaved)&&!meta.builtin&&!why){const i=parts.push(L('BMS-IR：読み込み中…','BMS-IR: loading…'))-1;put();
     tasks.push((async()=>{try{const d=await birRanking(meta.md5,100);const es=(d&&d.ok!==false&&d.entries||[]).map(birNorm);
         parts[i]=es.length?L(`BMS-IR（PC版の記録）なら <b>${irEquiv(es,R.ex,(d.chart&&d.chart.players)||es.length)}</b>`,`On BMS-IR (PC players): <b>${irEquiv(es,R.ex,(d.chart&&d.chart.players)||es.length)}</b>`):L('BMS-IR：この譜面の記録はまだありません','BMS-IR: no records for this chart');}
       catch(e){parts[i]=L('BMS-IR：読み込めませんでした','BMS-IR: could not load');}put();})());}
@@ -4313,11 +4356,11 @@ async function irAfterPlay(R,meta){
 }
 /* song select: small IR summary (loaded a moment after the cursor stops) */
 const WIR=new Map();let wIRT=0;
-const wIROk=c=>!!(c&&c.md5&&!c.demo&&!c.builtin&&!c.miss);
+const wIROk=c=>!!(c&&c.md5&&!c.demo&&!c.miss);
 const wIRKey=c=>c.hash+'|'+irCurVar(c)+'|'+(S.birView||'');
 function wIRRows(c){
   if(!wIROk(c))return '';const v=WIR.get(wIRKey(c))||{},cv=irCurVar(c),dots='<span style="opacity:.5">…</span>';
-  return `${IR_API?`<div class="sr"><span>BeSmart IR${cv?` <small>${RED_N[cv]}</small>`:''}</span><span id="wIRbe">${v.be??dots}</span></div>`:''}${S.birOn!==false?`<div class="sr"><span>BMS-IR</span><span id="wIRbir">${cv?`<small style="opacity:.6">${L('通常のみ','normal only')}</small> `:''}${v.bir??dots}</span></div>`:''}`;
+  return `${IR_API?`<div class="sr"><span>BeSmart IR${cv?` <small>${RED_N[cv]}</small>`:''}</span><span id="wIRbe">${v.be??dots}</span></div>`:''}${S.birOn!==false&&!c.builtin?`<div class="sr"><span>BMS-IR</span><span id="wIRbir">${cv?`<small style="opacity:.6">${L('通常のみ','normal only')}</small> `:''}${v.bir??dots}</span></div>`:''}`;
 }
 function wIRSched(){clearTimeout(wIRT);const c=WHL.cur;if(!wIROk(c))return;const k=wIRKey(c),v=WIR.get(k);if(v&&v.t&&Date.now()-v.t<120000)return;
   wIRT=setTimeout(()=>wIRLoad(c,k),450);}
@@ -4331,7 +4374,7 @@ async function wIRLoad(c,k){
     if(!d||d.ok===false){v.be=ng;v.t=0;}
     else if(!d.total)v.be=none;
     else v.be=d.me?L(`<b>${d.me.rank}位</b> / ${d.me.total}人`,`<b>#${d.me.rank}</b> / ${d.me.total}`):L(`${d.total}人が記録`,`${d.total} players`);show();})());
-  if(S.birOn!==false)jobs.push((async()=>{let d=null;try{d=await birRanking(c.md5,100);}catch(e){}
+  if(S.birOn!==false&&!c.builtin)jobs.push((async()=>{let d=null;try{d=await birRanking(c.md5,100);}catch(e){}
     if(!d||d.ok===false){const nf=d&&/not.?found/i.test(String(d.error||''));v.bir=nf?none:ng;if(!nf)v.t=0;}
     else{const es=(d.entries||[]).map(birNorm),tot=(d.chart||{}).players||es.length;
       v.bir=!es.length?none:(r.ex?`<b>${irEquiv(es,r.ex,tot)}</b>`:L(`${tot}人が記録`,`${tot} players`));}show();})());
@@ -6604,7 +6647,7 @@ function showResult(R){
   $('#rGloss').onclick=openGloss;
   try{if(meta&&meta.hash&&!meta.demo&&!G.auto&&!G.replay&&!G.viewer&&!G.tut&&!G.course&&!G.practice&&!G.redSaved&&(G.rate||1)===1){const gm=goalsAfterPlay(R,meta);
     if(gm.length)$('#goalBox').innerHTML=`<div class="advc" style="border-color:var(--hi)">${gm.map(x=>`<div><b>${esc(x)}</b></div>`).join('')}</div>`;}}catch(e){console.warn(e);}
-  try{if(meta&&meta.md5&&!meta.demo&&!meta.builtin&&!G.auto&&!G.replay&&!G.viewer&&!G.tut&&!G.course&&!G.practice&&(G.rate||1)===1)irAfterPlay(R,meta);}catch(e){console.warn(e);}
+  try{if(meta&&meta.md5&&!meta.demo&&!G.auto&&!G.replay&&!G.viewer&&!G.tut&&!G.course&&!G.practice&&(G.rate||1)===1)irAfterPlay(R,meta);}catch(e){console.warn(e);}
   try{if(G&&G.auto&&!G.viewer&&!G.replay&&!G.tut&&meta&&!meta.builtin)lsAdd(meta);}catch(e){}
   if(RECV)recResultUI($('#recBox'));
   if(JBAUTO&&G&&G.auto)try{jbWatchResult($('#jbwBox'));}catch(e){console.warn(e);}

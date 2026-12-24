@@ -36,10 +36,13 @@ self.addEventListener('fetch', e => {
     // with a slow or flaky connection, do not keep the player waiting: after 2.5 s use the saved copy
     // (the download keeps going and the new version is used from the next start)
     const net = fetch(req, { cache: 'no-cache' }).then(r => { const cp = r.clone(); if (r.ok) caches.open(CACHE).then(c => c.put(req, cp)); return r; });
+    // only the app itself: other pages (about, studio...) must never be replaced by the app just because the line is slow
+    const root = new URL(self.registration.scope).pathname, isApp = url.pathname === root || url.pathname === root + 'index.html';
     const saved = () => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('./index.html'));
     e.respondWith((async () => {
       const slow = new Promise(res => setTimeout(() => res('slow'), 2500));
       try {
+        if (!isApp) return await net;
         const first = await Promise.race([net, slow]);
         if (first !== 'slow') return first;
         const hit = await saved();
