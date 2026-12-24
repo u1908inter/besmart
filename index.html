@@ -4116,7 +4116,10 @@ async function irFetch(url,opt,ttl){
 }
 const irPost=(p,b)=>irFetch(IR_API+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
 const birRanking=(md5,limit)=>irFetch(`${BIR_API}ranking.json?md5=${md5}&limit=${limit||50}&client_view=${encodeURIComponent(S.birView||'all_clients')}`,null,300000);
-const beRanking=(md5,limit)=>irFetch(`${IR_API}/v1/ranking?md5=${md5}&limit=${limit||50}${IRID.pid?'&pid='+encodeURIComponent(IRID.pid):''}`,null,20000);
+const beRanking=(md5,limit,v)=>irFetch(`${IR_API}/v1/ranking?md5=${md5}&limit=${limit||50}${v?'&var='+v:''}${IRID.pid?'&pid='+encodeURIComponent(IRID.pid):''}`,null,20000);
+const irVars=c=>c.mode==='7k'?['','5k','4k']:c.mode==='5k'?['','4k']:[''];
+const irVarName=v=>v?L(`${RED_N[v]||v}（鍵盤を減らす）`,`${RED_N[v]||v} (fewer keys)`):L('通常','Normal');
+const irCurVar=c=>{const r=S.reduce&&S.reduce!=='off'?S.reduce:'';return irVars(c).includes(r)?r:'';};
 const birNorm=e=>({rank:e.rank,name:e.player_name??e.name??'',ex:+(e.ex_score??e.ex??0),rate:e.rate,lamp:e.lamp,bp:e.bp,notes:e.notes,client:e.client||''});
 const irPct=(ex,notes,rate)=>{let r=rate!=null&&rate!==''?+rate:(notes?ex/(2*notes)*100:0);if(r<=1.0001&&rate!=null&&notes&&ex>2)r*=100;return isFinite(r)?r:0;};
 function irLampChip(l){const i=typeof l==='number'?l:(BIR_LAMP[String(l||'').toUpperCase()]??0);const nm=typeof l==='number'?LAMPS[l]:String(l||'');
@@ -4141,17 +4144,18 @@ async function birHTML(c){
   const es=(d.entries||[]).map(birNorm),ch=d.chart||{},total=ch.players||es.length;
   if(!es.length)return `<div class="hlp">${L('BMS-IRにはこの譜面の記録がまだありません。','BMS-IR has no records for this chart yet.')}</div>`;
   const r=REC[c.hash]||{};
-  return `<div class="hlp" style="margin:0 0 4px">${L(`${total}人が記録`,`${total} players`)}${r.ex?`　${L('自分の自己ベストなら','Your best would be')} <b>${irEquiv(es,r.ex,total)}</b>`:''}</div>
+  return `${irCurVar(c)?`<div class="hlp" style="margin:0 0 4px">${L('BMS-IRは、鍵盤を減らさない通常の記録だけです。','BMS-IR only has normal (full-key) records.')}</div>`:''}<div class="hlp" style="margin:0 0 4px">${L(`${total}人が記録`,`${total} players`)}${r.ex?`　${L('自分の自己ベストなら','Your best would be')} <b>${irEquiv(es,r.ex,total)}</b>`:''}</div>
     ${irRowsHTML(es.slice(0,50))}
     <div class="hlp" style="margin:6px 0 0">${L('データ提供：','Data: ')}<a href="${esc(ch.page||'https://bms-ir.org/')}" target="_blank" rel="noopener">BMS-IR</a>${L('（PC版プレイヤーの記録。BeSmartの記録は送っていません）','(records from PC players; BeSmart does not send scores there)')}</div>`;
 }
-async function beHTML(c){
-  const d=await beRanking(c.md5,50);
+async function beHTML(c,v){
+  v=v||'';const d=await beRanking(c.md5,50,v);
+  const vs=irVars(c),vsel=vs.length>1?`<div class="btns" style="margin:0 0 6px">${vs.map(x=>`<button data-irv="${x}" class="${x===v?'pri':''}">${x?RED_N[x]:L('通常','Normal')}</button>`).join('')}</div>`:'';
   const join=!irJoined()?`<div class="btns" style="margin-top:6px"><button id="irJoinB">🌐 ${L('BeSmartランキングに参加する','Join the BeSmart ranking')}</button></div>`:'';
   if(!d||d.ok===false)return `<div class="hlp">${L('ランキングを読み込めませんでした。時間をおいて開き直してください。','Could not load the ranking. Try again later.')}</div>${join}`;
   const es=d.entries||[];
   const me=d.me?`<div class="hlp" style="margin:0 0 4px">${L(`あなた：${d.me.rank}位（${d.me.total}人中）`,`You: #${d.me.rank} of ${d.me.total}`)}</div>`:'';
-  return `${es.length?`<div class="hlp" style="margin:0 0 4px">${L(`${d.total}人が記録`,`${d.total} players`)}</div>${me}${irRowsHTML(es)}`:`<div class="hlp">${L('まだ誰も記録していません。最初の1人になりましょう。','No records yet. Be the first!')}</div>`}${join}`;
+  return `${vsel}${es.length?`<div class="hlp" style="margin:0 0 4px">${esc(irVarName(v))}：${L(`${d.total}人が記録`,`${d.total} players`)}</div>${me}${irRowsHTML(es)}`:`<div class="hlp">${esc(irVarName(v))}：${L('まだ誰も記録していません。最初の1人になりましょう。','No records yet. Be the first!')}</div>`}${join}`;
 }
 function irCardHTML(c){
   if(c.demo||c.builtin||!c.md5)return '';
@@ -4161,12 +4165,13 @@ function irCardHTML(c){
     ${tabs.length>1?`<div class="btns" id="irTabs">${tabs.map(([k,n])=>`<button data-irt="${k}">${n}</button>`).join('')}</div>`:''}
     <div id="irBody"></div></div></details>`;}
 function bindIrCard(c){
-  const d=$('#dIR');if(!d)return;let cur=null;
+  const d=$('#dIR');if(!d)return;let cur=null,cv=irCurVar(c);
   const tabs=[...d.querySelectorAll('[data-irt]')];
   const show=async t=>{cur=t;tabs.forEach(b=>b.classList.toggle('pri',b.dataset.irt===t));const body=$('#irBody');if(!body)return;
     body.innerHTML=`<div class="hlp">${L('読み込み中…','Loading…')}</div>`;
-    let h='';try{h=t==='be'?await beHTML(c):await birHTML(c);}catch(e){h=`<div class="hlp">${L('ネットにつながっていないか、サーバーが応答しませんでした。','Offline, or the server did not respond.')}</div>`;}
-    if(cur!==t||!document.body.contains(body))return;body.innerHTML=h;
+    let h='';const myV=cv;try{h=t==='be'?await beHTML(c,cv):await birHTML(c);}catch(e){h=`<div class="hlp">${L('ネットにつながっていないか、サーバーが応答しませんでした。','Offline, or the server did not respond.')}</div>`;}
+    if(cur!==t||myV!==cv||!document.body.contains(body))return;body.innerHTML=h;
+    body.querySelectorAll('[data-irv]').forEach(x=>x.onclick=()=>{cv=x.dataset.irv;show('be');});
     const jb=body.querySelector('#irJoinB');if(jb)jb.onclick=()=>irJoinDlg(()=>show(t));
     track(t==='be'?'ir-view':'bmsir-view',t==='be'?'BeSmartランキングを見た':'BMS-IRランキングを見た');};
   tabs.forEach(b=>b.onclick=()=>show(b.dataset.irt));
@@ -4218,11 +4223,12 @@ async function irAfterPlay(R,meta){
   const tasks=[];
   if(irJoined()){const i=parts.push(L('BeSmart：送信中…','BeSmart: sending…'))-1;put();
     const body={pid:IRID.pid,secret:IRID.secret,md5:meta.md5,sha256:meta.sha256||'',title:meta.title||'',artist:meta.artist||'',keys:meta.mode||'',notes:meta.notesN,
-      ex:R.ex,lamp:G&&G.failed?1:Math.max(1,R.lamp|0),bp:R.bp??null,combo:(G&&G.maxCombo)|0,opts:[S.gauge,S.arr,S.lnmode].join('/')};
+      ex:R.ex,lamp:G&&G.failed?1:Math.max(1,R.lamp|0),bp:R.bp??null,combo:(G&&G.maxCombo)|0,opts:[S.gauge,S.arr,S.lnmode].join('/'),var:(G&&G.redSaved)||''};
+    if(body.var&&R.max>0)body.notes=Math.round(R.max/2);
     tasks.push((async()=>{let d=null;for(let k=0;k<2;k++){try{d=await irPost('/v1/score',body);}catch(e){d=null;}if(d&&d.error==='too_fast'){await new Promise(r=>setTimeout(r,3200));continue;}break;}
-      if(d&&d.ok){parts[i]=L(`BeSmart：<b>${d.rank}位</b>（${d.total}人中）${d.best&&d.best.ex===R.ex?'　自己ベストを記録しました':''}`,`BeSmart: <b>#${d.rank}</b> of ${d.total}`);IRC.clear();track('ir-submit','BeSmartランキングに送信');}
+      if(d&&d.ok){parts[i]=L(`BeSmart${body.var?'（'+RED_N[body.var]+'）':''}：<b>${d.rank}位</b>（${d.total}人中）${d.best&&d.best.ex===R.ex?'　自己ベストを記録しました':''}`,`BeSmart: <b>#${d.rank}</b> of ${d.total}`);IRC.clear();track('ir-submit','BeSmartランキングに送信');}
       else parts[i]=L('BeSmart：送れませんでした（ネットの接続を確かめてください）','BeSmart: could not send (check your connection)');put();})());}
-  if(S.birOn!==false){const i=parts.push(L('BMS-IR：読み込み中…','BMS-IR: loading…'))-1;put();
+  if(S.birOn!==false&&!(G&&G.redSaved)){const i=parts.push(L('BMS-IR：読み込み中…','BMS-IR: loading…'))-1;put();
     tasks.push((async()=>{try{const d=await birRanking(meta.md5,100);const es=(d&&d.ok!==false&&d.entries||[]).map(birNorm);
         parts[i]=es.length?L(`BMS-IR（PC版の記録）なら <b>${irEquiv(es,R.ex,(d.chart&&d.chart.players)||es.length)}</b>`,`On BMS-IR (PC players): <b>${irEquiv(es,R.ex,(d.chart&&d.chart.players)||es.length)}</b>`):L('BMS-IR：この譜面の記録はまだありません','BMS-IR: no records for this chart');}
       catch(e){parts[i]=L('BMS-IR：読み込めませんでした','BMS-IR: could not load');}put();})());}
@@ -6468,7 +6474,7 @@ function showResult(R){
   $('#rGloss').onclick=openGloss;
   try{if(meta&&meta.hash&&!meta.demo&&!G.auto&&!G.replay&&!G.viewer&&!G.tut&&!G.course&&!G.practice&&!G.redSaved&&(G.rate||1)===1){const gm=goalsAfterPlay(R,meta);
     if(gm.length)$('#goalBox').innerHTML=`<div class="advc" style="border-color:var(--hi)">${gm.map(x=>`<div><b>${esc(x)}</b></div>`).join('')}</div>`;}}catch(e){console.warn(e);}
-  try{if(meta&&meta.md5&&!meta.demo&&!meta.builtin&&!G.auto&&!G.replay&&!G.viewer&&!G.tut&&!G.course&&!G.practice&&!G.redSaved&&(G.rate||1)===1)irAfterPlay(R,meta);}catch(e){console.warn(e);}
+  try{if(meta&&meta.md5&&!meta.demo&&!meta.builtin&&!G.auto&&!G.replay&&!G.viewer&&!G.tut&&!G.course&&!G.practice&&(G.rate||1)===1)irAfterPlay(R,meta);}catch(e){console.warn(e);}
   try{if(G&&G.auto&&!G.viewer&&!G.replay&&!G.tut&&meta&&!meta.builtin)lsAdd(meta);}catch(e){}
   if(RECV)recResultUI($('#recBox'));
   if(JBAUTO&&G&&G.auto)try{jbWatchResult($('#jbwBox'));}catch(e){console.warn(e);}
