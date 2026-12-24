@@ -298,6 +298,7 @@ canvas{display:block;touch-action:none}
 .wdf i{position:absolute;left:3px;right:3px;bottom:2px;height:3px}
 .wdf.on{opacity:1;border-color:currentColor;box-shadow:0 0 12px currentColor}.wdf.off{opacity:.2;cursor:default}
 .wscore{border:2px solid var(--faint);padding:4px 10px;background:rgba(255,176,0,.04)}
+.wsc2{display:flex;gap:6px;align-items:stretch}.wsc2 .wscore{flex:1;min-width:0}.wrad{flex:none;width:104px;display:flex;align-items:center;justify-content:center;border:2px solid var(--faint);cursor:pointer;background:rgba(0,0,0,.15)}
 .wscore .sr{display:flex;justify-content:space-between;font-size:13px;line-height:1.5}.wscore .sr span:first-child{color:var(--dim)}.wscore small{color:var(--dim)}
 .wrank{position:relative;display:flex;justify-content:space-between;font-size:10px;color:var(--faint);margin-top:4px;padding-top:5px;border-top:1px solid var(--faint)}
 .wrank .on{color:var(--hi)}.wrank i{position:absolute;top:-4px;width:2px;height:8px;background:var(--hi);box-shadow:0 0 6px var(--hi)}
@@ -1906,7 +1907,7 @@ const DEF={gauge:'normal',gas:false,arr:'off',arr2:'off',flip:false,lnmode:'char
   ofs:0,vofs:0,volM:.8,volK:1,volB:1,bga:'on',bgaA:.6,laneA:.4,bgaFit:'keep',setAll:false,uiFont:'dot',bpmWarn:true,birOn:true,birView:'all_clients',irOn:false,noteCol:'auto',noteEdge:false,noScroll:false,noMine:false,volNorm:false,volPv:0.5,rateSemi:false,hsStep:'0.25',greenStep:'10',hsAnim:0,noteA:1,barA:1,ksMiss:false,table:'',tblMissing:true,playRate:1,arrPat:'',reduce:'off',preview:'auto',pvPre:true,judgeBase:'lr2',scrSens:6,scrHold:90,scrRev:true,rub:true,tapAdj:true,tapOfs:{},vib:'off',wake:true,eco:false,judgeMs:true,fsDisp:'both',judgeAlg:'lowest',gasMin:'aeasy',white:true,judgeCount:true,pace:'off',ghost:'on',ghostVs:'best',recSrc:'',recoLv:'',libView:'wheel',wheelMenu:'menu',wheelFold:true,wheelGroup:true,wheelSe:true,flt:{},rnd:{src:'all',st:'all'},noteH:1,laneW:1,side:'L',edge:10,
   keys:{},pad:{},sort:'title',fmode:'all',rate:1,
   preset:'',prof:null,profAuto:true,profCur:'speaker',lowProf:'speaker',fps:'auto',showFps:false,earlyGhost:true,
-  lang:'auto',ksMode:'input',panel:'center',persp:false,celebrate:true,phosphor:'amber',playSkin:'crt',radarMode:'',statMode:''};
+  lang:'auto',ksMode:'input',panel:'center',persp:false,celebrate:true,phosphor:'amber',playSkin:'crt',radarMode:'',wRadar:true,radarMe:false,statMode:''};
 const S=Object.assign({},DEF);
 try{const o=JSON.parse(localStorage.getItem('bmsp-set')||'{}');for(const k of ['hs','ofs','edge','side'])if(o[k]!==undefined)S[k]=o[k];}catch(e){}
 /* PLiCy build: own storage names (shared origin), no service worker */
@@ -1981,6 +1982,8 @@ function SCHEMA(){return [
   {k:'wheelSe',t:L('曲選択の効果音','Song select sounds'),b:1,h:L('ホイールを回したときの「カチッ」という音と、決定したときの音です。','Tick when the wheel moves and a sound when you decide.')},
   {k:'wheelMenu',t:L('ホイール画面のボタン','Wheel screen buttons'),sel:[['menu',L('メニューボタンにまとめる（標準）','One menu button (standard)')],['bar',L('上のバーに並べる','Top bar')]],h:L('ホイール型の曲選択で、追加・絞り込み・おまかせ・設定などのボタンを、上のバーに並べるか、☰メニューの中にまとめるかを選びます。メニューにすると画面が広く使えます。','On the wheel screen, show the buttons in a top bar or gather them in a ☰ menu for more room.')},
   {k:'preview',t:L('曲のプレビュー','Song preview'),sel:[['auto',L('自動（なければ盛り上がりを再生）','Auto (busiest part if none)')],['file',L('プレビュー音源があるときだけ','Only with a preview file')],['off','OFF']],h:L('曲の詳細を開くと試聴が流れます。プレビュー音源がない曲は、譜面のいちばん盛り上がる約20秒を自動で選んで再生します。','Plays a preview when you open a song. Songs without a preview file play the busiest ~20 seconds of the chart.')},
+  {k:'wRadar',t:L('曲選択にノーツレーダーを出す','Notes radar in song select'),b:1,h:L('曲選択画面の曲の情報の右に、譜面の特徴を表す小さい六角形のグラフを出します。NOTES（ノーツの多さ）・CHORD（同時押し）・PEAK（いちばん忙しいところ）・CHARGE（ロングノーツ）・SCRATCH（皿）・SOFLAN（速さの変化）の6つです。グラフを押すと、曲の詳細画面が開きます。','Shows a small hexagon chart of the chart\'s traits next to the song info: NOTES, CHORD, PEAK, CHARGE (long notes), SCRATCH and SOFLAN (speed changes). Tap it to open the song details.')},
+  {k:'radarMe',t:L('ノーツレーダーに自分の実力を重ねる','Overlay your own radar'),b:1,h:L('曲のノーツレーダーに、自分の得意・苦手のレーダー（統計画面と同じもの）を点線で重ねます。譜面のほうが外にはみ出している項目が、自分にとって難しいところの目安です。','Overlays your own strengths radar (the one in Stats) as a dotted line. Where the chart sticks out beyond yours is likely the hard part for you.')},
   {k:'pvPre',t:L('プレビューの先読み','Preload previews'),b:1,show:()=>S.preview!=='off',h:L('曲選択で、いま選んでいる曲の前後の曲のプレビューを先に作っておきます。カーソルを動かしたとき、すぐにプレビューが流れます。一度流した曲のプレビューも少しの間覚えておくので、戻ったときもすぐ流れます。<b>迷ったらON</b>。電池やメモリを節約したいときはOFFにしてください。','Prepares previews of the songs next to the selected one, so they start instantly when you move. Recently played previews are also kept for a while. <b>If unsure, ON.</b> Turn OFF to save battery or memory.')},
  ]},
  {sec:L('アシスト','Assist'),items:[
@@ -3482,7 +3485,7 @@ function wheelSettle(){clearTimeout(WHL.pvT);const c=WHL.cur;if(!c)return;try{lo
   if(PV_ON===c.hash&&pvSrcs.length){pvPrefetch();}else WHL.pvT=setTimeout(()=>{if(wheelVisible()&&WHL.cur===c&&$('#detail').style.display==='none')playPreview(c);},PVC.has(c.hash)?0:150);
   DB.get('replays',RIV(c.hash)).then(rv=>{const t=$('#wRiv');if(t&&WHL.cur===c)t.innerHTML=rv?`🎯 ${L('ライバル','Rival')}: ${esc(rv.rname)} ${rv.ex}`:'';}).catch(()=>{});}
 /* keep the info panel at one height in portrait, so the wheel does not move when switching between Back / folders and songs */
-function wheelInfo(){try{const i=wheelIdx(),n=WHL.n;if(i>=0&&n)for(const d of [0,1,-1,2,-2]){const x=WHL.list[((i+d)%n+n)%n];if(x&&x.thumbK)thumbLoad(x.thumbK);}}catch(e){}wheelInfo0();try{wInfoFix();}catch(e){}try{wIRSched();}catch(e){}}
+function wheelInfo(){try{const i=wheelIdx(),n=WHL.n;if(i>=0&&n)for(const d of [0,1,-1,2,-2]){const x=WHL.list[((i+d)%n+n)%n];if(x&&x.thumbK)thumbLoad(x.thumbK);}}catch(e){}wheelInfo0();try{wInfoFix();}catch(e){}try{wIRSched();}catch(e){}try{wRadarSched(WHL.cur);}catch(e){}}
 function wInfoFix(){
   show('#wBackBtn',!!(WHL.path.length||WHL.searchMode),'');{const t1=$('.wt1');if(t1)t1.classList.toggle('hasBack',!!(WHL.path.length||WHL.searchMode));}
   const el=$('#wInfo');if(!el)return;
@@ -3520,15 +3523,16 @@ function wheelInfo0(){
   box.innerHTML=`<div class="whead"><div style="flex:1;min-width:0"><div class="wgenre">${esc(c.genre||'')}&nbsp;</div><div class="wtitle">${esc(c.title)}</div>${c.subtitle?`<div class="wsub">${esc(c.subtitle)}</div>`:''}
      <div class="wart">${esc(c.artist||'')}　<span>BPM ${bpm}</span>　<span>${c.notesN} notes</span>${lenOf(c)?`　<span>⏱ ${lenOf(c)}</span>`:''}</div>${traitsHTML(c)}${c.comment?`<div class="wart" style="opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">💬 ${esc(c.comment)}</div>`:''}</div>${c.thumb?`<img class="wthumb" src="${c.thumb}" alt="">`:''}</div>
    <div class="wdfs">${df}</div>${unk?`<div class="hlp" style="margin:-4px 0 6px">${L('この譜面は難易度名なし','No difficulty name')}：☆${esc(String(c.level??'?'))}</div>`:''}
-   <div class="wscore"><div class="sr"><span>CLEAR</span><span style="color:${r.lamp?LAMPC[r.lamp]:'var(--dim)'};text-shadow:0 0 8px ${r.lamp?LAMPC[r.lamp]:'transparent'}">${esc(lampN)}</span></div>
+   <div class="wsc2"><div class="wscore"><div class="sr"><span>CLEAR</span><span style="color:${r.lamp?LAMPC[r.lamp]:'var(--dim)'};text-shadow:0 0 8px ${r.lamp?LAMPC[r.lamp]:'transparent'}">${esc(lampN)}</span></div>
     <div class="sr"><span>EX SCORE</span><span>${r.ex?`${r.ex.toLocaleString()} <small>(${(rate*100).toFixed(1)}%)</small>`:'----'}</span></div>
     <div class="sr"><span>MISS COUNT</span><span>${r.bp!=null?r.bp:'----'}</span></div>
     <div class="sr"><span>PLAY</span><span>${playsOf(r)}${r.red&&playsOf(r)!==(r.plays||0)?`<small>（${['4k','5k'].filter(m=>r.red[m]&&r.red[m].plays).map(m=>`${RED_N[m]} ${r.red[m].plays}`).join('・')}）</small>`:''}${r.last?`<small>　${L('最終','last')} ${(()=>{const d=new Date(r.last);return `${d.getMonth()+1}/${d.getDate()}`;})()}</small>`:''}</span></div>
     <div class="sr" title="${L('ジュークボックスやオートプレイで聴いた回数','Times listened in jukebox / autoplay')}"><span>LISTEN 🎧</span><span>${lsOf(c)}</span></div>${wIRRows(c)}
     ${(()=>{if(!r.ex)return '';const th=[[2/9,'E'],[3/9,'D'],[4/9,'C'],[5/9,'B'],[6/9,'A'],[7/9,'AA'],[8/9,'AAA'],[17/18,'MAX-'],[1,'MAX']];const nx=th.find(([v])=>r.ex<Math.ceil(v*2*N));return nx?`<div class="sr"><span>NEXT</span><span>${L(`${nx[1]}まで あと ${Math.ceil(nx[0]*2*N)-r.ex}`,`${Math.ceil(nx[0]*2*N)-r.ex} to ${nx[1]}`)}</span></div>`:'';})()}
-    <div class="wrank">${ranks.map((x,i)=>`<span class="${r.ex&&i===ri?'on':''}">${x}</span>`).join('')}${r.ex?`<i style="left:${Math.min(99,rate*100)}%"></i>`:''}</div></div>
+    <div class="wrank">${ranks.map((x,i)=>`<span class="${r.ex&&i===ri?'on':''}">${x}</span>`).join('')}${r.ex?`<i style="left:${Math.min(99,rate*100)}%"></i>`:''}</div></div>${wRadarHTML(c)}</div>
    <div class="wtags">${redBadges(r)}${begTag(c,r)}<span id="wRiv"></span></div><div class="wpv" id="wPv"></div>`;
   box.style.setProperty('--wbg',c.thumb?`url(${c.thumb})`:'none');box.classList.toggle('hasbg',!!c.thumb);
+  {const rd=$('#wRad');if(rd)rd.onclick=()=>{if(WHL.cur===c)openDetail(c);};}
   box.querySelectorAll('.wdf[data-h]').forEach(el=>{if(!el.dataset.h)return;el.onclick=()=>{const x=WHL.list.find(y=>y.hash===el.dataset.h);if(x)wheelGoto(x);};});
 }
 /* ---------- fast scroller: drag the handle on the right edge to jump through a long list ---------- */
@@ -4335,6 +4339,7 @@ async function wIRLoad(c,k){
 }
 async function openDetail(c){
   try{await thumbGet(c);}catch(e){}
+  if(!c.radar&&!c.demo){try{await Promise.race([radarCalc(c),new Promise(r=>setTimeout(r,1500))]);}catch(e){}}
   const r=REC[c.hash]||{};
   const rate=r.ex?r.ex/(2*c.notesN):0;
   let rep=null,riv=null;try{rep=await DB.get('replays',c.hash);riv=await DB.get('replays',RIV(c.hash));}catch(e){}
@@ -4350,7 +4355,7 @@ async function openDetail(c){
     <div class="grid"><span class="k">${L('鍵盤','Keys')}</span><span>${c.mode.toUpperCase()}</span><span class="k">BPM</span><span>${bpm}</span>
       <span class="k">${L('ノーツ','Notes')}</span><span>${c.notesN}${c.ln?`（LN ${c.ln}）`:''}${c.mines?` ${L('地雷','mines ')}${c.mines}`:''}</span><span class="k">${L('判定','Judge')}</span><span>${c.defexrank?'RANK '+c.defexrank+'%':rk}</span>
       <span class="k">TOTAL</span><span>${c.total||L('自動','auto')}</span><span class="k">${L('長さ','Length')}</span><span>${Math.floor(c.endTime/60)}:${String(Math.floor(c.endTime%60)).padStart(2,'0')}</span></div>
-    <div id="dens"></div>${c.radar?`<details style="margin:6px 0"><summary class="hlp" style="cursor:pointer">${L('譜面のノーツレーダー','Chart notes radar')}</summary>${radarSVG(c.radar,Math.max(100,Math.ceil(Math.max(...RAX.map(([k])=>c.radar[k]))/50)*50),200)}</details>`:''}
+    <div id="dens"></div>${c.radar?(()=>{const me=myRadar(c.mode);return `<details style="margin:6px 0" open><summary class="hlp" style="cursor:pointer">${L('譜面のノーツレーダー','Chart notes radar')}${me?`<span style="color:#5fd0ff">　${L('点線＝自分','dotted = you')}</span>`:''}</summary>${radarSVG(c.radar,radarMax(c.radar,me),200,me)}</details>`;})():''}
     <div class="card" style="margin:8px 0;padding:10px"><div class="grid" style="margin:0">
       <span class="k">${L('ランプ','Clear')}</span><span style="color:${LAMPC[r.lamp||0]};font-weight:800">${LAMPS[r.lamp||0]}</span><span class="k">${L('ランク','Rank')}</span><span>${r.ex?rankOf(rate):'-'}</span>
       <span class="k">SCORE</span><span>${r.ex?`${r.ex}（${(rate*100).toFixed(2)}%）`:'-'}</span><span class="k">BP</span><span>${r.bp??'-'}</span>
@@ -5791,16 +5796,40 @@ function pracLoop(){
 function fmtDur(sec){const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return h?L(`${h}時間${m}分`,`${h}h ${m}m`):L(`${m}分`,`${m}m`);}
 /* ---------- notes radar ---------- */
 const RAX=[['notes','NOTES','#ff5fa2'],['chord','CHORD','#7ddc5a'],['peak','PEAK','#ff9b30'],['charge','CHARGE','#b07aff'],['scratch','SCRATCH','#ff4b4b'],['soflan','SOFLAN','#47b5ff']];
-function radarSVG(v,max,size){
-  const S2=size||240,cx=S2/2,cy=S2/2+4,R=S2*0.33,pt=(i,f)=>{const a=-Math.PI/2+i*Math.PI/3;return [cx+Math.cos(a)*R*f,cy+Math.sin(a)*R*f];};
+function radarSVG(v,max,size,me,mini){
+  const S2=size||240,cx=S2/2,cy=S2/2+(mini?0:4),R=S2*(mini?0.36:0.33),pt=(i,f)=>{const a=-Math.PI/2+i*Math.PI/3;return [cx+Math.cos(a)*R*f,cy+Math.sin(a)*R*f];};
   const poly=f=>RAX.map((_,i)=>pt(i,f).map(x=>x.toFixed(1)).join(',')).join(' ');
+  const vpo=w=>RAX.map(([k],i)=>pt(i,Math.min(1,(w[k]||0)/max)).map(x=>x.toFixed(1)).join(',')).join(' ');
   let g='';for(const f of [0.25,0.5,0.75,1])g+=`<polygon points="${poly(f)}" fill="none" stroke="currentColor" stroke-opacity="${f===1?.5:.18}" stroke-width="1"/>`;
   RAX.forEach((_,i)=>{const [x,y]=pt(i,1);g+=`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="currentColor" stroke-opacity=".18"/>`;});
-  const vp=RAX.map(([k],i)=>pt(i,Math.min(1,(v[k]||0)/max)).map(x=>x.toFixed(1)).join(',')).join(' ');
-  g+=`<polygon points="${vp}" fill="var(--hi)" fill-opacity=".28" stroke="var(--hi)" stroke-width="2"/>`;
-  RAX.forEach(([k,nm,col],i)=>{const [x,y]=pt(i,1.28);g+=`<text x="${x.toFixed(1)}" y="${(y-3).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="${col}">${nm}</text><text x="${x.toFixed(1)}" y="${(y+10).toFixed(1)}" text-anchor="middle" font-size="11" fill="currentColor">${(v[k]||0).toFixed(2)}</text>`;});
-  return `<svg viewBox="0 0 ${S2} ${S2+8}" width="100%" style="max-width:${S2+40}px;display:block;margin:0 auto;color:var(--ink)">${g}</svg>`;
+  g+=`<polygon points="${vpo(v)}" fill="var(--hi)" fill-opacity=".28" stroke="var(--hi)" stroke-width="${mini?1.5:2}"/>`;
+  if(me)g+=`<polygon points="${vpo(me)}" fill="none" stroke="#5fd0ff" stroke-width="${mini?1.4:2}" stroke-dasharray="${mini?'3 2':'5 3'}"/>`;
+  if(mini){RAX.forEach(([k,nm,col],i)=>{const [x,y]=pt(i,1.24);g+=`<text x="${x.toFixed(1)}" y="${(y+3).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="${col}">${['NTS','CHD','PEAK','CHG','SCR','SOF'][i]}</text>`;});
+    return `<svg viewBox="0 0 ${S2} ${S2}" width="${S2}" height="${S2}" style="display:block;color:var(--ink)">${g}</svg>`;}
+  RAX.forEach(([k,nm,col],i)=>{const [x,y]=pt(i,1.28);g+=`<text x="${x.toFixed(1)}" y="${(y-3).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="${col}">${nm}</text><text x="${x.toFixed(1)}" y="${(y+10).toFixed(1)}" text-anchor="middle" font-size="11" fill="currentColor">${(v[k]||0).toFixed(2)}</text>${me?`<text x="${x.toFixed(1)}" y="${(y+22).toFixed(1)}" text-anchor="middle" font-size="10" fill="#5fd0ff">${(me[k]||0).toFixed(2)}</text>`:''}`;});
+  return `<svg viewBox="0 0 ${S2} ${S2+(me?22:8)}" width="100%" style="max-width:${S2+40}px;display:block;margin:0 auto;color:var(--ink)">${g}</svg>`;
 }
+/* your own radar for a key mode (cached for a short while; it looks through every chart) */
+const PRC=new Map();
+function myRadar(mode){if(!S.radarMe||!mode)return null;const h=PRC.get(mode);if(h&&Date.now()-h.t<15000)return h.v;
+  const P=playerRadar(mode),v=P.n?P.v:null;PRC.set(mode,{t:Date.now(),v});return v;}
+const radarMax=(v,me)=>Math.max(100,Math.ceil(Math.max(...RAX.map(([k])=>Math.max(v[k]||0,me?me[k]||0:0)))/50)*50);
+/* charts added before the radar existed: work it out the first time the chart is shown, and keep it */
+const RADP=new Map();
+function radarCalc(c){
+  if(!c||c.radar||c.demo||!c.archiveId||!c.path)return Promise.resolve(c&&c.radar);
+  if(RADP.has(c.key))return RADP.get(c.key);
+  const p=(async()=>{const arch=await DB.get('archives',c.archiveId);if(!arch)return null;const ix=await getArchive(arch);const f=ix.byPath.get(c.path);if(!f)return null;
+    c.radar=chartRadar(compileBase(decodeText(await f.get()),c.ext,mulberry32(1)));try{await DB.put('charts',c);}catch(e){}return c.radar;})().catch(()=>null).finally(()=>RADP.delete(c.key));
+  RADP.set(c.key,p);return p;}
+let wRadT=0;
+function wRadarHTML(c){
+  if(S.wRadar===false||!c||c.miss)return '';
+  const me=c.radar?myRadar(c.mode):null;
+  return `<div class="wrad" id="wRad" title="${L('ノーツレーダー（押すと詳細）','Notes radar (tap for details)')}">${c.radar?radarSVG(c.radar,radarMax(c.radar,me),104,me,true):`<div class="hlp" style="text-align:center;padding-top:40px;font-size:10px">${c.archiveId&&!c.demo?L('分析中…','analysing…'):'—'}</div>`}</div>`;
+}
+function wRadarSched(c){clearTimeout(wRadT);if(S.wRadar===false||!c||c.radar||c.demo||c.miss||!c.archiveId)return;
+  wRadT=setTimeout(()=>radarCalc(c).then(r=>{if(r&&WHL.cur===c&&wheelVisible())wheelInfo0();}),350);}
 function recRate(c){const r=REC[c.hash];return r&&r.ex&&c.notesN?Math.min(1,r.ex/(2*c.notesN)):0;}
 function playerRadar(mode){
   const cs=CHARTS.filter(c=>c.mode===mode&&c.radar&&recRate(c)>0),v={},top={},tenth={};
