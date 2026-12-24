@@ -1,5 +1,5 @@
 /* BeSmart service worker: offline cache + Android share target */
-const CACHE = 'besmart-v6';
+const CACHE = 'besmart-v7';
 const SHELL = ['./', './index.html', './unrar.js', './unrar.wasm', './unrar-worker.js', './vendor/sql-wasm.js', './vendor/sql-wasm.wasm', './la/libarchive.js', './la/worker-bundle.js', './la/libarchive.wasm',
   './vendor/ogg-vorbis-decoder.min.js', './songs/BeSmartPV.zip', './songs/PQ2_Grass.zip', './songs/PQ2_Desert.zip', './songs/PQ2_Boss1.zip', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
@@ -33,8 +33,20 @@ self.addEventListener('fetch', e => {
   if (url.pathname.includes('/media/') || url.pathname.includes('/tables/')) return; // promo video and table mirrors: always from the network
   // pages: network first, fall back to cache (so updates arrive quickly)
   if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html')) {
-    e.respondWith(fetch(req, { cache: 'no-cache' }).then(r => { const cp = r.clone(); if (r.ok) caches.open(CACHE).then(c => c.put(req, cp)); return r; })
-      .catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('./index.html'))));
+    // with a slow or flaky connection, do not keep the player waiting: after 2.5 s use the saved copy
+    // (the download keeps going and the new version is used from the next start)
+    const net = fetch(req, { cache: 'no-cache' }).then(r => { const cp = r.clone(); if (r.ok) caches.open(CACHE).then(c => c.put(req, cp)); return r; });
+    const saved = () => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('./index.html'));
+    e.respondWith((async () => {
+      const slow = new Promise(res => setTimeout(() => res('slow'), 2500));
+      try {
+        const first = await Promise.race([net, slow]);
+        if (first !== 'slow') return first;
+        const hit = await saved();
+        return hit || await net;
+      } catch (err) { const hit = await saved(); if (hit) return hit; throw err; }
+    })());
+    e.waitUntil(net.catch(() => {}));
     return;
   }
   // other files: cache first, refresh in the background

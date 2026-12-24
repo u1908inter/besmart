@@ -2447,15 +2447,17 @@ function syncSettings(){$$('#setBody .row').forEach(r=>r._sync&&r._sync());}
 
 /* ---------- storage (IndexedDB with memory fallback) ---------- */
 const DB=(()=>{
-  const mem={archives:new Map(),charts:new Map(),replays:new Map(),tables:new Map()},KP={archives:'id',charts:'key',replays:'hash',tables:'url'};
+  const mem={archives:new Map(),charts:new Map(),replays:new Map(),tables:new Map(),thumbs:new Map()},KP={archives:'id',charts:'key',replays:'hash',tables:'url',thumbs:'k'};
   let dbp=null,useMem=false;
   function open(){
     if(dbp)return dbp;
     dbp=new Promise(res=>{
       try{
-        const r=indexedDB.open(PLICY?'besmart-db':'bmsplayer',2);
+        const r=indexedDB.open(PLICY?'besmart-db':'bmsplayer',3);
         r.onupgradeneeded=()=>{const d=r.result;for(const s in KP)if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:KP[s]});};
-        r.onsuccess=()=>res(r.result);r.onerror=()=>{useMem=true;res(null);};r.onblocked=()=>{useMem=true;res(null);};
+        r.onsuccess=()=>{const d=r.result;d.onversionchange=()=>{try{d.close();}catch(e){}};res(d);};r.onerror=()=>{useMem=true;res(null);};
+        // another BeSmart tab still has the older version open: wait for it to close instead of starting with an empty library
+        r.onblocked=()=>{try{toast(L('BeSmartを開いている、ほかのタブやウィンドウを閉じてください','Please close other BeSmart tabs or windows'),0);}catch(e){}};
       }catch(e){useMem=true;res(null);}
     });
     return dbp;
@@ -2474,6 +2476,9 @@ const DB=(()=>{
     get:(st,k)=>op(st,'readonly',(s,m)=>s?s.get(k):m.get(k)),
     all:(st)=>op(st,'readonly',(s,m)=>s?s.getAll():[...m.values()]),
     del:(st,k)=>op(st,'readwrite',(s,m)=>s?s.delete(k):m.delete(k)),
+    // many records in one go (one transaction is much faster than one per record on phones)
+    putMany:(st,arr)=>arr.length?op(st,'readwrite',(s,m)=>{for(const v of arr){if(s)s.put(v);else m.set(v[KP[st]],v);}return null;}):Promise.resolve(),
+    delPrefix:(st,pre)=>op(st,'readwrite',(s,m)=>{if(s)return s.delete(IDBKeyRange.bound(pre,pre+'\uffff'));for(const k of [...m.keys()])if(String(k).startsWith(pre))m.delete(k);return null;}),
     clear:(st)=>op(st,'readwrite',(s,m)=>s?s.clear():m.clear()),
     isMem:async()=>{await open();return useMem;}
   };
@@ -2616,9 +2621,31 @@ const LAMPC=['#5a4a36','#FF5A3C','#B98CFF','#7CD992','#5BB4FF','#FF6A00','#FFE08
 const DIFN=()=>LANG()==='en'?['','BEGINNER','NORMAL','HARD','EXPERT','INSANE']:['','入門','標準','上級','最上級','発狂'];
 const lvNum=v=>{const x=parseFloat(String(v).replace(/[^\d.]/g,''));return isNaN(x)?-1:x;};
 function rankOf(rate){return rate>=8/9?'AAA':rate>=7/9?'AA':rate>=6/9?'A':rate>=5/9?'B':rate>=4/9?'C':rate>=3/9?'D':rate>=2/9?'E':'F';}
+/* song pictures live in their own store and are read only when shown, so starting the app reads just the song list */
+const THUMB=new Map(),THUMBP=new Map();
+function thumbLoad(k){if(!k||THUMB.has(k)||THUMBP.has(k))return THUMBP.get(k)||Promise.resolve();
+  const p=DB.get('thumbs',k).then(r=>{THUMB.set(k,r&&r.d||null);}).catch(()=>{THUMB.set(k,null);}).finally(()=>{THUMBP.delete(k);thumbReady(k);});THUMBP.set(k,p);return p;}
+function thumbReady(k){try{if(WHL.cur&&WHL.cur.thumbK===k&&wheelVisible())wheelInfo0();}catch(e){}}
+function thumbDef(c){Object.defineProperty(c,'thumb',{configurable:true,enumerable:false,get(){const k=this.thumbK;if(!k)return null;const v=THUMB.get(k);if(v===undefined){thumbLoad(k);return null;}return v;},set(v){}});}
+const thumbGet=c=>c&&c.thumbK?thumbLoad(c.thumbK):Promise.resolve();
+function thumbPrep(list){for(const c of list)if(typeof c.thumb!=='string')thumbDef(c);}
+/* charts saved before pictures had their own store: move the pictures out once */
+async function thumbMigrate(){
+  const old=CHARTS.filter(c=>typeof Object.getOwnPropertyDescriptor(c,'thumb')?.value==='string'||(Object.prototype.hasOwnProperty.call(c,'thumb')&&!c.thumbK&&Object.getOwnPropertyDescriptor(c,'thumb').enumerable));
+  if(!old.length)return;
+  const seen=new Map(),tw=[];
+  for(const c of old){const d=Object.getOwnPropertyDescriptor(c,'thumb').value;delete c.thumb;
+    if(typeof d==='string'&&d){const base=c.archiveId+'|'+(c.dir||'');let k=base,i=1;
+      while(seen.has(k)&&seen.get(k)!==d)k=base+'|'+(++i);
+      if(!seen.has(k)){seen.set(k,d);tw.push({k,d});}c.thumbK=k;}
+    thumbDef(c);}
+  try{await DB.putMany('thumbs',tw);await DB.putMany('charts',old);}catch(e){console.warn('thumb migrate',e);}
+}
 async function refreshLibrary(){
   try{CHARTS=await DB.all('charts')||[];}catch(e){CHARTS=[];}
+  thumbPrep(CHARTS);
   renderLibrary();
+  if(!refreshLibrary.mig){refreshLibrary.mig=1;setTimeout(()=>thumbMigrate().catch(()=>{}),1500);}
 }
 const RED_N={'4k':'4K','5k':'5K'};
 function redBadges(r){if(!r||!r.red)return '';let o='';
@@ -3455,7 +3482,7 @@ function wheelSettle(){clearTimeout(WHL.pvT);const c=WHL.cur;if(!c)return;try{lo
   if(PV_ON===c.hash&&pvSrcs.length){pvPrefetch();}else WHL.pvT=setTimeout(()=>{if(wheelVisible()&&WHL.cur===c&&$('#detail').style.display==='none')playPreview(c);},PVC.has(c.hash)?0:150);
   DB.get('replays',RIV(c.hash)).then(rv=>{const t=$('#wRiv');if(t&&WHL.cur===c)t.innerHTML=rv?`🎯 ${L('ライバル','Rival')}: ${esc(rv.rname)} ${rv.ex}`:'';}).catch(()=>{});}
 /* keep the info panel at one height in portrait, so the wheel does not move when switching between Back / folders and songs */
-function wheelInfo(){wheelInfo0();try{wInfoFix();}catch(e){}try{wIRSched();}catch(e){}}
+function wheelInfo(){try{const i=wheelIdx(),n=WHL.n;if(i>=0&&n)for(const d of [0,1,-1,2,-2]){const x=WHL.list[((i+d)%n+n)%n];if(x&&x.thumbK)thumbLoad(x.thumbK);}}catch(e){}wheelInfo0();try{wInfoFix();}catch(e){}try{wIRSched();}catch(e){}}
 function wInfoFix(){
   show('#wBackBtn',!!(WHL.path.length||WHL.searchMode),'');{const t1=$('.wt1');if(t1)t1.classList.toggle('hasBack',!!(WHL.path.length||WHL.searchMode));}
   const el=$('#wInfo');if(!el)return;
@@ -3643,7 +3670,7 @@ async function attachDiff(host,name,rawU,b,ext,st){
   await DB.put('charts',{key:arch.id+'|'+path,archiveId:arch.id,path,ext,dir:c.dir,hash:b.hash,title:b.title,subtitle:b.subtitle,artist:b.artist,subartist:b.subartist,genre:b.genre,comment:b.comment||'',
     level:b.level,difficulty:b.difficulty,mode:b.mode,bpm:b.bpm,minB:b.minB,maxB:b.maxB,mainB:b.mainB,notesN:N,ln:b.lnCount,mines:b.mines.length,bga:(b.bga||[]).length,
     total:b.total,rank:b.rank,defexrank:b.defexrank,lnmode:b.lnmode,endTime:b.endTime,density:b.density,measures:b.measures.length,radar:chartRadar(b),
-    preview:b.P.preview||c.preview,thumb:c.thumb,added:Date.now(),archName:c.archName,md5:md5hex(rawU),sha256:await sha256hex(rawU),diff:1});
+    preview:b.P.preview||c.preview,...(c.thumbK?{thumbK:c.thumbK}:{thumb:c.thumb||null}),added:Date.now(),archName:c.archName,md5:md5hex(rawU),sha256:await sha256hex(rawU),diff:1});
   st.added++;(st.attached||(st.attached=[])).push(b.title+' → '+c.archName);
 }
 async function importGroup(gr,st){
@@ -3671,18 +3698,19 @@ async function importGroup(gr,st){
         else st.errs.push(L(`${b.title}：音声ファイルが入っていない譜面（差分）でした。本体の曲を先に追加してから、もう一度この差分を追加してください`,`${b.title}: this chart has no sound files (a separate chart). Add the main song first, then add this chart again`));
       }
       const tk=dir+'|'+b.P.stagefile+'|'+b.P.banner+'|'+b.P.backbmp;
-      if(!thumbs.has(tk))thumbs.set(tk,await makeThumb(ix,dir,[b.P.stagefile,b.P.banner,b.P.backbmp]));
+      if(!thumbs.has(tk)){const d=await makeThumb(ix,dir,[b.P.stagefile,b.P.banner,b.P.backbmp]);thumbs.set(tk,d?{k:id+'|'+dir+'|'+(thumbs.size+1),d}:null);}
       const N=b.notes.length;
       metas.push({key:id+'|'+f.n,archiveId:id,path:f.n,ext,dir,hash:b.hash,title:b.title,subtitle:b.subtitle,artist:b.artist,subartist:b.subartist,genre:b.genre,comment:b.comment||'',
         level:b.level,difficulty:b.difficulty,mode:b.mode,bpm:b.bpm,minB:b.minB,maxB:b.maxB,mainB:b.mainB,notesN:N,ln:b.lnCount,mines:b.mines.length,bga:(b.bga||[]).length,
         total:b.total,rank:b.rank,defexrank:b.defexrank,lnmode:b.lnmode,endTime:b.endTime,density:b.density,measures:b.measures.length,radar:chartRadar(b),
-        preview:b.P.preview,thumb:thumbs.get(tk),added:Date.now(),archName:gr.name,builtin:!!st.io.builtin,md5:md5hex(rawU),sha256:await sha256hex(rawU)});
+        preview:b.P.preview,thumbK:thumbs.get(tk)?thumbs.get(tk).k:'',added:Date.now(),archName:gr.name,builtin:!!st.io.builtin,md5:md5hex(rawU),sha256:await sha256hex(rawU)});
     }catch(e){console.warn(e);}
   }
   if(!metas.length)return;
   try{
     await DB.put('archives',arch);
-    for(const m of metas)await DB.put('charts',m);
+    await DB.putMany('thumbs',[...thumbs.values()].filter(Boolean));
+    await DB.putMany('charts',metas);
   }catch(e){if(st.big&&(e&&(e.name==='QuotaExceededError'||/quota/i.test(e.message||''))))st.quota=true;st.errs.push(gr.name+L('：保存できませんでした（容量不足の可能性）',': could not be saved (storage may be full)'));}
   if(!st.big)archCache.set(id,Promise.resolve(ix));
   st.added+=metas.length;
@@ -4306,6 +4334,7 @@ async function wIRLoad(c,k){
   WIR.set(k,v);await Promise.all(jobs);WIR.set(k,v);
 }
 async function openDetail(c){
+  try{await thumbGet(c);}catch(e){}
   const r=REC[c.hash]||{};
   const rate=r.ex?r.ex/(2*c.notesN):0;
   let rep=null,riv=null;try{rep=await DB.get('replays',c.hash);riv=await DB.get('replays',RIV(c.hash));}catch(e){}
@@ -4407,7 +4436,7 @@ async function openDetail(c){
       for(const x of list)await DB.del('charts',x.key);
       try{const arch=await DB.get('archives',c.archiveId);
         if(arch){const rest=CHARTS.filter(x=>x.archiveId===c.archiveId&&x.dir!==c.dir);
-          if(!rest.length)await DB.del('archives',c.archiveId);
+          if(!rest.length){await DB.del('archives',c.archiveId);try{await DB.delPrefix('thumbs',c.archiveId+'|');}catch(e){}}
           else if(c.dir&&arch.extra&&arch.extra.length){arch.extra=arch.extra.filter(e=>!String(e.path).startsWith(c.dir));await DB.put('archives',arch);}}}catch(e){console.warn(e);}
       archCache.delete(c.archiveId);close();await refreshLibrary();toast(L('この曲を削除しました','Song deleted'));};
   };
@@ -4415,7 +4444,7 @@ async function openDetail(c){
     const n=CHARTS.filter(x=>x.archiveId===c.archiveId).length;
     $('#dDel').textContent=L(`本当に削除する（${n}譜面）`,`Really delete (${n} charts)`);$('#dDel').onclick=async()=>{
       for(const x of CHARTS.filter(x=>x.archiveId===c.archiveId))await DB.del('charts',x.key);
-      await DB.del('archives',c.archiveId);archCache.delete(c.archiveId);close();await refreshLibrary();toast(L('削除しました','Deleted'));};
+      await DB.del('archives',c.archiveId);try{await DB.delPrefix('thumbs',c.archiveId+'|');}catch(e){}archCache.delete(c.archiveId);close();await refreshLibrary();toast(L('削除しました','Deleted'));};
   };
   show('#detail',true);
   playPreview(c);
@@ -4428,7 +4457,8 @@ $('#setBtn').onclick=async()=>{buildSettings();renderPwaBox();show('#lib',false)
   measureHz().then(hz=>{const el=$('#hzInfo');if(!el)return;const ios=/iPhone|iPad/.test(navigator.userAgent);
     el.innerHTML=L(`この画面の描画は 約<b>${hz}fps</b> です。`,`This screen renders at about <b>${hz}fps</b>. `)+(hz<=65?(ios?L('ProMotion（120Hz）対応のiPhone/iPadで120fpsにするには、<b>Safari</b>でこのページを開き、設定 → アプリ → Safari → 詳細 → Feature Flags の「Prefer Page Rendering Updates near 60fps」をオフにしてSafariを再起動してください。アプリ内の表示では60fpsに制限される場合があります。','For 120fps on ProMotion iPhone/iPad, open this page in <b>Safari</b>, turn off "Prefer Page Rendering Updates near 60fps" in Settings → Apps → Safari → Advanced → Feature Flags, then restart Safari. In-app viewers may be limited to 60fps.'):/Android/i.test(navigator.userAgent)?L('Androidでは、画面が120Hz対応でも、機種の設定や省電力のためにブラウザの描画が60Hzに抑えられることがあります。120fpsにならないときは、次を試してください：<br>・省電力モード（バッテリーセーバー）をオフにする<br>・Pixelなど：開発者向けオプションの「ピーク リフレッシュ レートを強制」をオン<br>判定はタップした瞬間の時刻で行うので、60fpsのままでも判定の精度はほとんど変わりません。','On Android, even with a 120Hz screen, the browser may be held to 60Hz by device settings or power saving. If you do not get 120fps, try:<br>・turning off battery saver<br>・Pixel and others: Developer options → “Force peak refresh rate”<br>Judgement uses the moment you tap, so 60fps barely affects accuracy.'):L('画面が60Hzのため、60fpsが上限です。','The display is 60Hz, so 60fps is the maximum.')):'');});
   $('#storeInfo').textContent=(await DB.isMem())?L('このブラウザでは曲の保存ができません（閉じると消えます）。','This browser cannot store songs (they are lost when closed).'):L(`保存中の譜面：${CHARTS.length}`,`Stored charts: ${CHARTS.length}`);
-  try{const e=await navigator.storage.estimate();$('#storeInfo').textContent+=L(` ／ 使用量 約${Math.round(e.usage/1048576)}MB`,` / about ${Math.round(e.usage/1048576)}MB used`);}catch(e){}};
+  try{const e=await navigator.storage.estimate();$('#storeInfo').textContent+=L(` ／ 使用量 約${Math.round(e.usage/1048576)}MB`,` / about ${Math.round(e.usage/1048576)}MB used`);}catch(e){}
+  if(BOOT.page!=null)$('#storeInfo').textContent+=L(` ／ 今回の起動：画面が出るまで ${(BOOT.page/1000).toFixed(1)}秒・曲の一覧の読み込み ${(BOOT.lib/1000).toFixed(1)}秒`,` / this start: page ${(BOOT.page/1000).toFixed(1)} s, song list ${(BOOT.lib/1000).toFixed(1)} s`);};
 $('#setBack').onclick=()=>{show('#settings',false);show('#lib',true,'block');renderLibrary();};
 /* ---------- usage counts (GoatCounter: counts only, no song data) ---------- */
 function track(path,title){try{if(PLICY)path='plicy-'+path;const gc=window.goatcounter;if(gc&&typeof gc.count==='function')gc.count({path,title:title||path,event:true});}catch(e){}}
@@ -4581,7 +4611,7 @@ $('#impGo').onclick=async()=>{
 };
 function confirmBtn(el,first,again,act){el.onclick=async()=>{if(el.dataset.c){el.dataset.c='';el.textContent=first();await act();}else{el.dataset.c=1;el.textContent=again();}};}
 confirmBtn($('#wipeRec'),()=>L('スコア記録をすべて消去','Erase all score records'),()=>L('もう一度押すと消去します','Tap again to erase'),async()=>{REC={};saveRec();DB.clear('replays').catch(()=>{});toast(L('記録を消去しました','Records erased'));});
-confirmBtn($('#wipeLib'),()=>L('保存した曲をすべて削除','Delete all stored songs'),()=>L('もう一度押すと削除します','Tap again to delete'),async()=>{await DB.clear('charts');await DB.clear('archives');archCache.clear();await refreshLibrary();toast(L('曲を削除しました','Songs deleted'));});
+confirmBtn($('#wipeLib'),()=>L('保存した曲をすべて削除','Delete all stored songs'),()=>L('もう一度押すと削除します','Tap again to delete'),async()=>{await DB.clear('charts');await DB.clear('archives');try{await DB.clear('thumbs');}catch(e){}THUMB.clear();archCache.clear();await refreshLibrary();toast(L('曲を削除しました','Songs deleted'));});
 
 /* ---------- key config ---------- */
 const DEFKEYS={
@@ -6761,7 +6791,7 @@ function drawTimingGraph(cv){
 if(PLICY){const n=document.getElementById('plicyNote');if(n)n.style.display='';}
 try{if(!localStorage.getItem(LSK+'mig_wmenu')){localStorage.setItem(LSK+'mig_wmenu','1');if(S.wheelMenu!=='menu'){S.wheelMenu='menu';saveS();}}}catch(e){}
 applyFont();applyPhosphor();applyI18n();renderOut();
-refreshLibrary().then(addBuiltinSongs);
+const BOOT={page:null,lib:null};{const t0=performance.now();refreshLibrary().then(()=>{BOOT.lib=performance.now()-t0;BOOT.page=performance.now();}).then(addBuiltinSongs);}
 /* built-in songs: each is added once; if the player deletes it, it stays deleted */
 const BUILTIN=[
   {key:'builtinPV',file:'BeSmartPV.zip',name:'BeSmart PV Song'},
