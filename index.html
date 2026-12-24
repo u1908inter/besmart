@@ -3452,7 +3452,7 @@ function wheelSettle(){clearTimeout(WHL.pvT);const c=WHL.cur;if(!c)return;try{lo
   WHL.pvT=setTimeout(()=>{if(wheelVisible()&&WHL.cur===c&&$('#detail').style.display==='none')playPreview(c);},450);
   DB.get('replays',RIV(c.hash)).then(rv=>{const t=$('#wRiv');if(t&&WHL.cur===c)t.innerHTML=rv?`🎯 ${L('ライバル','Rival')}: ${esc(rv.rname)} ${rv.ex}`:'';}).catch(()=>{});}
 /* keep the info panel at one height in portrait, so the wheel does not move when switching between Back / folders and songs */
-function wheelInfo(){wheelInfo0();try{wInfoFix();}catch(e){}}
+function wheelInfo(){wheelInfo0();try{wInfoFix();}catch(e){}try{wIRSched();}catch(e){}}
 function wInfoFix(){
   show('#wBackBtn',!!(WHL.path.length||WHL.searchMode),'');{const t1=$('.wt1');if(t1)t1.classList.toggle('hasBack',!!(WHL.path.length||WHL.searchMode));}
   const el=$('#wInfo');if(!el)return;
@@ -3494,7 +3494,7 @@ function wheelInfo0(){
     <div class="sr"><span>EX SCORE</span><span>${r.ex?`${r.ex.toLocaleString()} <small>(${(rate*100).toFixed(1)}%)</small>`:'----'}</span></div>
     <div class="sr"><span>MISS COUNT</span><span>${r.bp!=null?r.bp:'----'}</span></div>
     <div class="sr"><span>PLAY</span><span>${playsOf(r)}${r.red&&playsOf(r)!==(r.plays||0)?`<small>（${['4k','5k'].filter(m=>r.red[m]&&r.red[m].plays).map(m=>`${RED_N[m]} ${r.red[m].plays}`).join('・')}）</small>`:''}${r.last?`<small>　${L('最終','last')} ${(()=>{const d=new Date(r.last);return `${d.getMonth()+1}/${d.getDate()}`;})()}</small>`:''}</span></div>
-    <div class="sr" title="${L('ジュークボックスやオートプレイで聴いた回数','Times listened in jukebox / autoplay')}"><span>LISTEN 🎧</span><span>${lsOf(c)}</span></div>
+    <div class="sr" title="${L('ジュークボックスやオートプレイで聴いた回数','Times listened in jukebox / autoplay')}"><span>LISTEN 🎧</span><span>${lsOf(c)}</span></div>${wIRRows(c)}
     ${(()=>{if(!r.ex)return '';const th=[[2/9,'E'],[3/9,'D'],[4/9,'C'],[5/9,'B'],[6/9,'A'],[7/9,'AA'],[8/9,'AAA'],[17/18,'MAX-'],[1,'MAX']];const nx=th.find(([v])=>r.ex<Math.ceil(v*2*N));return nx?`<div class="sr"><span>NEXT</span><span>${L(`${nx[1]}まで あと ${Math.ceil(nx[0]*2*N)-r.ex}`,`${Math.ceil(nx[0]*2*N)-r.ex} to ${nx[1]}`)}</span></div>`:'';})()}
     <div class="wrank">${ranks.map((x,i)=>`<span class="${r.ex&&i===ri?'on':''}">${x}</span>`).join('')}${r.ex?`<i style="left:${Math.min(99,rate*100)}%"></i>`:''}</div></div>
    <div class="wtags">${redBadges(r)}${begTag(c,r)}<span id="wRiv"></span></div><div class="wpv" id="wPv"></div>`;
@@ -4226,13 +4226,39 @@ async function irAfterPlay(R,meta){
       ex:R.ex,lamp:G&&G.failed?1:Math.max(1,R.lamp|0),bp:R.bp??null,combo:(G&&G.maxCombo)|0,opts:[S.gauge,S.arr,S.lnmode].join('/'),var:(G&&G.redSaved)||''};
     if(body.var&&R.max>0)body.notes=Math.round(R.max/2);
     tasks.push((async()=>{let d=null;for(let k=0;k<2;k++){try{d=await irPost('/v1/score',body);}catch(e){d=null;}if(d&&d.error==='too_fast'){await new Promise(r=>setTimeout(r,3200));continue;}break;}
-      if(d&&d.ok){parts[i]=L(`BeSmart${body.var?'（'+RED_N[body.var]+'）':''}：<b>${d.rank}位</b>（${d.total}人中）${d.best&&d.best.ex===R.ex?'　自己ベストを記録しました':''}`,`BeSmart: <b>#${d.rank}</b> of ${d.total}`);IRC.clear();track('ir-submit','BeSmartランキングに送信');}
+      if(d&&d.ok){WIR.clear();parts[i]=L(`BeSmart${body.var?'（'+RED_N[body.var]+'）':''}：<b>${d.rank}位</b>（${d.total}人中）${d.best&&d.best.ex===R.ex?'　自己ベストを記録しました':''}`,`BeSmart: <b>#${d.rank}</b> of ${d.total}`);IRC.clear();track('ir-submit','BeSmartランキングに送信');}
       else parts[i]=L('BeSmart：送れませんでした（ネットの接続を確かめてください）','BeSmart: could not send (check your connection)');put();})());}
   if(S.birOn!==false&&!(G&&G.redSaved)){const i=parts.push(L('BMS-IR：読み込み中…','BMS-IR: loading…'))-1;put();
     tasks.push((async()=>{try{const d=await birRanking(meta.md5,100);const es=(d&&d.ok!==false&&d.entries||[]).map(birNorm);
         parts[i]=es.length?L(`BMS-IR（PC版の記録）なら <b>${irEquiv(es,R.ex,(d.chart&&d.chart.players)||es.length)}</b>`,`On BMS-IR (PC players): <b>${irEquiv(es,R.ex,(d.chart&&d.chart.players)||es.length)}</b>`):L('BMS-IR：この譜面の記録はまだありません','BMS-IR: no records for this chart');}
       catch(e){parts[i]=L('BMS-IR：読み込めませんでした','BMS-IR: could not load');}put();})());}
   await Promise.all(tasks);
+}
+/* song select: small IR summary (loaded a moment after the cursor stops) */
+const WIR=new Map();let wIRT=0;
+const wIROk=c=>!!(c&&c.md5&&!c.demo&&!c.builtin&&!c.miss);
+const wIRKey=c=>c.hash+'|'+irCurVar(c)+'|'+(S.birView||'');
+function wIRRows(c){
+  if(!wIROk(c))return '';const v=WIR.get(wIRKey(c))||{},cv=irCurVar(c),dots='<span style="opacity:.5">…</span>';
+  return `${IR_API?`<div class="sr"><span>BeSmart IR${cv?` <small>${RED_N[cv]}</small>`:''}</span><span id="wIRbe">${v.be??dots}</span></div>`:''}${S.birOn!==false?`<div class="sr"><span>BMS-IR</span><span id="wIRbir">${cv?`<small style="opacity:.6">${L('通常のみ','normal only')}</small> `:''}${v.bir??dots}</span></div>`:''}`;
+}
+function wIRSched(){clearTimeout(wIRT);const c=WHL.cur;if(!wIROk(c))return;const k=wIRKey(c),v=WIR.get(k);if(v&&v.t&&Date.now()-v.t<120000)return;
+  wIRT=setTimeout(()=>wIRLoad(c,k),450);}
+async function wIRLoad(c,k){
+  const v={t:Date.now()},cv=irCurVar(c),r=REC[c.hash]||{},mine=cv?((r.red||{})[cv]||{}):r;
+  const show=()=>{if(WHL.cur!==c)return;const a=$('#wIRbe'),b=$('#wIRbir');
+    if(a&&v.be!=null)a.innerHTML=v.be;if(b&&v.bir!=null)b.innerHTML=(cv?`<small style="opacity:.6">${L('通常のみ','normal only')}</small> `:'')+v.bir;};
+  const ng='<span style="opacity:.5">--</span>',none=`<span style="opacity:.6">${L('記録なし','no records')}</span>`;
+  const jobs=[];
+  if(IR_API)jobs.push((async()=>{let d=null;try{d=await beRanking(c.md5,50,cv);}catch(e){}
+    if(!d||d.ok===false){v.be=ng;v.t=0;}
+    else if(!d.total)v.be=none;
+    else v.be=d.me?L(`<b>${d.me.rank}位</b> / ${d.me.total}人`,`<b>#${d.me.rank}</b> / ${d.me.total}`):L(`${d.total}人が記録`,`${d.total} players`);show();})());
+  if(S.birOn!==false)jobs.push((async()=>{let d=null;try{d=await birRanking(c.md5,100);}catch(e){}
+    if(!d||d.ok===false){const nf=d&&/not.?found/i.test(String(d.error||''));v.bir=nf?none:ng;if(!nf)v.t=0;}
+    else{const es=(d.entries||[]).map(birNorm),tot=(d.chart||{}).players||es.length;
+      v.bir=!es.length?none:(r.ex?`<b>${irEquiv(es,r.ex,tot)}</b>`:L(`${tot}人が記録`,`${tot} players`));}show();})());
+  WIR.set(k,v);await Promise.all(jobs);WIR.set(k,v);
 }
 async function openDetail(c){
   const r=REC[c.hash]||{};
