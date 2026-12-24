@@ -4100,7 +4100,7 @@ function bindMemoGoal(c,reopen){
   if($('#gDel'))$('#gDel').onclick=()=>{delete GOALS[c.hash];goalsSave();toast(L('目標を外しました','Goal removed'));reopen();};
 }
 // ===== インターネットランキング（BeSmartランキング・BMS-IR） =====
-const IR_API='';
+const IR_API='https://besmart-ir.u1908inter.workers.dev';
 const BIR_API='https://www.bms-ir.org/new/api/v1/public/';
 const IRID=(()=>{try{return JSON.parse(localStorage.getItem(LSK+'ir')||'null')||{};}catch(e){return {};}})();
 const irSave=()=>{try{localStorage.setItem(LSK+'ir',JSON.stringify(IRID));}catch(e){}};
