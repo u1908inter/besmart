@@ -62,7 +62,7 @@ code{font-family:'DotGothic16',monospace;color:#FFD466;font-size:.95em}
       <figcaption style="font-family: 'DotGothic16', monospace; font-size: 14px; color: #B57A00; margin-top: 6px">紹介動画（55秒）</figcaption>
     </figure>
     <nav aria-label="ページ内の目次" style="display: flex; flex-wrap: wrap; gap: 6px 18px; font-family: 'DotGothic16', monospace; font-size: 15px; border-top: 2px dashed #6E4800; padding-top: 14px">
-      <a href="#position">位置づけ</a><a href="#howto">はじめ方</a><a href="#formats">読み込める形式</a><a href="#modes">鍵盤モード</a><a href="#chart">譜面の仕様</a><a href="#judge">判定</a><a href="#gauge">ゲージ</a><a href="#score">スコアとランプ</a><a href="#options">オプション</a><a href="#display">表示</a><a href="#detail">細かい仕様</a><a href="#phone">スマホ向け機能</a><a href="#pc">PCでも遊べる</a><a href="#jukebox">ジュークボックス</a><a href="#play">遊び方の幅</a><a href="#tables">難易度表</a><a href="#records">記録と共有</a><a href="#input">操作</a><a href="#latency">音の遅延</a><a href="#env">動作環境</a><a href="#privacy">プライバシー</a><a href="#faq">よくある質問</a><a href="#history">アップデート履歴</a>
+      <a href="#position">位置づけ</a><a href="#howto">はじめ方</a><a href="#formats">読み込める形式</a><a href="#modes">鍵盤モード</a><a href="#chart">譜面の仕様</a><a href="#judge">判定</a><a href="#gauge">ゲージ</a><a href="#score">スコアとランプ</a><a href="#options">オプション</a><a href="#display">表示</a><a href="#detail">細かい仕様</a><a href="#phone">スマホ向け機能</a><a href="#pc">PCでも遊べる</a><a href="#jukebox">ジュークボックス</a><a href="#ranking">ランキング</a><a href="#play">遊び方の幅</a><a href="#tables">難易度表</a><a href="#records">記録と共有</a><a href="#input">操作</a><a href="#latency">音の遅延</a><a href="#env">動作環境</a><a href="#privacy">プライバシー</a><a href="#faq">よくある質問</a><a href="#history">アップデート履歴</a>
     </nav>
   </header>
 
@@ -423,7 +423,7 @@ code{font-family:'DotGothic16',monospace;color:#FFD466;font-size:.95em}
 
     <h3>保存されるデータ</h3>
     <ul>
-      <li>曲・記録・設定は、すべてこの端末のブラウザの中（IndexedDB・localStorage）に保存します。どこにも送信しません。</li>
+      <li>曲・記録・設定は、すべてこの端末のブラウザの中（IndexedDB・localStorage）に保存します。曲や記録をどこかに送ることはありません（BMS-IRのランキングを見るときは、譜面の識別番号だけを問い合わせます）。</li>
       <li>記録は譜面ごとに、最高のクリアランプ・EXスコア・ミスカウント・最大コンボ・プレイ回数と、更新した日の履歴を残します。</li>
       <li>設定 → データ から、記録と設定のバックアップ（JSON）を書き出し・読み込みできます。</li>
     </ul>
@@ -481,6 +481,18 @@ code{font-family:'DotGothic16',monospace;color:#FFD466;font-size:.95em}
       <li>画面を消して長い時間がたつと、端末の省電力機能でブラウザごと止められる場合があります。止まったときは画面をつけて再生し直してください。</li>
       <li>ジュークボックスの再生中は、曲選択のプレビューは鳴りません。曲を遊び始めると、ジュークボックスは一時停止します（操作バーから再開できます）。</li>
       <li>BeSmartのページ（タブ）を閉じると止まります。</li>
+    </ul>
+  </section>
+
+  <section id="ranking">
+    <h2>インターネットランキング（BMS-IR）</h2>
+    <p>曲の詳細画面の「🌐 インターネットランキング」を開くと、<a href="https://bms-ir.org/" target="_blank" rel="noopener">BMS-IR</a>（PC版のBMSプレイヤー向けのインターネットランキング）に登録されている、その譜面の記録を見られます。LR2やbeatorajaなどで遊んでいる人たちの記録と、自分の記録を比べられます。</p>
+    <ul>
+      <li>上位の記録（順位・名前・クリアランプ・EXスコア・BP・記録した機種）を表示し、自分の自己ベストなら何位くらいにあたるかも出します。</li>
+      <li>遊び終わったときのリザルトにも、「BMS-IR（PC版の記録）なら ○位相当」と表示します。</li>
+      <li>BMS-IRの公開されている読み取り用の仕組みを使って見ているだけで、BeSmartからBMS-IRにスコアは送りません。BMS-IRの順位にBeSmartの記録が入ることはありません。</li>
+      <li>譜面は、BMSファイルのハッシュ値（MD5）で照らし合わせます。同じ曲でも、ファイルが少し違う譜面（差分や修正版）は別の譜面として扱われます。</li>
+      <li>設定 →「インターネットランキング」で、表示のON/OFFと、表示する機種（すべて・LR2・beatorajaなど）を選べます。ネットにつながっていないときは表示されません。</li>
     </ul>
   </section>
 
@@ -648,7 +660,7 @@ code{font-family:'DotGothic16',monospace;color:#FFD466;font-size:.95em}
   <section id="privacy">
     <h2>プライバシー・権利について</h2>
     <ul>
-      <li>曲・スコア・リプレイ・設定は、お使いの端末の中だけに保存されます。曲やスコアを外部に送ったり、アップロードしたりすることはありません。利用状況を知るために GoatCounter（Cookieを使わず、個人を特定しない解析サービス）で、ページの表示回数と「プレイ開始」「曲の追加」などの回数だけを数えています。曲名・スコア・ファイルの中身は送りません。「URLから追加」を使ったときだけ、入力した配布元からファイルをダウンロードします。フォントや展開プログラムもすべてアプリに同梱しています。</li>
+      <li>曲・スコア・リプレイ・設定は、お使いの端末の中だけに保存されます。曲やスコアを外部に送ったり、アップロードしたりすることはありません。曲の詳細画面やリザルトで BMS-IR のランキングを表示するときは、譜面の識別番号（ファイルのハッシュ値）だけを BMS-IR に問い合わせます（設定でOFFにできます）。利用状況を知るために GoatCounter（Cookieを使わず、個人を特定しない解析サービス）で、ページの表示回数と「プレイ開始」「曲の追加」などの回数だけを数えています。曲名・スコア・ファイルの中身は送りません。「URLから追加」を使ったときだけ、入力した配布元からファイルをダウンロードします。フォントや展開プログラムもすべてアプリに同梱しています。</li>
       <li>BeSmart には、コードで作ったオリジナルのテストプレイ曲・チュートリアル・BeSmart PV Song・ピコーン・クエスト2のBGM 3曲（同じ作者のゲームの曲。AI生成楽曲で非商用利用に限り可）以外の楽曲は含まれていません。読み込む曲は、利用する権利のあるものだけにし、各楽曲の配布条件に従ってください。</li>
       <li>BeSmart は個人による非商用のプレイヤーで、特定のゲーム会社や他のBMSプレイヤーとは関係がありません。</li>
       <li>使用しているソフトウェア（UnRAR、libarchive、ogg-vorbis デコーダ、DotGothic16、Dela Gothic One など）のライセンスは、アプリの「設定」→「このアプリについて・ライセンス」に掲載しています。</li>
@@ -683,6 +695,12 @@ code{font-family:'DotGothic16',monospace;color:#FFD466;font-size:.95em}
 
   <section id="history">
     <h2>アップデート履歴</h2>
+    <h3>2026-12-24</h3>
+    <ul>
+      <li>曲の詳細画面に「🌐 インターネットランキング」を追加しました。BMS-IR（PC版のBMSプレイヤーのランキング）に登録されている、その譜面の記録を見られます。自分の自己ベストなら何位くらいにあたるかもわかります。</li>
+      <li>リザルトに、BMS-IRなら何位相当かを表示するようにしました。</li>
+      <li>設定に「インターネットランキング」を追加しました（BMS-IRの表示のON/OFF、表示する機種）。</li>
+    </ul>
     <h3>2026-12-01</h3>
     <ul>
       <li>設定に「スピード変化をなくす」「地雷をなくす」を追加しました。BPMが変わる曲や地雷のある曲の練習に使えます（使うとASSIST CLEARになります）。</li>

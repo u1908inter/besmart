@@ -1903,7 +1903,7 @@ function toast(t,ms){const el=$('#toast');clearTimeout(toastT);const first=Strin
 /* ---------- settings ---------- */
 const DEF={gauge:'normal',gas:false,arr:'off',arr2:'off',flip:false,lnmode:'chart',autoScr:false,legacy:false,expand:false,
   hs:3,fix:'main',fhs:false,green:600,suddenOn:false,sudden:20,hiddenOn:false,hidden:15,lift:0,
-  ofs:0,vofs:0,volM:.8,volK:1,volB:1,bga:'on',bgaA:.6,laneA:.4,bgaFit:'keep',setAll:false,uiFont:'dot',bpmWarn:true,noteCol:'auto',noteEdge:false,noScroll:false,noMine:false,volNorm:false,volPv:0.5,rateSemi:false,hsStep:'0.25',greenStep:'10',hsAnim:0,noteA:1,barA:1,ksMiss:false,table:'',tblMissing:true,playRate:1,arrPat:'',reduce:'off',preview:'auto',judgeBase:'lr2',scrSens:6,scrHold:90,scrRev:true,rub:true,tapAdj:true,tapOfs:{},vib:'off',wake:true,eco:false,judgeMs:true,fsDisp:'both',judgeAlg:'lowest',gasMin:'aeasy',white:true,judgeCount:true,pace:'off',ghost:'on',ghostVs:'best',recSrc:'',recoLv:'',libView:'wheel',wheelMenu:'menu',wheelFold:true,wheelGroup:true,wheelSe:true,flt:{},rnd:{src:'all',st:'all'},noteH:1,laneW:1,side:'L',edge:10,
+  ofs:0,vofs:0,volM:.8,volK:1,volB:1,bga:'on',bgaA:.6,laneA:.4,bgaFit:'keep',setAll:false,uiFont:'dot',bpmWarn:true,birOn:true,birView:'all_clients',irOn:false,noteCol:'auto',noteEdge:false,noScroll:false,noMine:false,volNorm:false,volPv:0.5,rateSemi:false,hsStep:'0.25',greenStep:'10',hsAnim:0,noteA:1,barA:1,ksMiss:false,table:'',tblMissing:true,playRate:1,arrPat:'',reduce:'off',preview:'auto',judgeBase:'lr2',scrSens:6,scrHold:90,scrRev:true,rub:true,tapAdj:true,tapOfs:{},vib:'off',wake:true,eco:false,judgeMs:true,fsDisp:'both',judgeAlg:'lowest',gasMin:'aeasy',white:true,judgeCount:true,pace:'off',ghost:'on',ghostVs:'best',recSrc:'',recoLv:'',libView:'wheel',wheelMenu:'menu',wheelFold:true,wheelGroup:true,wheelSe:true,flt:{},rnd:{src:'all',st:'all'},noteH:1,laneW:1,side:'L',edge:10,
   keys:{},pad:{},sort:'title',fmode:'all',rate:1,
   preset:'',prof:null,profAuto:true,profCur:'speaker',lowProf:'speaker',fps:'auto',showFps:false,earlyGhost:true,
   lang:'auto',ksMode:'input',panel:'center',persp:false,celebrate:true,phosphor:'amber',playSkin:'crt',radarMode:'',statMode:''};
@@ -2053,7 +2053,11 @@ function SCHEMA(){return [
   {k:'volPv',t:L('プレビューの音量','Preview volume'),r:[0,1,0.05],f:v=>v?Math.round(v*100)+'%':'OFF',h:L('曲選択で流れるプレビューの音量です（全体の音量に対する割合）。プレビューは曲ごとの音量の差も自動でならし、音が割れないように抑えて鳴らします。<b>迷ったら50%</b>。0%でプレビューの音を消せます。','Volume of song-select previews, relative to the overall volume. Previews are also levelled between songs and limited to avoid clipping. <b>If unsure, 50%.</b> 0% mutes previews.')},
   {k:'volNorm',t:L('曲ごとの音量をそろえる','Even out song loudness'),h:L('曲ごとの音量の差を自動でならします。音が小さい曲は大きく、大きい曲は少し小さくして、曲を変えても同じくらいの音量で遊べます。','Evens out loudness between songs, so quiet songs are raised and loud ones lowered.'),b:1},
  ]},
- {sec:L('画面の色・文字・言語','Colour, type & language'),items:[
+ {sec:L('インターネットランキング','Internet ranking'),items:[
+  {k:'birOn',t:L('BMS-IRのランキングを見る','Show BMS-IR rankings'),b:1,h:L('曲の詳細画面とリザルトに、<b>BMS-IR</b>（PC版のBMSプレイヤーのインターネットランキング）の記録を表示します。自分の自己ベストが何位くらいにあたるかもわかります。BeSmartからBMS-IRへスコアは送りません（見るだけ）。表示するときは、譜面の識別番号（ハッシュ）だけをBMS-IRに問い合わせます。','Shows records from <b>BMS-IR</b> (the internet ranking of PC BMS players) on the song details and result screens, including where your best would rank. BeSmart never sends scores to BMS-IR; it only looks up the chart ID (hash).')},
+  {k:'birView',show:()=>S.birOn!==false,t:L('BMS-IRで表示する機種','BMS-IR players to show'),sel:[['all_clients',L('すべての機種','All clients')],['lr2','LR2'],['beatoraja','beatoraja'],['lr2oraja','LR2oraja'],['bmz-player','BMZ Player']],h:L('BMS-IRのランキングに、どのプレイヤーの記録を出すかです。機種によって判定やゲージが少しずつ違うので、近いものだけを見たいときに絞ります。<b>迷ったら「すべての機種」</b>。','Which clients’ records to show from BMS-IR. Timing and gauges differ slightly between clients. <b>If unsure, All clients.</b>')},
+  {hint:'<div id="irSetBox"></div>'}]},
+{sec:L('画面の色・文字・言語','Colour, type & language'),items:[
   {k:'playSkin',t:L('プレイ画面のデザイン','Play screen style'),sel:[['crt',L('デフォルト','Default')],['classic',L('ポップ','Pop')],['neon',L('ネオン','Neon')]],h:L('デフォルト：テーマカラーのドット文字。ポップ：白と青の鍵盤にピンクの判定ライン、太い文字。ネオン：黒地に青緑とピンクが光る、くっきりした表示。','Default: pixel text in the theme colour. Pop: white/blue keys, pink judge line, bold type. Neon: black background with glowing cyan and pink.')},
   {k:'phosphor',t:L('テーマカラー','Theme colour'),h:L('文字・枠線・ノーツなど、画面全体の色（文字の色）を変えます。','Changes the colour of the whole screen: text, frames and notes.'),sel:[['amber',L('オレンジ','Orange')],['green',L('グリーン','Green')],['white',L('ホワイト','White')],['purple',L('パープル','Purple')],['pink',L('ピンク','Pink')],['yellow',L('イエロー','Yellow')],['blue',L('ブルー','Blue')],['random',L('ランダム（プレイごとに変わる）','Random (changes every play)')]]},
   {k:'uiFont',t:L('文字の書体','Typeface'),sel:[['dot',L('ドット（標準）','Pixel (default)')],['gothic',L('ゴシック','Sans-serif')],['mincho',L('明朝','Serif')]],h:L('画面の文字の書体を選びます。ゴシックと明朝は、端末に入っている文字を使うので、端末によって見た目が少し変わります。小さい文字を読みやすくしたいときはゴシックがおすすめです。','Choose the typeface for on-screen text. Sans-serif and serif use fonts installed on your device, so they look a little different per device. Sans-serif is easiest to read at small sizes.')},
@@ -2074,7 +2078,7 @@ const devOk=it=>!it.dev||SET_DEV||(it.dev==='pad'?PAD_ON():IS_TOUCH());
 const itVisible=it=>!it.hide&&(SET_SEARCH||(devOk(it)&&(!it.show||it.show())));
 function depSync(){$$('#setBody .row,#setBody .hlp.dep,#dOpts .row').forEach(r=>{const it=r._it;if(!it)return;const v=itVisible(it);r.style.display=v?'':'none';if(!v&&r._hh)r._hh.hidden=true;});}
 /* ---------- setting presets (named snapshots of the play settings) ---------- */
-const PRESET_SKIP=new Set(['preset','setAll','table','tblMissing','sort','fmode','prof','profAuto','profCur','lowProf','lang','tapOfs']);
+const PRESET_SKIP=new Set(['irOn','birOn','birView','preset','setAll','table','tblMissing','sort','fmode','prof','profAuto','profCur','lowProf','lang','tapOfs']);
 let PRESETS=[];try{PRESETS=JSON.parse(localStorage.getItem(LSK+'presets')||'[]');if(!Array.isArray(PRESETS))PRESETS=[];}catch(e){PRESETS=[];}
 const savePresets=()=>{try{localStorage.setItem(LSK+'presets',JSON.stringify(PRESETS));}catch(e){}};
 function snapSettings(){const o={};for(const k in DEF){if(PRESET_SKIP.has(k))continue;o[k]=JSON.parse(JSON.stringify(S[k]));}return o;}
@@ -2400,7 +2404,7 @@ function renderItem(it,inn,compact){
   if(it.h&&!compact){const h=document.createElement('div');h.className='hlp hh';h.innerHTML=it.h;h.hidden=true;inn.appendChild(h);
     row._hh=h;row.querySelector('.qh').onclick=e=>{e.preventDefault();h.hidden=!h.hidden;};}
 }
-function buildSettings(){setTimeout(()=>{try{renderPwaBox();renderTblBox();}catch(e){}},0);
+function buildSettings(){setTimeout(()=>{try{renderPwaBox();renderTblBox();renderIrBox();}catch(e){}},0);
   const body=$('#setBody');body.innerHTML='';
   if(!$('#setQ').value.trim()){body.insertAdjacentHTML('beforeend',presetBoxHTML());wirePresetBox();}
   $('#setQ').placeholder=L('設定を検索（例：ずれ、BGA、振動）','Search settings (e.g. offset, BGA)');
@@ -4095,6 +4099,135 @@ function bindMemoGoal(c,reopen){
     GOALS[c.hash]=g;goalsSave();track('goal-set','目標を設定');toast(L('🚩 目標リストに追加しました','🚩 Added to the goal list'));reopen();};
   if($('#gDel'))$('#gDel').onclick=()=>{delete GOALS[c.hash];goalsSave();toast(L('目標を外しました','Goal removed'));reopen();};
 }
+// ===== インターネットランキング（BeSmartランキング・BMS-IR） =====
+const IR_API='';
+const BIR_API='https://www.bms-ir.org/new/api/v1/public/';
+const IRID=(()=>{try{return JSON.parse(localStorage.getItem(LSK+'ir')||'null')||{};}catch(e){return {};}})();
+const irSave=()=>{try{localStorage.setItem(LSK+'ir',JSON.stringify(IRID));}catch(e){}};
+const irJoined=()=>!!(IR_API&&IRID.pid&&IRID.secret&&S.irOn);
+const BIR_LAMP={'NO PLAY':0,'FAILED':1,'ASSIST EASY':2,'LIGHT ASSIST':2,'ASSIST':2,'EASY':3,'CLEAR':4,'NORMAL':4,'HARD':5,'EX HARD':6,'EXHARD':6,'FULL COMBO':7,'FC':7,'P-A':8,'PERFECT':8,'MAX':9};
+const IRC=new Map();
+async function irFetch(url,opt,ttl){
+  if(!opt&&ttl){const c=IRC.get(url);if(c&&Date.now()-c.t<ttl)return c.v;}
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),10000);
+  try{const r=await fetch(url,Object.assign({signal:ac.signal},opt||{}));let j=null;try{j=await r.json();}catch(e){}
+    if(!j)throw new Error('http '+r.status);if(!opt&&ttl&&j.ok!==false)IRC.set(url,{t:Date.now(),v:j});return j;}
+  finally{clearTimeout(tm);}
+}
+const irPost=(p,b)=>irFetch(IR_API+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+const birRanking=(md5,limit)=>irFetch(`${BIR_API}ranking.json?md5=${md5}&limit=${limit||50}&client_view=${encodeURIComponent(S.birView||'all_clients')}`,null,300000);
+const beRanking=(md5,limit)=>irFetch(`${IR_API}/v1/ranking?md5=${md5}&limit=${limit||50}${IRID.pid?'&pid='+encodeURIComponent(IRID.pid):''}`,null,20000);
+const birNorm=e=>({rank:e.rank,name:e.player_name??e.name??'',ex:+(e.ex_score??e.ex??0),rate:e.rate,lamp:e.lamp,bp:e.bp,notes:e.notes,client:e.client||''});
+const irPct=(ex,notes,rate)=>{let r=rate!=null&&rate!==''?+rate:(notes?ex/(2*notes)*100:0);if(r<=1.0001&&rate!=null&&notes&&ex>2)r*=100;return isFinite(r)?r:0;};
+function irLampChip(l){const i=typeof l==='number'?l:(BIR_LAMP[String(l||'').toUpperCase()]??0);const nm=typeof l==='number'?LAMPS[l]:String(l||'');
+  return `<span style="display:inline-block;min-width:5.5em;font-size:11px;color:${LAMPC[i]||'var(--dim)'}">${esc(nm)}</span>`;}
+function irRowsHTML(rows,myEx){
+  if(!rows.length)return '';
+  let mine=false;
+  const tr=rows.map(e=>{const me=!!e.me;if(me)mine=true;
+    return `<div class="row" style="gap:6px;${me?'background:rgba(255,255,255,.08);':''}"><span style="min-width:2.4em;text-align:right">${e.rank}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.name)}${e.client?` <small style="color:var(--dim)">${esc(e.client)}</small>`:''}</span>${irLampChip(e.lamp)}<span style="min-width:4.6em;text-align:right">${e.ex}<small style="color:var(--dim)"> ${irPct(e.ex,e.notes,e.rate).toFixed(1)}%</small></span><span style="min-width:3.2em;text-align:right;color:var(--dim)">BP${e.bp??'-'}</span></div>`;}).join('');
+  return tr;
+}
+function irEquiv(entries,myEx,total){
+  if(myEx==null)return '';
+  const above=entries.filter(e=>e.ex>myEx).length;
+  if(above>=entries.length&&total>entries.length)return L(`${entries.length}位より下（${total}人中）`,`below #${entries.length} (of ${total})`);
+  return L(`${above+1}位相当（${Math.max(total||0,entries.length)}人中）`,`#${above+1} equivalent (of ${Math.max(total||0,entries.length)})`);
+}
+async function birHTML(c){
+  const d=await birRanking(c.md5,100);
+  if(!d||d.ok===false){const nf=d&&/not.?found/i.test(String(d.error||''));
+    return `<div class="hlp">${nf?L('BMS-IRにはこの譜面の記録がまだありません。','BMS-IR has no records for this chart yet.'):L('BMS-IRから読み込めませんでした。時間をおいて開き直してください。','Could not load from BMS-IR. Try again later.')}</div>`;}
+  const es=(d.entries||[]).map(birNorm),ch=d.chart||{},total=ch.players||es.length;
+  if(!es.length)return `<div class="hlp">${L('BMS-IRにはこの譜面の記録がまだありません。','BMS-IR has no records for this chart yet.')}</div>`;
+  const r=REC[c.hash]||{};
+  return `<div class="hlp" style="margin:0 0 4px">${L(`${total}人が記録`,`${total} players`)}${r.ex?`　${L('自分の自己ベストなら','Your best would be')} <b>${irEquiv(es,r.ex,total)}</b>`:''}</div>
+    ${irRowsHTML(es.slice(0,50))}
+    <div class="hlp" style="margin:6px 0 0">${L('データ提供：','Data: ')}<a href="${esc(ch.page||'https://bms-ir.org/')}" target="_blank" rel="noopener">BMS-IR</a>${L('（PC版プレイヤーの記録。BeSmartの記録は送っていません）','(records from PC players; BeSmart does not send scores there)')}</div>`;
+}
+async function beHTML(c){
+  const d=await beRanking(c.md5,50);
+  const join=!irJoined()?`<div class="btns" style="margin-top:6px"><button id="irJoinB">🌐 ${L('BeSmartランキングに参加する','Join the BeSmart ranking')}</button></div>`:'';
+  if(!d||d.ok===false)return `<div class="hlp">${L('ランキングを読み込めませんでした。時間をおいて開き直してください。','Could not load the ranking. Try again later.')}</div>${join}`;
+  const es=d.entries||[];
+  const me=d.me?`<div class="hlp" style="margin:0 0 4px">${L(`あなた：${d.me.rank}位（${d.me.total}人中）`,`You: #${d.me.rank} of ${d.me.total}`)}</div>`:'';
+  return `${es.length?`<div class="hlp" style="margin:0 0 4px">${L(`${d.total}人が記録`,`${d.total} players`)}</div>${me}${irRowsHTML(es)}`:`<div class="hlp">${L('まだ誰も記録していません。最初の1人になりましょう。','No records yet. Be the first!')}</div>`}${join}`;
+}
+function irCardHTML(c){
+  if(c.demo||c.builtin||!c.md5)return '';
+  const tabs=[IR_API?['be','BeSmart']:null,S.birOn!==false?['bir','BMS-IR']:null].filter(Boolean);
+  if(!tabs.length)return '';
+  return `<details class="card" id="dIR" style="margin-top:6px"><summary>🌐 ${L('インターネットランキング','Internet ranking')}</summary><div class="in">
+    ${tabs.length>1?`<div class="btns" id="irTabs">${tabs.map(([k,n])=>`<button data-irt="${k}">${n}</button>`).join('')}</div>`:''}
+    <div id="irBody"></div></div></details>`;}
+function bindIrCard(c){
+  const d=$('#dIR');if(!d)return;let cur=null;
+  const tabs=[...d.querySelectorAll('[data-irt]')];
+  const show=async t=>{cur=t;tabs.forEach(b=>b.classList.toggle('pri',b.dataset.irt===t));const body=$('#irBody');if(!body)return;
+    body.innerHTML=`<div class="hlp">${L('読み込み中…','Loading…')}</div>`;
+    let h='';try{h=t==='be'?await beHTML(c):await birHTML(c);}catch(e){h=`<div class="hlp">${L('ネットにつながっていないか、サーバーが応答しませんでした。','Offline, or the server did not respond.')}</div>`;}
+    if(cur!==t||!document.body.contains(body))return;body.innerHTML=h;
+    const jb=body.querySelector('#irJoinB');if(jb)jb.onclick=()=>irJoinDlg(()=>show(t));
+    track(t==='be'?'ir-view':'bmsir-view',t==='be'?'BeSmartランキングを見た':'BMS-IRランキングを見た');};
+  tabs.forEach(b=>b.onclick=()=>show(b.dataset.irt));
+  d.addEventListener('toggle',()=>{if(d.open&&!cur)show(IR_API?'be':'bir');});
+}
+function irJoinDlg(done){
+  if(!IR_API)return;if($('#irDlg'))return;
+  const ov=document.createElement('div');ov.className='overlay';ov.id='irDlg';ov.style.display='flex';ov.style.zIndex=40;
+  ov.innerHTML=`<div class="box card"><h2>🌐 ${L('BeSmartランキングに参加','Join the BeSmart ranking')}</h2>
+    <div class="hlp">${L('参加すると、遊び終わったときに<b>プレイヤー名・譜面の識別番号（ハッシュ）・スコア・クリアランプ・BP・最大コンボ・遊んだ日時</b>を、BeSmartのランキングサーバーに送ります。<br>曲のファイル、メールアドレスなどの個人情報は送りません。参加はいつでもやめられて、やめるときに送った記録をすべて消せます。','When you join, your player name and, for each finished play, the chart ID (hash), score, clear lamp, BP, max combo and date are sent to the BeSmart ranking server. Song files and personal information are never sent. You can leave at any time and delete everything you sent.')}</div>
+    <div class="row"><span>${L('プレイヤー名','Player name')}</span><input id="irName" maxlength="16" autocomplete="off" style="max-width:55%" value="${esc(IRID.name||'')}" placeholder="${L('16文字まで','Up to 16 chars')}"></div>
+    <div class="hlp" style="margin-top:2px">${L('ほかの人に見える名前です。本名は使わないでください。','Shown to other players. Please do not use your real name.')}</div>
+    <div id="irErr" class="hlp" style="color:var(--hi)"></div>
+    <button class="pri" id="irGo">${L('参加する','Join')}</button><button id="irNo">${L('やめる','Cancel')}</button></div>`;
+  document.body.appendChild(ov);const q=s=>ov.querySelector(s);
+  q('#irNo').onclick=()=>ov.remove();
+  q('#irGo').onclick=async()=>{const nm=q('#irName').value.trim();if(!nm){q('#irErr').textContent=L('名前を入れてください','Enter a name');return;}
+    q('#irGo').disabled=true;q('#irErr').textContent=L('登録しています…','Registering…');
+    try{let d;if(IRID.pid&&IRID.secret){d=await irPost('/v1/rename',{pid:IRID.pid,secret:IRID.secret,name:nm});if(d&&d.ok)IRID.name=d.name;}
+      else{d=await irPost('/v1/register',{name:nm});if(d&&d.ok){IRID.pid=d.pid;IRID.secret=d.secret;IRID.name=d.name;}}
+      if(!d||!d.ok)throw new Error(d&&d.error||'err');
+      irSave();S.irOn=true;saveS();track('ir-join','BeSmartランキングに参加');ov.remove();toast(L('🌐 BeSmartランキングに参加しました','🌐 Joined the BeSmart ranking'));try{renderIrBox();}catch(e){}if(done)done();}
+    catch(e){q('#irGo').disabled=false;q('#irErr').textContent=L('登録できませんでした。ネットの接続を確かめて、もう一度押してください。','Could not register. Check your connection and try again.');}};
+}
+async function irLeave(){
+  if(!IRID.pid)return;
+  if(!confirm(L('BeSmartランキングへの参加をやめて、送った記録をすべてサーバーから消します。よろしいですか？','Leave the BeSmart ranking and delete everything you sent?')))return;
+  try{const d=await irPost('/v1/delete',{pid:IRID.pid,secret:IRID.secret});if(!d||!d.ok)throw 0;
+    for(const k of Object.keys(IRID))delete IRID[k];irSave();S.irOn=false;saveS();toast(L('参加をやめて、記録を消しました','Left the ranking and deleted your records'));}
+  catch(e){toast(L('⚠ 消せませんでした。ネットの接続を確かめてください','⚠ Could not delete. Check your connection'),3000);}
+  try{renderIrBox();}catch(e){}
+}
+function renderIrBox(){
+  const b=$('#irSetBox');if(!b)return;
+  if(!IR_API){b.innerHTML='';return;}
+  b.innerHTML=IRID.pid?`<div>${L('参加中','Joined')}：<b>${esc(IRID.name||'')}</b>${S.irOn?'':L('（送信を止めています）','(sending paused)')}</div>
+    <div class="btns" style="margin-top:4px"><button id="irRen">${L('名前を変える','Rename')}</button><button id="irTog">${S.irOn?L('送るのを止める','Pause sending'):L('送るのを再開','Resume sending')}</button></div>
+    <button id="irDel" style="margin-top:4px">${L('参加をやめて記録を消す','Leave and delete records')}</button>`
+    :`<button id="irJoin2">🌐 ${L('BeSmartランキングに参加する','Join the BeSmart ranking')}</button>`;
+  const q=s=>b.querySelector(s);
+  if(q('#irJoin2'))q('#irJoin2').onclick=()=>irJoinDlg();
+  if(q('#irRen'))q('#irRen').onclick=()=>irJoinDlg();
+  if(q('#irTog'))q('#irTog').onclick=()=>{S.irOn=!S.irOn;saveS();renderIrBox();};
+  if(q('#irDel'))q('#irDel').onclick=irLeave;
+}
+async function irAfterPlay(R,meta){
+  const box=$('#irBox');if(!box||!meta||!meta.md5)return;
+  const parts=[],put=()=>{box.innerHTML=parts.length?`<div class="advc"><b>🌐 ${L('インターネットランキング','Internet ranking')}</b>${parts.map(x=>`<div>${x}</div>`).join('')}</div>`:'';};
+  const tasks=[];
+  if(irJoined()){const i=parts.push(L('BeSmart：送信中…','BeSmart: sending…'))-1;put();
+    const body={pid:IRID.pid,secret:IRID.secret,md5:meta.md5,sha256:meta.sha256||'',title:meta.title||'',artist:meta.artist||'',keys:meta.mode||'',notes:meta.notesN,
+      ex:R.ex,lamp:G&&G.failed?1:Math.max(1,R.lamp|0),bp:R.bp??null,combo:(G&&G.maxCombo)|0,opts:[S.gauge,S.arr,S.lnmode].join('/')};
+    tasks.push((async()=>{let d=null;for(let k=0;k<2;k++){try{d=await irPost('/v1/score',body);}catch(e){d=null;}if(d&&d.error==='too_fast'){await new Promise(r=>setTimeout(r,3200));continue;}break;}
+      if(d&&d.ok){parts[i]=L(`BeSmart：<b>${d.rank}位</b>（${d.total}人中）${d.best&&d.best.ex===R.ex?'　自己ベストを記録しました':''}`,`BeSmart: <b>#${d.rank}</b> of ${d.total}`);IRC.clear();track('ir-submit','BeSmartランキングに送信');}
+      else parts[i]=L('BeSmart：送れませんでした（ネットの接続を確かめてください）','BeSmart: could not send (check your connection)');put();})());}
+  if(S.birOn!==false){const i=parts.push(L('BMS-IR：読み込み中…','BMS-IR: loading…'))-1;put();
+    tasks.push((async()=>{try{const d=await birRanking(meta.md5,100);const es=(d&&d.ok!==false&&d.entries||[]).map(birNorm);
+        parts[i]=es.length?L(`BMS-IR（PC版の記録）なら <b>${irEquiv(es,R.ex,(d.chart&&d.chart.players)||es.length)}</b>`,`On BMS-IR (PC players): <b>${irEquiv(es,R.ex,(d.chart&&d.chart.players)||es.length)}</b>`):L('BMS-IR：この譜面の記録はまだありません','BMS-IR: no records for this chart');}
+      catch(e){parts[i]=L('BMS-IR：読み込めませんでした','BMS-IR: could not load');}put();})());}
+  await Promise.all(tasks);
+}
 async function openDetail(c){
   const r=REC[c.hash]||{};
   const rate=r.ex?r.ex/(2*c.notesN):0;
@@ -4134,6 +4267,7 @@ async function openDetail(c){
       <button id="dRepOut" ${rep?'':'disabled style="opacity:.4"'}>${L('自分のベストを書き出す（友達に送る）','Export my best (send to a friend)')}</button>
       <div class="hlp">${L('書き出したファイルを送り、相手が同じ曲で「ライバルのリプレイを読み込む」から選ぶと対戦できます。ゴーストは設定 → ゴースト がOFF以外のときに出ます。','Send the file; your friend picks it with “Load a rival replay” on the same song. The ghost appears when Settings → Ghost is not OFF.')}</div></div></details>`}
     ${c.demo?'':memoGoalHTML(c)}
+    ${irCardHTML(c)}
     <div id="dWeak"></div><div id="dPats"></div>
     <details class="card" style="margin-top:6px"><summary>${L('練習モード','Practice')}</summary><div class="in">
       <div class="row"><span>${L('開始小節','Start measure')}</span><input type="range" id="pM" min="0" max="${Math.max(0,(c.measures||2)-2)}" step="1" value="0"><output id="pMo">0</output></div>
@@ -4188,6 +4322,7 @@ async function openDetail(c){
       pb.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{pl.splice(+b.dataset.pd,1);patsLoad()[c.hash]=pl;if(!pl.length)delete PATS[c.hash];patsSave();openDetail(c);});
       }}catch(e){console.warn(e);}
   try{bindMemoGoal(c,()=>openDetail(c));}catch(e){console.warn(e);}
+  try{bindIrCard(c);}catch(e){console.warn(e);}
   $('#dPrac').onclick=()=>{close();const en=+pE.value>=+pE.max?null:+pE.value;startPlay(c,{practice:{measure:+pM.value,rate:+pR.value,end:en,loop:$('#pL').value==='1',step:+$('#pU').value}});};
   if($('#dDelSong'))$('#dDelSong').onclick=async()=>{
     const list=CHARTS.filter(x=>x.archiveId===c.archiveId&&x.dir===c.dir);
@@ -4256,7 +4391,7 @@ importShared();
 /* ---------- data export / import ---------- */
 async function exportData(){
   let replays=[];try{replays=await DB.all('replays')||[];}catch(e){}
-  const data={app:'BeSmart',kind:'backup',v:1,date:new Date().toISOString(),rec:REC,fav:[...FAV],folders:FOLDERS,stats:STATS,ach:ACH,achc:ACHC,courses:COURSES,settings:S,presets:PRESETS,replays,memo:MEMO,goals:GOALS,daily:jget('daily',{}),listen:LISTEN};
+  const data={app:'BeSmart',kind:'backup',v:1,date:new Date().toISOString(),rec:REC,fav:[...FAV],folders:FOLDERS,stats:STATS,ach:ACH,achc:ACHC,courses:COURSES,settings:S,presets:PRESETS,replays,memo:MEMO,goals:GOALS,daily:jget('daily',{}),listen:LISTEN,ir:IRID.pid?{pid:IRID.pid,secret:IRID.secret,name:IRID.name}:null};
   const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
   const d=new Date(),p=n=>String(n).padStart(2,'0');
   const name=`besmart-backup-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`;
@@ -4358,6 +4493,7 @@ $('#impGo').onclick=async()=>{
     try{const cur=replace?null:await DB.get('replays',r.hash);if(!cur||(r.ex||0)>(cur.ex||0)){await DB.put('replays',r);nr++;}}catch(e){}}
   if($('#impSet').checked&&d.settings&&typeof d.settings==='object'){Object.assign(S,d.settings);saveS();applyI18n();}
   if($('#impSet').checked&&Array.isArray(d.presets)){for(const p of d.presets){if(!p||!p.name||!p.v)continue;const i=PRESETS.findIndex(x=>x.name===p.name);if(i>=0)PRESETS[i]=p;else PRESETS.push(p);}savePresets();}
+  if(d.ir&&d.ir.pid&&d.ir.secret&&(replace||!IRID.pid)){IRID.pid=String(d.ir.pid);IRID.secret=String(d.ir.secret);IRID.name=String(d.ir.name||'');irSave();}
   if(d.listen&&typeof d.listen==='object'){for(const k in d.listen){const v=+d.listen[k]||0;LISTEN[k]=replace?v:Math.max(LISTEN[k]||0,v);}lsSave();}
   if(d.memo&&typeof d.memo==='object'){for(const k in d.memo)if(replace||!MEMO[k])MEMO[k]=d.memo[k];memoSave();}
   if(d.goals&&typeof d.goals==='object'){for(const k in d.goals)if(replace||!GOALS[k])GOALS[k]=d.goals[k];goalsSave();}
@@ -6314,7 +6450,7 @@ function showResult(R){
       <span class="k">${L('ゲージ','Gauge')}</span><span>${GT[G.cur].n} ${Math.floor(G.gauges[G.cur].v)}%</span>
     </div>
     ${R.ach&&R.ach.length?`<div class="advc"><b>🏆 ${L('実績を達成','Achievement unlocked')}</b>${R.ach.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:''}
-    <div id="goalBox"></div><div id="recBox"></div><div id="jbwBox"></div>
+    <div id="goalBox"></div><div id="irBox"></div><div id="recBox"></div><div id="jbwBox"></div>
     <div id="advBox"></div>
     <div id="nextBox"></div>
     ${gaugeSimHTML()}
@@ -6332,6 +6468,7 @@ function showResult(R){
   $('#rGloss').onclick=openGloss;
   try{if(meta&&meta.hash&&!meta.demo&&!G.auto&&!G.replay&&!G.viewer&&!G.tut&&!G.course&&!G.practice&&!G.redSaved&&(G.rate||1)===1){const gm=goalsAfterPlay(R,meta);
     if(gm.length)$('#goalBox').innerHTML=`<div class="advc" style="border-color:var(--hi)">${gm.map(x=>`<div><b>${esc(x)}</b></div>`).join('')}</div>`;}}catch(e){console.warn(e);}
+  try{if(meta&&meta.md5&&!meta.demo&&!meta.builtin&&!G.auto&&!G.replay&&!G.viewer&&!G.tut&&!G.course&&!G.practice&&!G.redSaved&&(G.rate||1)===1)irAfterPlay(R,meta);}catch(e){console.warn(e);}
   try{if(G&&G.auto&&!G.viewer&&!G.replay&&!G.tut&&meta&&!meta.builtin)lsAdd(meta);}catch(e){}
   if(RECV)recResultUI($('#recBox'));
   if(JBAUTO&&G&&G.auto)try{jbWatchResult($('#jbwBox'));}catch(e){console.warn(e);}
