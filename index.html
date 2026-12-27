@@ -1906,7 +1906,7 @@ function toast(t,ms){const el=$('#toast');clearTimeout(toastT);const first=Strin
 /* ---------- settings ---------- */
 const DEF={gauge:'normal',gas:false,arr:'off',arr2:'off',flip:false,lnmode:'chart',autoScr:false,legacy:false,expand:false,
   hs:3,fix:'main',fhs:false,green:600,suddenOn:false,sudden:20,hiddenOn:false,hidden:15,lift:0,
-  ofs:0,vofs:0,volM:.8,volK:1,volB:1,bga:'on',bgaA:.6,laneA:.4,bgaFit:'keep',setAll:false,uiFont:'dot',bpmWarn:true,birOn:true,birView:'all_clients',irOn:false,camOn:false,camDev:'user',camPos:'auto',camSize:30,camRot:'0',camMir:false,camZoom:1,noteCol:'auto',noteEdge:false,noScroll:false,noMine:false,volNorm:false,volPv:0.5,rateSemi:false,hsStep:'0.25',greenStep:'10',hsAnim:0,noteA:1,barA:1,ksMiss:false,table:'',tblMissing:true,playRate:1,arrPat:'',reduce:'off',preview:'auto',pvPre:true,judgeBase:'lr2',scrSens:6,scrHold:90,scrRev:true,rub:true,tapAdj:true,tapOfs:{},vib:'off',wake:true,eco:false,judgeMs:true,fsDisp:'both',judgeAlg:'lowest',gasMin:'aeasy',white:true,judgeCount:true,pace:'off',ghost:'on',ghostVs:'best',recSrc:'',recoLv:'',libView:'wheel',wheelMenu:'menu',wheelFold:true,wheelGroup:true,wheelSe:true,flt:{},rnd:{src:'all',st:'all'},noteH:1,laneW:1,side:'L',edge:10,
+  ofs:0,vofs:0,volM:.8,volK:1,volB:1,bga:'on',bgaA:.6,laneA:.4,bgaFit:'keep',setAll:false,uiFont:'dot',bpmWarn:true,birOn:true,birView:'all_clients',irOn:false,camOn:false,camDev:'user',camPos:'auto',camSize:30,camRot:'0',camMir:false,camZoom:1,noteCol:'auto',noteEdge:false,noScroll:false,noMine:false,volNorm:false,volPv:0.5,rateSemi:false,keepPitch:true,hsStep:'0.25',greenStep:'10',hsAnim:0,noteA:1,barA:1,ksMiss:false,table:'',tblMissing:true,playRate:1,arrPat:'',reduce:'off',preview:'auto',pvPre:true,judgeBase:'lr2',scrSens:6,scrHold:90,scrRev:true,rub:true,tapAdj:true,tapOfs:{},vib:'off',wake:true,eco:false,judgeMs:true,fsDisp:'both',judgeAlg:'lowest',gasMin:'aeasy',white:true,judgeCount:true,pace:'off',ghost:'on',ghostVs:'best',recSrc:'',recoLv:'',libView:'wheel',wheelMenu:'menu',wheelFold:true,wheelGroup:true,wheelSe:true,flt:{},rnd:{src:'all',st:'all'},noteH:1,laneW:1,side:'L',edge:10,
   keys:{},pad:{},midi:{},midiOn:false,sort:'title',fmode:'all',rate:1,
   preset:'',prof:null,profAuto:true,profCur:'speaker',lowProf:'speaker',fps:'auto',showFps:false,earlyGhost:true,
   lang:'auto',ksMode:'input',panel:'center',persp:false,celebrate:true,phosphor:'amber',playSkin:'crt',radarMode:'',wRadar:true,radarMe:false,statMode:''};
@@ -1974,8 +1974,9 @@ function SCHEMA(){return [
   {k:'reduce',t:L('鍵盤を減らす','Fewer keys'),sel:[['off','OFF'],['5k',L('7鍵→5鍵','7K → 5K')],['4k',L('4鍵にする（7鍵・5鍵）','4 keys (from 7K/5K)')]],h:L('7鍵・5鍵の譜面を少ない鍵盤に変換して遊びます。置けないノーツは音だけ鳴ります。変換したプレイは、通常の記録とは別に「4K」「5K」のランプとして記録され、曲一覧に表示されます。','Converts 7K/5K charts to fewer keys. Notes that cannot be placed only play their sound. Converted plays are saved separately as “4K” / “5K” lamps shown in the song list.')},
   {k:'noScroll',t:L('スピード変化をなくす','Constant scroll'),h:L('曲の途中でBPMが変わったり、ノーツが止まったり（STOP）しても、<b>ノーツの流れる速さを一定</b>にします。速さの変化で見失いやすい曲の練習に。判定のタイミングは変わりません。使うとクリアランプはASSIST CLEARになります。','Keeps the <b>scroll speed constant</b> even when the BPM changes or stops occur. Useful for practising songs with tricky speed changes. Timing is unchanged. The clear lamp becomes ASSIST CLEAR.'),b:1},
   {k:'noMine',t:L('地雷をなくす','No mines'),h:L('地雷ノーツ（押すとゲージが減るノーツ）を取り除きます。使うとクリアランプはASSIST CLEARになります。','Removes mine notes (notes that hurt the gauge when pressed). The clear lamp becomes ASSIST CLEAR.'),b:1},
-  {k:'rateSemi',t:L('再生速度を半音単位で変える（FREQ）','Change speed in semitones (FREQ)'),b:1,h:L('ONにすると「再生速度」を半音（音階の1つ分）ずつ、−12〜+12で変えられます。BeSmartの再生速度は音の高さも一緒に変わるので、半音単位にすると曲のキーがきれいにずれて聞きやすくなります。<b>迷ったらOFF</b>のままで大丈夫です。','When ON, “Playback speed” moves in semitones from −12 to +12. Speed changes also change pitch, so semitone steps keep the music in tune. <b>If unsure, leave OFF.</b>')},
-  {k:'playRate',t:L('再生速度','Playback speed'),r:S.rateSemi?[-12,12,1]:[0.5,2,0.05],get:()=>S.rateSemi?Math.round(12*Math.log2(+S.playRate||1)):(+S.playRate||1),set:v=>{S.playRate=S.rateSemi?+Math.pow(2,v/12).toFixed(4):v;},f:v=>S.rateSemi?`${v>0?'+':''}${v}${L('半音','st')}（×${Math.pow(2,v/12).toFixed(2)}）`:'×'+(+v).toFixed(2),h:L('曲全体の速さを変えます。BeSmartでは<b>音の高さも一緒に変わります</b>（速くすると高く、遅くすると低く）。苦手な曲をゆっくり練習したいときに。×1.00以外のプレイはスコア・ランプを記録しません。<b>ふだんは×1.00</b>。','Changes the speed of the whole song. In BeSmart <b>the pitch changes too</b> (faster = higher). Handy for slow practice. Plays at anything other than ×1.00 are not recorded. <b>Normally ×1.00.</b>')},
+  {k:'keepPitch',show:()=>!S.rateSemi,t:L('速度を変えても音の高さを保つ','Keep pitch when speed changes'),b:1,h:L('ONにすると、再生速度を変えても音の高さが変わりません。練習モードや譜面ビューアの速度にも効きます。始める前に音を作り直すので、読み込みが少し長くなります。速度を大きく変えるほど、音が少しざらつくことがあります。OFFにすると、速くすると高く、遅くすると低くなります。','When ON, changing the speed does not change the pitch (also in practice and the chart viewer). The sounds are rebuilt before the song starts, so loading takes a little longer. Large changes can sound slightly rough. When OFF, faster is higher and slower is lower.')},
+  {k:'rateSemi',t:L('再生速度を半音単位で変える（FREQ）','Change speed in semitones (FREQ)'),b:1,h:L('ONにすると「再生速度」を半音（音階の1つ分）ずつ、−12〜+12で変えられます。この設定がONの間は、音の高さも一緒に変わります（曲のキーがきれいにずれます）。<b>迷ったらOFF</b>のままで大丈夫です。','When ON, “Playback speed” moves in semitones from −12 to +12. While this is ON the pitch changes too, in clean semitone steps. <b>If unsure, leave OFF.</b>')},
+  {k:'playRate',t:L('再生速度','Playback speed'),r:S.rateSemi?[-12,12,1]:[0.5,2,0.05],get:()=>S.rateSemi?Math.round(12*Math.log2(+S.playRate||1)):(+S.playRate||1),set:v=>{S.playRate=S.rateSemi?+Math.pow(2,v/12).toFixed(4):v;},f:v=>S.rateSemi?`${v>0?'+':''}${v}${L('半音','st')}（×${Math.pow(2,v/12).toFixed(2)}）`:'×'+(+v).toFixed(2),h:L('曲全体の速さを変えます。音の高さは、「速度を変えても音の高さを保つ」がONなら変わりません。苦手な曲をゆっくり練習したいときに。×1.00以外のプレイはスコア・ランプを記録しません。<b>ふだんは×1.00</b>。','Changes the speed of the whole song. The pitch stays the same while “Keep pitch when speed changes” is ON. Handy for slow practice. Plays at anything other than ×1.00 are not recorded. <b>Normally ×1.00.</b>')},
  ]},
  {sec:L('曲選択','Song select'),items:[
   {k:'libView',t:L('曲選択の画面','Song select style'),sel:[['wheel',L('ホイール（本家風・標準）','Wheel (arcade style, default)')],['list',L('リスト','List')]],h:L('「ホイール」は、選んだ曲の情報を大きく表示し、曲名の帯を上下に回して選ぶ、アーケードの音ゲー風の画面です。上下で曲、左右で同じ曲の難易度を切り替えます。','“Wheel” shows the selected song large and scrolls a wheel of titles, like arcade rhythm games. Up/down picks a song; left/right switches difficulty.')},
@@ -5339,6 +5340,11 @@ async function startPlay(meta,mode){
       const cs=mode.course.co.cons||[];if(cs.includes('hcn'))opts.lnmode='hcn';else if(cs.includes('cn'))opts.lnmode='cn';else if(cs.includes('ln'))opts.lnmode='ln';}
     const base2=(!mode.tutorial&&opts.reduce&&opts.reduce!=='off')?reduceKeys(base,opts.reduce):base;
     const chart=makePlay(base2,Object.assign({},opts,{seed}));
+    {const pr=mode.practice,rt=pr?(pr.rate||1):!mode.tutorial&&opts.playRate?+opts.playRate:1,ms=chart.measures||[];
+     if(rt!==1&&keepPitch())setLoad(L('速度に合わせて音を準備中…','Preparing the sounds for this speed…'),0);
+     await new Promise(r=>setTimeout(r,rt!==1?30:0));
+     const m0=pr&&ms[Math.min(pr.measure,ms.length-1)];
+     await strPrep(chart,buffers,rt,m0?m0.time-1:null,1e9,f=>setLoad(L(`速度に合わせて音を準備中… ${Math.round(f*100)}%`,`Preparing the sounds for this speed… ${Math.round(f*100)}%`),f));}
     show('#loading',false);
     if(base2!==base&&!mode.replay)toast(L(`${base.mode.toUpperCase()}→${base2.mode.toUpperCase()}に変換してプレイ（記録されません）`,`Playing converted ${base.mode.toUpperCase()}→${base2.mode.toUpperCase()} (not recorded)`),2600);
     const so={reduced:base2!==base,meta,opts,seed,auto:!!mode.auto,practice:mode.practice||null,replay:mode.replay||null,viewer:!!mode.viewer,tutorial:mode.tutorial?meta._demo.msgs:null,course:mode.course||null};
@@ -5537,12 +5543,84 @@ function chartNormGain(c,buffers){const E=new Map();
   let tot=0;for(const n of c.notes)if(n.id)tot+=en(n.id);for(const x of c.bgm)tot+=en(x.id);
   const T=Math.max(10,c.endTime||60),rms=Math.sqrt(tot/T)*((c.P&&c.P.volwav||100)/100);if(!(rms>1e-5))return 1;
   return Math.max(0.4,Math.min(2.5,Math.pow(10,-18/20)/rms));}
+/* ---------- keeping the pitch when the speed changes ----------
+   every sound is stretched before the song starts. Attacks are found first and moved to their new time untouched,
+   so drums are not heard twice; between them short pieces are joined where the waves match. */
+const STR={rate:1,map:new WeakMap()};
+const keepPitch=()=>S.keepPitch!==false&&!S.rateSemi;
+function strClear(){STR.rate=1;STR.map=new WeakMap();}
+/* one hit that simply dies away (drum, piano note): sounds best when left as it is */
+function isOneShot(b){
+  const sr=b.sampleRate,n=b.length;if(n<sr*0.09)return true;if(n>sr*2.5)return false;
+  const h=Math.floor(sr*0.01),x=b.getChannelData(0),y=b.numberOfChannels>1?b.getChannelData(1):x,r=[];
+  for(let i=0;i+h<=n;i+=h){let e=0;for(let k=i;k<i+h;k+=2)e+=x[k]*x[k]+y[k]*y[k];r.push(Math.sqrt(e/h));}
+  let pk=0,pi=0;r.forEach((v,i)=>{if(v>pk){pk=v;pi=i;}});if(!pk)return true;if(pi>12)return false;
+  const tail=r.slice(-Math.max(2,Math.floor(r.length*0.08)));if(Math.max(...tail)>pk*0.06)return false;
+  for(let i=pi+6;i<r.length;i++)if(r[i]>pk*0.12&&r[i]>1.8*Math.min(...r.slice(Math.max(0,i-6),i)))return false;
+  return true;}
+function strOnsets(m,n,sr){
+  const h=Math.max(1,Math.floor(sr*0.004)),F=Math.floor(n/h),e=new Float32Array(F);let mx=0;
+  for(let f=0;f<F;f++){let v=0;for(let i=Math.max(1,f*h);i<(f+1)*h;i++){const d=m[i]-m[i-1];v+=d*d;}e[f]=v;if(v>mx)mx=v;}
+  const out=[];let last=-1e9;
+  for(let f=1;f<F;f++){if(e[f]<mx*0.004)continue;let a=0,c=0;for(let k=Math.max(0,f-10);k<f;k++){a+=e[k];c++;}
+    if(e[f]>6*(a/c)+mx*1e-5&&f*h-last>sr*0.045){out.push(f*h);last=f*h;}}
+  return out;}
+function stretchBuf(b,rate,mono){
+  const sr=b.sampleRate,n=b.length,N=b.numberOfChannels,ins=[];for(let c=0;c<N;c++)ins.push(b.getChannelData(c));
+  let m=ins[0];if(N>1){m=new Float32Array(n);const y=ins[1],x=ins[0];for(let i=0;i<n;i++)m[i]=(x[i]+y[i])*0.5;}
+  const src=mono?[m]:ins,M=Math.max(1,Math.round(n/rate)),ob=actx.createBuffer(src.length,M,sr),outs=src.map((_,c)=>ob.getChannelData(c));
+  const seq=Math.floor(sr*(rate<1?0.075+0.05*(1-rate):0.06)),ov=Math.floor(sr*0.010),seek=Math.floor(sr*0.012),on=strOnsets(m,n,sr);
+  /* where to join: the place whose wave continues the previous piece best */
+  const best=(ref,lo,hi)=>{lo=Math.max(0,Math.round(lo));hi=Math.min(n-ov-1,Math.round(hi));if(hi<=lo)return Math.max(0,Math.min(n-1,lo));
+    const sc=(c,st)=>{let s=0,q=1e-9;for(let i=0;i<ov;i+=st){const a=m[ref+i]||0,z=m[c+i];s+=a*z;q+=z*z;}return s/Math.sqrt(q);};
+    let bi=lo,bv=-1e9;for(let c=lo;c<=hi;c+=6){const v=sc(c,4);if(v>bv){bv=v;bi=c;}}
+    const l2=Math.max(lo,bi-5),h2=Math.min(hi,bi+5);bv=-1e9;let r=bi;for(let c=l2;c<=h2;c++){const v=sc(c,2);if(v>bv){bv=v;r=c;}}return r;};
+  let p=0,ref=0,oi=0,first=true;
+  while(p<M){
+    while(oi<on.length&&on[oi]/rate-ov<p-1)oi++;           // attacks already placed
+    const forced=!first&&oi<on.length&&Math.abs(on[oi]/rate-ov-p)<=1;
+    let from,len=seq,nx=forced?oi+1:oi;                     // nx = next attack still to come
+    const T=nx<on.length?on[nx]:-1,To=T>=0?Math.round(T/rate)-ov:1e12;
+    if(p+len>To-ov)len=Math.max(ov,To-p);
+    if(first)from=0;
+    else if(forced)from=Math.max(0,on[oi]-ov);
+    else{const ip=p*rate;let lo=ip-seek,hi=ip+seek;
+      if(T>=0&&hi>T-len-ov){hi=T-len-ov;if(lo>hi-seek)lo=hi-seek*2;}  // never play the next attack early
+      const pr=nx>0?on[nx-1]+ov:0;if(lo<pr&&pr<hi)lo=pr;              // nor the previous one again
+      from=best(ref,lo,hi);}
+    if((first||forced)&&T>=0&&from+len+ov>T&&T-ov-from>ov)len=Math.min(len,T-ov-from);
+    const L=Math.min(len+ov,M-p);
+    for(let c=0;c<src.length;c++){const x=src[c],o=outs[c];
+      const k0=first?0:Math.min(ov,L);
+      for(let i=0;i<k0;i++){const w=i/ov;o[p+i]=(x[ref+i]||0)*(1-w)+(x[from+i]||0)*w;}
+      const e=Math.min(L,n-from);for(let i=k0;i<e;i++)o[p+i]=x[from+i];}
+    ref=from+len;p+=len;first=false;
+  }
+  return ob;}
+/* gets every sound ready for this speed. t0 / t1 limit the work to a practice section */
+async function strPrep(chart,buffers,rate,t0,t1,onP){
+  if(!keepPitch()||Math.abs(rate-1)<1e-6){strClear();return;}
+  if(STR.rate!==rate){STR.rate=rate;STR.map=new WeakMap();}
+  const map=STR.map,todo=new Map(),len=b=>b.b?(b.dur!=null?b.dur:b.b.duration):b.duration;let ids=null;
+  if(t0!=null){ids=new Set();for(const e of [...chart.bgm,...chart.notes])if(e.id&&buffers[e.id]&&e.time<=t1+4&&e.time+Math.max(4,len(buffers[e.id]))>=t0)ids.add(e.id);}
+  for(const id in buffers){if(ids&&!ids.has(id))continue;const b=buffers[id];if(!b)continue;const a=b.b||b;if(map.has(a))continue;todo.set(a,todo.get(a)||!!b.b);}
+  const list=[];for(const [a,sl] of todo){if(!sl&&isOneShot(a))map.set(a,1);else list.push(a);}
+  const size=list.reduce((x,a)=>x+a.length*a.numberOfChannels*4/rate,0),cap=IS_TOUCH()?3e8:1.2e9;let mono=false;
+  if(size>cap){mono=true;if(list.reduce((x,a)=>x+a.length*4/rate,0)>cap){strClear();toast(L('音の多い曲なので、速度と一緒に音の高さも変わります','This song has too many sounds, so the pitch changes with the speed'),3500);return;}}
+  let done=0,all=list.reduce((x,a)=>x+a.length,0)||1,tm=performance.now();
+  for(const a of list){if(STR.map!==map)return;
+    try{map.set(a,stretchBuf(a,rate,mono));}catch(e){console.warn('stretch',e);}
+    done+=a.length;if(performance.now()-tm>30){if(onP)onP(done/all);await new Promise(r=>setTimeout(r,0));tm=performance.now();}}
+}
 function playSound(id,when,bus,skip){
   const b=G.buffers[id];if(!b)return;skip=skip||0;
-  const src=actx.createBufferSource();src.playbackRate.value=G.rate;src.connect(bus==='bgm'?gBgm:gKey);
+  const z=G.rate!==1&&STR.rate===G.rate?STR.map.get(b.b||b):undefined,R=G.rate;
+  const src=actx.createBufferSource();src.playbackRate.value=z?1:R;src.connect(bus==='bgm'?gBgm:gKey);
   const w=Math.max(when||0,actx.currentTime);
   const prev=G.playing[id];if(prev){try{prev.stop(w);}catch(e){}}
-  if(b.b){src.buffer=b.b;const off=b.off+skip;if(off>=b.b.duration)return;if(b.dur!=null){const d=Math.min(b.dur,b.b.duration-b.off)-skip;if(d<=0)return;src.start(w,off,d);}else src.start(w,off);}
+  if(z){const a=z===1?b:z,off=((b.b?b.off:0)+skip)/R;if(off>=a.duration)return;src.buffer=a;
+    if(b.b&&b.dur!=null){const d=(Math.min(b.dur,b.b.duration-b.off)-skip)/R;if(d<=0)return;src.start(w,off,d);}else src.start(w,off);}
+  else if(b.b){src.buffer=b.b;const off=b.off+skip;if(off>=b.b.duration)return;if(b.dur!=null){const d=Math.min(b.dur,b.b.duration-b.off)-skip;if(d<=0)return;src.start(w,off,d);}else src.start(w,off);}
   else{if(skip>=b.duration)return;src.buffer=b;src.start(w,skip);}
   G.playing[id]=src;
 }
@@ -5989,7 +6067,7 @@ function loop(ts){
   if(!G)return;
   ts=ts||performance.now();
   pollPads(padHandler);
-  if(!G.paused&&!G.ended)update();
+  if(!G.paused&&!G.ended&&!G.wait)update();
   if(GHOST&&G&&!G.ended){const m=G;if(m.paused)GHOST.lastFrame=0;else{GHOST.clock0=m.clock0;GHOST.T0=m.T0;G=GHOST;try{if(!G.ended)update();}finally{G=m;}}}
   if(G&&G.curVid)syncVideo();
   const live=!G.ended||(G.celebrate&&performance.now()-G.celebrate.t<1850);
@@ -6007,7 +6085,7 @@ function loop(ts){
 function pracLoop(){
   const c=G.chart,st=G.pracSt,P=G.practice,clean=G.counts.BD+G.counts.PR===0&&G.judged>0;
   for(const k in G.playing){try{G.playing[k].stop();}catch(e){}}G.playing={};
-  if(clean&&P.step>0&&G.rate<2-1e-6)G.rate=Math.min(2,+(G.rate+P.step).toFixed(2));
+  const r0=G.rate;if(clean&&P.step>0&&G.rate<2-1e-6)G.rate=Math.min(2,+(G.rate+P.step).toFixed(2));
   for(const n of c.notes)if(n.time>=st-0.001){n.state=0;n.ej=0;}
   for(const m of c.mines)if(m.time>=st-0.001)m.state=0;
   G.laneIdx.fill(0);G.mineIdx.fill(0);G.drawIdx=0;G.pressed.fill(false);hold.clear();
@@ -6016,8 +6094,11 @@ function pracLoop(){
   stopVideos();G.bgaIdx=0;G.layerIdx=0;G.poorIdx=0;G.curBga=null;G.curLayer=null;G.curPoor=null;
   for(const k in G.counts)G.counts[k]=0;G.combo=0;G.judged=0;G.dts=[];G.fs={f:0,s:0};G.glog=[];G.glogA=[];G.judge=null;G.bombs=[];
   G.gauges=JSON.parse(JSON.stringify(G.pracG));
-  G.pracLoops++;bumpC('lp');G.T0=st-1.5;G.clock0=actx.currentTime+0.1;G.lastFrame=0;
-  resumeTails(st,false);
+  G.pracLoops++;bumpC('lp');
+  const me=G,go=()=>{G.T0=st-1.5;G.clock0=actx.currentTime+0.1;G.lastFrame=0;resumeTails(st,false);};
+  if(G.rate!==r0&&keepPitch()){G.wait=true;G.T0=st-1.5;G.clock0=actx.currentTime+600;G.ctrlMsg={s:L('音を準備中…','Preparing…'),t:performance.now()+60000};
+    strPrep(c,G.buffers,G.rate,st,G.pracEnd!=null?G.pracEnd:1e9).then(()=>{if(G!==me)return;G.wait=false;G.ctrlMsg=null;go();});}
+  else go();
   toast(L(`${G.pracLoops}回目${clean?'（前回ノーミス）':''}　×${G.rate.toFixed(2)}`,`Loop ${G.pracLoops}${clean?' (last pass clean)':''}  ×${G.rate.toFixed(2)}`),1600);
 }
 /* ---------- records: play stats and lamp distribution ---------- */
@@ -6272,7 +6353,10 @@ function viewerPause(p){
 }
 $('#vPlay').onclick=()=>viewerPause(!G.paused);
 $('#vSeek').oninput=e=>{if(G&&G.viewer)viewerSeek(+e.target.value);};
-$('#vRate').onchange=e=>{if(!G||!G.viewer)return;const t=songTime();G.rate=+e.target.value;viewerSeek(t);};
+$('#vRate').onchange=e=>{if(!G||!G.viewer)return;const t=songTime(),me=G,r=+e.target.value,was=G.vResume||!G.paused,k=G.vTok=(G.vTok||0)+1;
+  if(!keepPitch()||r===1){G.rate=r;strClear();viewerSeek(t);if(G.vResume){G.vResume=false;viewerPause(false);}return;}
+  G.vResume=was;viewerPause(true);G.ctrlMsg={s:L('音を準備中…','Preparing…'),t:performance.now()+60000};
+  setTimeout(()=>strPrep(G===me?G.chart:me.chart,me.buffers,r).then(()=>{if(G!==me||me.vTok!==k)return;G.rate=r;G.ctrlMsg=null;G.vResume=false;viewerSeek(t);if(was)viewerPause(false);}),40);};
 $('#vBack').onclick=()=>{if(G&&G.viewer)viewerSeek(Math.max(0,songTime()-5));};
 $('#vFwd').onclick=()=>{if(G&&G.viewer)viewerSeek(Math.min(G.chart.endTime,songTime()+5));};
 $('#vClose').onclick=()=>toLib();
@@ -6563,7 +6647,7 @@ $('#pauseBtn').onclick=()=>togglePause(true);
 $('#resumeBtn').onclick=()=>togglePause(false);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G&&G.viewer)viewerPause(true);else togglePause(true);}});
 function stopAll(){if(RECV)recStop(false);if(!G)return;stopVideos();for(const P of (BT?BT.P:[G]))for(const k in P.playing){try{P.playing[k].stop();}catch(e){}}}
-function toLib(){camIdle(60000);GHOST=null;RECMODE=false;JBAUTO=false;clearTimeout(JBW_T);if(RECLAST){try{URL.revokeObjectURL(RECLAST.url);}catch(e){}RECLAST=null;}wakeOff();document.body.classList.remove('noscan');stopAll();cancelAnimationFrame(raf);if(BT){bAct(0);BT=null;hold=new Map();}const wasCourse=G&&G.course;G=null;CS=null;['#game','#pause','#result','#vbar','#cnext'].forEach(s=>show(s,false));show('#lib',true,'block');toastRestore();if(actx)actx.resume();renderLibrary();try{jbPaint();}catch(e){}}
+function toLib(){camIdle(60000);strClear();GHOST=null;RECMODE=false;JBAUTO=false;clearTimeout(JBW_T);if(RECLAST){try{URL.revokeObjectURL(RECLAST.url);}catch(e){}RECLAST=null;}wakeOff();document.body.classList.remove('noscan');stopAll();cancelAnimationFrame(raf);if(BT){bAct(0);BT=null;hold=new Map();}const wasCourse=G&&G.course;G=null;CS=null;['#game','#pause','#result','#vbar','#cnext'].forEach(s=>show(s,false));show('#lib',true,'block');toastRestore();if(actx)actx.resume();renderLibrary();try{jbPaint();}catch(e){}}
 function retry(same){clearTimeout(JBW_T);const seed=G?G.seed:undefined;stopAll();if(BT){bAct(0);BT=null;hold=new Map();cancelAnimationFrame(raf);}show('#pause',false);show('#result',false);
   if(G&&G.course){const co=G.course.co;actx.resume().then(()=>startCourse(co));return;}
   actx.resume().then(()=>{if(!lastMeta)return;startPlay(lastMeta,Object.assign({},lastMode,{seed:same?seed:undefined,replay:null}));});}
