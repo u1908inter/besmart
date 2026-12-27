@@ -430,7 +430,7 @@ html.smoothFont,html.smoothFont body{-webkit-font-smoothing:antialiased}
   <div class="setTop"><input id="setQ" type="search" autocomplete="off" placeholder="設定を検索（例：ずれ、BGA、振動）" data-en-ph="Search settings (e.g. offset, BGA)"><button class="ib" id="setMode">すべての設定を表示</button></div>
   <div id="setBody"></div>
   <details class="card"><summary data-en="Input &amp; timing">入力・タイミング</summary><div class="in">
-    <button id="kcBtn" data-en="Keys and gamepad">キーとゲームパッド</button>
+    <button id="kcBtn" data-en="Keys, gamepad and MIDI">キーとゲームパッド・MIDI</button>
     <button id="calBtn" data-en="Measure audio delay">音のズレを測る</button>
     <button id="vcalBtn" data-en="Measure visual delay">見た目のズレを測る</button>
   </div></details>
@@ -919,11 +919,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div id="result" class="overlay"><div class="box card" id="resultBox"></div></div>
 
 <div id="keycfg" class="overlay"><div class="box card">
-  <h2 data-en="Keys / gamepad">キー／ゲームパッド設定</h2>
+  <h2 data-en="Keys / gamepad / MIDI">キー／ゲームパッド／MIDI設定</h2>
   <div class="row"><span data-en="Key mode">鍵盤モード</span><select id="kcMode"><option value="7k">7K</option><option value="5k">5K</option><option value="4k">4K</option><option value="5p">5 buttons</option><option value="9k">9 buttons</option><option value="10k">10K</option><option value="14k">14K</option><option value="24k">24K</option></select></div>
-  <div class="hlp" data-en="Tap a lane, then press the key (or a gamepad button / spin the turntable). Multiple inputs per lane are allowed.">ボタンを押してから、割り当てたいキー（またはゲームパッドのボタン／皿を回す）を入力。同じレーンに複数割り当てできます。</div>
+  <div class="hlp" data-en="Tap a lane, then press the key (or a gamepad button / spin the turntable / a MIDI key or jog wheel). Multiple inputs per lane are allowed.">ボタンを押してから、割り当てたいキー（またはゲームパッドのボタン／皿を回す／MIDI機器の鍵盤やジョグ）を入力。同じレーンに複数割り当てできます。</div>
   <div id="kcList"></div>
   <div id="kcPad" class="hlp"></div>
+  <div id="kcMidi" class="hlp" aria-live="polite"></div>
+  <button id="kcMidiOn" data-en="Use MIDI devices">MIDI機器を使う</button>
   <button id="kcReset" class="danger" data-en="Reset this mode">このモードを初期化</button>
   <button id="kcClose" data-en="Close">閉じる</button>
 </div></div>
@@ -1905,7 +1907,7 @@ function toast(t,ms){const el=$('#toast');clearTimeout(toastT);const first=Strin
 const DEF={gauge:'normal',gas:false,arr:'off',arr2:'off',flip:false,lnmode:'chart',autoScr:false,legacy:false,expand:false,
   hs:3,fix:'main',fhs:false,green:600,suddenOn:false,sudden:20,hiddenOn:false,hidden:15,lift:0,
   ofs:0,vofs:0,volM:.8,volK:1,volB:1,bga:'on',bgaA:.6,laneA:.4,bgaFit:'keep',setAll:false,uiFont:'dot',bpmWarn:true,birOn:true,birView:'all_clients',irOn:false,camOn:false,camDev:'user',camPos:'auto',camSize:30,camRot:'0',camMir:false,camZoom:1,noteCol:'auto',noteEdge:false,noScroll:false,noMine:false,volNorm:false,volPv:0.5,rateSemi:false,hsStep:'0.25',greenStep:'10',hsAnim:0,noteA:1,barA:1,ksMiss:false,table:'',tblMissing:true,playRate:1,arrPat:'',reduce:'off',preview:'auto',pvPre:true,judgeBase:'lr2',scrSens:6,scrHold:90,scrRev:true,rub:true,tapAdj:true,tapOfs:{},vib:'off',wake:true,eco:false,judgeMs:true,fsDisp:'both',judgeAlg:'lowest',gasMin:'aeasy',white:true,judgeCount:true,pace:'off',ghost:'on',ghostVs:'best',recSrc:'',recoLv:'',libView:'wheel',wheelMenu:'menu',wheelFold:true,wheelGroup:true,wheelSe:true,flt:{},rnd:{src:'all',st:'all'},noteH:1,laneW:1,side:'L',edge:10,
-  keys:{},pad:{},sort:'title',fmode:'all',rate:1,
+  keys:{},pad:{},midi:{},midiOn:false,sort:'title',fmode:'all',rate:1,
   preset:'',prof:null,profAuto:true,profCur:'speaker',lowProf:'speaker',fps:'auto',showFps:false,earlyGhost:true,
   lang:'auto',ksMode:'input',panel:'center',persp:false,celebrate:true,phosphor:'amber',playSkin:'crt',radarMode:'',wRadar:true,radarMe:false,statMode:''};
 const S=Object.assign({},DEF);
@@ -2055,6 +2057,8 @@ function SCHEMA(){return [
   {k:'vib',dev:'touch',t:L('振動','Vibration'),sel:[['off','OFF'],['weak',L('弱','Weak')],['strong',L('強','Strong')]],h:L('押したときとフルコンボのときに振動します（Androidのみ。iPhoneのブラウザは振動に対応していません）。切り替えると試しに振動します。振動しないときは、スマホがマナーモードの「ミュート（消音）」になっていないか、本体の設定で振動がオフになっていないかを確かめてください。','Vibrates on hits and full combos (Android only). Changing it gives a test buzz. If nothing happens, check that the phone is not in mute (silent) mode and that vibration is on in the system settings.')},
   {k:'wake',t:L('プレイ中は画面を消灯させない','Keep the screen on while playing'),h:L('プレイ中にスマホの画面が自動で暗くなったり消えたりしないようにします。<b>ONがおすすめ</b>です。','Keeps the screen from dimming or turning off during play. <b>Recommended ON.</b>'),b:1},
   {k:'eco',t:L('省電力モード','Battery saver'),b:1,h:L('30fps・光の効果と走査線なし・画面を少し暗くして、電池の減りを抑えます。','30 fps, no glow or scanlines and a slightly dimmer screen to save battery.')},
+  {k:'midiOn',t:L('MIDI機器を使う','Use MIDI devices'),b:1,h:L('MIDIキーボードやDJコントローラーなど、MIDI機器で遊べるようにします。ONにすると、ブラウザからMIDI機器の使用を許可するか聞かれることがあります。<br>最初の割り当て（7鍵）は、鍵盤がファ〜シ（F4・F#4・G4・G#4・A4・A#4・B4）、皿がミ（E4）とピッチベンドです。「キーとゲームパッド・MIDI」で自由に変えられます。<br><b>Chrome・Edge（パソコンとAndroid）で使えます。</b>iPhone・iPadのブラウザとSafariは、MIDIに対応していません。','Play with MIDI keyboards, DJ controllers and other MIDI devices. Your browser may ask for permission. Default for 7K: keys F4 to B4, scratch E4 or the pitch bend. Change it in “Keys, gamepad and MIDI”. <b>Works in Chrome and Edge (PC and Android).</b> Browsers on iPhone/iPad and Safari do not support MIDI.')},
+  {hint:'<div id="midiBox"></div>'},
   {hint:L('Bluetoothのゲームコントローラーも使えます。割り当ては「キー設定」から変えられます。','Bluetooth game controllers work too; change the mapping in Key config.')},
   {hint:'<div id="pwaBox"></div>'}
  ]},
@@ -2083,14 +2087,14 @@ function isChanged(k){return k in DEF&&JSON.stringify(S[k])!==JSON.stringify(DEF
 function itChanged(it){if(it.k==='playRate')return isChanged('playRate');if(it.get)return JSON.stringify(it.get())!==JSON.stringify(it.k==='sudden'?(DEF.suddenOn?DEF.sudden:0):it.k==='hidden'?(DEF.hiddenOn?DEF.hidden:0):DEF[it.k]);return isChanged(it.k);}
 const hasDP=()=>S.arr2!=='off'||S.flip||CHARTS.some(c=>c.mode==='14k'||c.mode==='10k');
 const IS_TOUCH=()=>{try{return matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;}catch(e){return false;}};
-const PAD_ON=()=>{try{if(localStorage.getItem(LSK+'padSeen')==='1')return true;}catch(e){}try{return [...(navigator.getGamepads?navigator.getGamepads():[])].some(Boolean);}catch(e){return false;}};
+const PAD_ON=()=>{if(S.midiOn)return true;try{if(localStorage.getItem(LSK+'padSeen')==='1')return true;}catch(e){}try{return [...(navigator.getGamepads?navigator.getGamepads():[])].some(Boolean);}catch(e){return false;}};
 addEventListener('gamepadconnected',()=>{try{localStorage.setItem(LSK+'padSeen','1');}catch(e){}if($('#settings')&&$('#settings').style.display!=='none'&&typeof buildSettings==='function')buildSettings();});
 let SET_SEARCH=false,SET_DEV=false,SET_CHG=false;
 const devOk=it=>!it.dev||SET_DEV||(it.dev==='pad'?PAD_ON():IS_TOUCH());
 const itVisible=it=>!it.hide&&(SET_SEARCH||(devOk(it)&&(!it.show||it.show())));
 function depSync(){$$('#setBody .row,#setBody .hlp.dep,#dOpts .row').forEach(r=>{const it=r._it;if(!it)return;const v=itVisible(it);r.style.display=v?'':'none';if(!v&&r._hh)r._hh.hidden=true;});}
 /* ---------- setting presets (named snapshots of the play settings) ---------- */
-const PRESET_SKIP=new Set(['camOn','camDev','camPos','camSize','camRot','camMir','camZoom','irOn','birOn','birView','preset','setAll','table','tblMissing','sort','fmode','prof','profAuto','profCur','lowProf','lang','tapOfs']);
+const PRESET_SKIP=new Set(['midiOn','camOn','camDev','camPos','camSize','camRot','camMir','camZoom','irOn','birOn','birView','preset','setAll','table','tblMissing','sort','fmode','prof','profAuto','profCur','lowProf','lang','tapOfs']);
 let PRESETS=[];try{PRESETS=JSON.parse(localStorage.getItem(LSK+'presets')||'[]');if(!Array.isArray(PRESETS))PRESETS=[];}catch(e){PRESETS=[];}
 const savePresets=()=>{try{localStorage.setItem(LSK+'presets',JSON.stringify(PRESETS));}catch(e){}};
 function snapSettings(){const o={};for(const k in DEF){if(PRESET_SKIP.has(k))continue;o[k]=JSON.parse(JSON.stringify(S[k]));}return o;}
@@ -2396,7 +2400,7 @@ function wirePresetBox(){
     if($('#psDel').dataset.armed!=='1'){$('#psDel').dataset.armed='1';$('#psDel').textContent=L('もう一度押すと削除','Tap again to delete');setTimeout(()=>{const b=$('#psDel');if(b){b.dataset.armed='';b.textContent=L('削除','Delete');}},3000);return;}
     PRESETS.splice(PRESETS.indexOf(p),1);if(S.preset===p.name)S.preset='';saveS();savePresets();toast(L('削除しました','Deleted'));re();};
 }
-function afterSet(k){if(k.startsWith('cam'))camSet(k);if(k==='rateSemi')setTimeout(()=>{try{document.querySelectorAll('.row').forEach(r=>{if(r._it&&r._it.k==='playRate'&&r.parentNode){const tmp=document.createElement('div'),it=findItem('playRate');renderItem(it,tmp,r.closest('#dOpt')?true:false);if(tmp.firstChild)r.replaceWith(tmp.firstChild);}});}catch(e){console.warn(e);}},0);if(k==='volNorm'&&G&&G.chart){try{if(S.volNorm&&!G.normG)G.normG=chartNormGain(G.chart,G.buffers);}catch(e){}}saveS();setTimeout(depSync,0);applyVol();if(k==='ofs')storeOfs();if(k==='lang'){applyI18n();buildSettings();renderLibrary();}if(k==='phosphor')applyPhosphor();if(k==='uiFont')applyFont();if(k==='vib'&&S.vib!=='off'){vib(S.vib==='strong'?[45,80,45]:[25,80,25]);if(!navigator.vibrate)toast(L('このブラウザは振動に対応していません（iPhoneは非対応）','This browser does not support vibration (not available on iPhone)'),3500);}}
+function afterSet(k){if(k==='midiOn')midiSet();if(k.startsWith('cam'))camSet(k);if(k==='rateSemi')setTimeout(()=>{try{document.querySelectorAll('.row').forEach(r=>{if(r._it&&r._it.k==='playRate'&&r.parentNode){const tmp=document.createElement('div'),it=findItem('playRate');renderItem(it,tmp,r.closest('#dOpt')?true:false);if(tmp.firstChild)r.replaceWith(tmp.firstChild);}});}catch(e){console.warn(e);}},0);if(k==='volNorm'&&G&&G.chart){try{if(S.volNorm&&!G.normG)G.normG=chartNormGain(G.chart,G.buffers);}catch(e){}}saveS();setTimeout(depSync,0);applyVol();if(k==='ofs')storeOfs();if(k==='lang'){applyI18n();buildSettings();renderLibrary();}if(k==='phosphor')applyPhosphor();if(k==='uiFont')applyFont();if(k==='vib'&&S.vib!=='off'){vib(S.vib==='strong'?[45,80,45]:[25,80,25]);if(!navigator.vibrate)toast(L('このブラウザは振動に対応していません（iPhoneは非対応）','This browser does not support vibration (not available on iPhone)'),3500);}}
 function renderItem(it,inn,compact){
   if(it.hint){if(!compact){const d=document.createElement('div');d.className='hlp dep';d.innerHTML=it.hint;d._it=it;inn.appendChild(d);if(!itVisible(it))d.style.display='none';}return;}
   const row=document.createElement('div');row.className='row';row._it=it;
@@ -2416,7 +2420,7 @@ function renderItem(it,inn,compact){
   if(it.h&&!compact){const h=document.createElement('div');h.className='hlp hh';h.innerHTML=it.h;h.hidden=true;inn.appendChild(h);
     row._hh=h;row.querySelector('.qh').onclick=e=>{e.preventDefault();h.hidden=!h.hidden;};}
 }
-function buildSettings(){setTimeout(()=>{try{renderPwaBox();renderTblBox();renderIrBox();renderCamBox();}catch(e){}},0);
+function buildSettings(){setTimeout(()=>{try{renderPwaBox();renderTblBox();renderIrBox();renderCamBox();renderMidiBox();}catch(e){}},0);
   const body=$('#setBody');body.innerHTML='';
   if(!$('#setQ').value.trim()){body.insertAdjacentHTML('beforeend',presetBoxHTML());wirePresetBox();}
   $('#setQ').placeholder=L('設定を検索（例：ずれ、BGA、振動）','Search settings (e.g. offset, BGA)');
@@ -4762,6 +4766,91 @@ const DEFKEYS={
 const DEFPAD={'4k':{b0:0,b1:1,b2:2,b3:3},'5k':{a0:0,b0:1,b1:2,b2:3,b3:4,b4:5},'7k':{a0:0,b0:1,b1:2,b2:3,b3:4,b4:5,b5:6,b6:7}};
 const keyMap=m=>S.keys[m]||DEFKEYS[m]||{};
 const padMap=m=>S.pad[m]||DEFPAD[m]||{};
+/* ---------- MIDI ---------- codes: n60 = note, c16 = control change (jog wheels), pb = pitch bend; "2:n60" = only on MIDI channel 2 */
+const DEFMIDI=(()=>{const run=(a,l0)=>Object.fromEntries(a.map((n,i)=>['n'+n,l0+i]));return {
+  '4k':run([60,62,64,65],0),'5p':run([60,62,64,65,67],0),'9k':run([60,62,64,65,67,69,71,72,74],0),
+  '5k':Object.assign({n64:0,pb:0},run([65,66,67,68,69],1)),'7k':Object.assign({n64:0,pb:0},run([65,66,67,68,69,70,71],1)),
+  '10k':Object.assign({n52:0,n71:11},run([53,54,55,56,57],1),run([65,66,67,68,69],6)),
+  '14k':Object.assign({n52:0,n72:15},run([53,54,55,56,57,58,59],1),run([65,66,67,68,69,70,71],8)),
+  '24k':run([...Array(24)].map((_,i)=>48+i),0)};})();
+const midiMap=m=>(S.midi&&S.midi[m])||DEFMIDI[m]||{};
+const midiLane=(m,ch,code)=>{const k=midiMap(m),a=k[ch+':'+code];return a!==undefined?a:k[code];};
+function midiName(k){const [ch,c]=k.includes(':')?k.split(':'):['',k],n=+c.slice(1);
+  return (c==='pb'?L('ピッチベンド','Pitch bend'):c[0]==='c'?'CC'+n:['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][n%12]+(Math.floor(n/12)-1))+(ch&&ch!=='1'?` (ch${ch})`:'');}
+const MIDI={acc:null,err:'',busy:false,on:new Map(),turn:new Map(),ports:[],capT:0};
+const midiInputs=()=>MIDI.acc&&S.midiOn?[...MIDI.acc.inputs.values()].filter(i=>i.state!=='disconnected'):[];
+function midiStatus(){return MIDI.busy?L('MIDI：準備中…（許可を求められたら「許可」を押してください）','MIDI: starting… (choose Allow if asked)'):MIDI.err?'⚠ '+MIDI.err:!S.midiOn?'':
+  midiInputs().length?L('接続中のMIDI機器：','Connected MIDI devices: ')+midiInputs().map(i=>i.name||'MIDI').join(', '):L('MIDI：機器が見つかりません（つなぐと自動で認識されます）','MIDI: no device found (it is detected when connected)');}
+function renderMidiBox(){const b=$('#midiBox');if(b)b.textContent=midiStatus();const k=$('#kcMidi');if(k)k.textContent=midiStatus();const g=$('#kcMidiOn');if(g)g.style.display=S.midiOn?'none':'';}
+async function midiSet(){
+  if(!S.midiOn){MIDI.err='';midiAllOff();if(MIDI.acc)for(const i of MIDI.acc.inputs.values())i.onmidimessage=null;renderMidiBox();return;}
+  if(MIDI.busy)return;MIDI.err='';
+  if(!navigator.requestMIDIAccess){MIDI.err=/iPhone|iPad/.test(navigator.userAgent)?L('iPhone・iPadのブラウザは、MIDI機器に対応していません','Browsers on iPhone and iPad do not support MIDI'):L('このブラウザはMIDI機器に対応していません。ChromeかEdgeで開いてください','This browser does not support MIDI. Please use Chrome or Edge');renderMidiBox();return;}
+  if(!MIDI.acc){MIDI.busy=true;renderMidiBox();
+    try{MIDI.acc=await navigator.requestMIDIAccess();MIDI.acc.onstatechange=()=>{midiBind();renderMidiBox();};track('midi-on','MIDI機器をON');}
+    catch(e){MIDI.err=window.top!==window?L('MIDI機器を使えませんでした。ほかのサイトの中に表示されているときは、使えないことがあります','MIDI was blocked. It may not work when the game is shown inside another site'):L('MIDI機器の使用が許可されていません。ブラウザのサイトの設定で、MIDIを許可してください','MIDI is blocked. Please allow it in the site settings of your browser');}
+    MIDI.busy=false;}
+  midiBind();renderMidiBox();
+}
+function midiBind(){if(!MIDI.acc||!S.midiOn)return;
+  for(const i of MIDI.acc.inputs.values()){if(i.state==='disconnected')midiAllOff(i.id);else if(!i.onmidimessage)i.onmidimessage=e=>midiMsg(i.id,e);}}
+/* release everything a device was holding (unplugged or switched off while a key was down) */
+function midiAllOff(id){for(const [k,f] of [...MIDI.on])if(id==null||k.startsWith(id+'|')){MIDI.on.delete(k);f();}for(const [k,t] of [...MIDI.turn])if(id==null||k.startsWith(id+'|')){clearTimeout(t.tm);MIDI.turn.delete(k);}}
+function midiMsg(id,e){
+  const d=e.data;if(!d||d.length<2)return;const st=d[0]&0xf0,ch=(d[0]&15)+1,v=d[2]||0;
+  if(st===0x90||st===0x80)midiGate(id,ch,'n'+d[1],st===0x90&&v>0,e);
+  else if(st===0xB0){if(d[1]<120)midiTurn(id,ch,'c'+d[1],v,e);}
+  else if(st===0xE0)midiBend(id,ch,(v<<7|d[1])-8192,e);
+}
+/* on / off of one control */
+function midiGate(id,ch,code,on,e){
+  if(kcCap!=null&&$('#keycfg').style.display==='flex'){if(on)midiAssign(ch,code);return;}
+  const key=id+'|'+ch+code;
+  if(!on){const f=MIDI.on.get(key);if(f){MIDI.on.delete(key);EVT=e&&G?evT(e):null;try{f();}finally{EVT=null;}}return;}
+  if(MIDI.on.has(key))return;
+  if(!G||G.ended||G.paused){const l=midiLane('7k',ch,code);if(l===undefined)return;const c=navCtx();if(c.k==='play')return;
+    if(QO.mode){qoApply(l===0?'scr+':l);return;}if(l!==0&&c.k!=='none'){if(l%2===1)navDecide();else navBack();}return;}
+  if(!MIDI.ports.includes(id))MIDI.ports.push(id);
+  const who=BT&&MIDI.ports.indexOf(id)>=1?1:0;if(BT)bAct(who);if(!G||G.ended||G.viewer)return;
+  const l=midiLane(G.chart.mode,ch,code);if(l===undefined)return;
+  const bt=BT,g0=G,src='m'+key;EVT=evT(e);try{grab(l,src);}finally{EVT=null;}
+  MIDI.on.set(key,()=>{if(BT!==bt)return;if(BT)bAct(who);if(G!==g0||G.ended)return;drop(l,src);});
+}
+/* control changes: buttons send 127 / 0; jog wheels send small steps (1 or 127, or 65 / 63) or a running position */
+function midiTurn(id,ch,code,v,e){
+  if(kcCap!=null&&$('#keycfg').style.display==='flex'){if(v>0)midiAssign(ch,code);return;}
+  const key=id+'|'+ch+code;let t=MIDI.turn.get(key);
+  if(!t){t={seen:new Set(),last:v,dir:0,acc:0,at:0,tm:0,nav:0};MIDI.turn.set(key,t);}
+  if(t.seen.size<8)t.seen.add(v);t.lo=t.lo||v<44;t.mid=t.mid||(v>=44&&v<=84);t.hi=t.hi||v>84;
+  if(t.seen.has(0)&&t.seen.size<=2&&(v===0||v>=64)){clearTimeout(t.tm);midiGate(id,ch,code,v>=64,e);return;}
+  let dv;if(t.lo&&t.mid&&t.hi){dv=v-t.last;if(dv>64)dv-=128;else if(dv<-64)dv+=128;}
+  else if(v>=44&&v<=84)dv=v-64;else dv=v<64?v:v-128;
+  t.last=v;if(!dv)return;
+  midiSpin(id,ch,code,t,dv>0?1:-1,Math.abs(dv),e);
+}
+function midiSpin(id,ch,code,t,dir,amt,e){
+  const now=performance.now(),key=id+'|'+ch+code;if(now-t.at>120)t.acc=0;t.at=now;t.acc+=amt;
+  if(!G||G.ended||G.paused){if(midiLane('7k',ch,code)!==0)return;if(QO.mode||navCtx().k!=='play'){if(t.acc>=6||now-t.nav>250){t.acc=0;t.nav=now;navMove(dir);}}return;}
+  const need=[8,6,4,3,2,1,1,1,1,1][Math.max(0,Math.min(9,(S.scrSens|0)-1))];
+  if(!MIDI.on.has(key)){if(t.acc<need)return;t.dir=dir;midiGate(id,ch,code,true,e);}
+  else if(S.scrRev&&dir!==t.dir){t.dir=dir;midiGate(id,ch,code,false,e);midiGate(id,ch,code,true,e);}
+  clearTimeout(t.tm);t.tm=setTimeout(()=>midiGate(id,ch,code,false,null),S.scrHold||90);
+}
+/* pitch bend: pushed away from the centre = scratch held; to the other side = a new hit */
+function midiBend(id,ch,v,e){
+  const key=id+'|'+ch+'pb';let t=MIDI.turn.get(key);if(!t){t={dir:0,tm:0};MIDI.turn.set(key,t);}
+  const a=Math.abs(v),dir=a>2000?(v>0?1:-1):a<1200?0:t.dir;if(dir===t.dir)return;const was=t.dir;t.dir=dir;
+  if(kcCap!=null&&$('#keycfg').style.display==='flex'){if(dir)midiAssign(ch,'pb');return;}
+  if(!G||G.ended||G.paused){if(was)midiGate(id,ch,'pb',false,e);if(dir&&midiLane('7k',ch,'pb')===0&&(QO.mode||navCtx().k!=='play'))navMove(dir);return;}
+  if(was)midiGate(id,ch,'pb',false,e);if(dir)midiGate(id,ch,'pb',true,e);
+}
+/* key config: a touch-sensitive jog wheel sends a note first and then its rotation, so wait a moment for the rotation when setting the scratch */
+function midiAssign(ch,code){
+  const m=$('#kcMode').value,l=kcCap;if(l==null)return;
+  const put=()=>{clearTimeout(MIDI.capT);MIDI.capT=0;if(kcCap!==l||$('#kcMode').value!==m)return;const mm=Object.assign({},midiMap(m));delete mm[code];mm[ch+':'+code]=l;if(!S.midi)S.midi={};S.midi[m]=mm;saveS();kcCap=null;renderKC();};
+  if(code[0]==='n'&&MODES[m].scr.includes(l)){if(!MIDI.capT)MIDI.capT=setTimeout(put,500);}else put();
+}
+setTimeout(()=>{if(S.midiOn)midiSet();},1200);
 function laneName(mode,l){const M=MODES[mode];if(M.scr.includes(l))return M.scr.length>1?(l===0?L('1P皿','1P S'):L('2P皿','2P S')):L('皿','S');
   for(let si=0;si<M.sides.length;si++){const i=M.sides[si].keys.indexOf(l);if(i>=0)return (M.sides.length>1?(si?'2P-':'1P-'):'')+(i+1);}return l;}
 let kcCap=null;
@@ -4769,9 +4858,9 @@ function renderKC(){
   const m=$('#kcMode').value,M=MODES[m],km=keyMap(m),pm=padMap(m);
   const box=$('#kcList');box.innerHTML='';
   for(let l=0;l<M.lanes;l++){
-    const keys=Object.keys(km).filter(k=>km[k]===l),pads=Object.keys(pm).filter(k=>pm[k]===l);
+    const keys=Object.keys(km).filter(k=>km[k]===l),pads=Object.keys(pm).filter(k=>pm[k]===l),mds=S.midiOn?Object.entries(midiMap(m)).filter(x=>x[1]===l).map(x=>midiName(x[0])):[];
     const row=document.createElement('div');row.className='kc';
-    row.innerHTML=`<div class="ln" style="background:${laneColor(m,l)}">${laneName(m,l)}</div><button class="${kcCap===l?'cap':''}">${kcCap===l?L('入力待ち…（キー／パッド）','Waiting for input… (key / pad)'):esc((keys.join(' ')||'—')+(pads.length?'　🎮 '+pads.join(' '):''))}</button>`;
+    row.innerHTML=`<div class="ln" style="background:${laneColor(m,l)}">${laneName(m,l)}</div><button class="${kcCap===l?'cap':''}">${kcCap===l?(S.midiOn?L('入力待ち…（キー／パッド／MIDI）','Waiting for input… (key / pad / MIDI)'):L('入力待ち…（キー／パッド）','Waiting for input… (key / pad)')):esc((keys.join(' ')||'—')+(pads.length?'　🎮 '+pads.join(' '):'')+(mds.length?'　🎹 '+mds.join(' '):''))}</button>`;
     row.querySelector('button').onclick=()=>{kcCap=kcCap===l?null:l;renderKC();};
     box.appendChild(row);
   }
@@ -4787,9 +4876,10 @@ function kcLoop(){pollPads((code,on)=>{if(on&&kcCap!=null)assignKC('pad',code);}
   const pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];
   $('#kcPad').textContent=pads.length?L('接続中のゲームパッド：','Connected gamepads: ')+pads.map(p=>p.id).join(', '):L('ゲームパッド：未接続（ボタンを押すと認識されます）','Gamepad: none (press a button to connect)');
   kcRaf=requestAnimationFrame(kcLoop);}
-$('#kcBtn').onclick=()=>{kcCap=null;renderKC();show('#keycfg',true);kcRaf=requestAnimationFrame(kcLoop);};
+$('#kcBtn').onclick=()=>{kcCap=null;renderKC();renderMidiBox();show('#keycfg',true);kcRaf=requestAnimationFrame(kcLoop);};
+$('#kcMidiOn').onclick=()=>{S.midiOn=true;saveS();midiSet().then(renderKC);renderKC();syncSettings();};
 $('#kcMode').onchange=()=>{kcCap=null;renderKC();};
-$('#kcReset').onclick=()=>{const m=$('#kcMode').value;delete S.keys[m];delete S.pad[m];saveS();renderKC();};
+$('#kcReset').onclick=()=>{const m=$('#kcMode').value;delete S.keys[m];delete S.pad[m];if(S.midi)delete S.midi[m];saveS();renderKC();};
 $('#kcClose').onclick=()=>{kcCap=null;cancelAnimationFrame(kcRaf);show('#keycfg',false);};
 
 /* gamepad polling */
