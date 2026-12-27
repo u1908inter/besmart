@@ -454,11 +454,11 @@ html.smoothFont,html.smoothFont body{-webkit-font-smoothing:antialiased}
     <b>非対応：</b>動画BGA、分割・パスワード付き書庫、オンラインランキング。</div>
   </div>
   <details class="card"><summary data-en="About &amp; licenses">このアプリについて・ライセンス</summary><div class="in help">
-    <div data-en="<p><b>BeSmart</b> is an independent, non-commercial web player for the community-made BMS / bmson chart formats. It is not affiliated with, endorsed by, or connected to any game company or any other BMS player. Product and company names mentioned belong to their respective owners.</p><p><b>Content:</b> this app contains no songs except an original demo and tutorial generated in code. Only load files you have the right to use, and follow each song's distribution terms.</p><p><b>Privacy:</b> songs, scores, replays and settings are stored in this browser on this device (IndexedDB / localStorage). Song files are never uploaded. Scores are sent only if you join the BeSmart ranking, together with your player name and the chart ID (hash); joining is optional and you can delete your records at any time. Showing rankings sends the chart ID to the BeSmart ranking server and BMS-IR. To see how much the app is used, GoatCounter (cookie-free, no personal data) counts page views and events such as “play started” and “songs added”; no song titles, scores or file contents are sent.</p><p><b>No warranty:</b> provided as-is. Stored data may be lost if the browser clears site data.</p>">
+    <div data-en="<p><b>BeSmart</b> is an independent, non-commercial web player for the community-made BMS / bmson chart formats. It is not affiliated with, endorsed by, or connected to any game company or any other BMS player. Product and company names mentioned belong to their respective owners.</p><p><b>Content:</b> this app contains no songs except an original demo and tutorial generated in code. Only load files you have the right to use, and follow each song's distribution terms.</p><p><b>Privacy:</b> songs, scores, replays and settings are stored in this browser on this device (IndexedDB / localStorage). Song files and the hand-camera picture are never uploaded. Scores are sent only if you join the BeSmart ranking, together with your player name and the chart ID (hash); joining is optional and you can delete your records at any time. Showing rankings sends the chart ID to the BeSmart ranking server and BMS-IR. To see how much the app is used, GoatCounter (cookie-free, no personal data) counts page views and events such as “play started” and “songs added”; no song titles, scores or file contents are sent.</p><p><b>No warranty:</b> provided as-is. Stored data may be lost if the browser clears site data.</p>">
     <p><b>BeSmart</b> は、コミュニティで作られた BMS／bmson 形式の譜面を遊ぶための、個人による非商用のWebプレイヤーです。特定のゲーム会社や他のBMSプレイヤーとは一切関係がなく、承認・提携も受けていません。記載の製品名・会社名は各社の商標です。</p>
     <p><b>コンテンツ：</b>コードで生成したオリジナルのテストプレイ曲とチュートリアル以外、楽曲は含まれていません。読み込むファイルは利用する権利のあるものだけにし、各楽曲の配布条件に従ってください。</p>
     <p><a href="https://u1908inter.github.io/besmart/about.html" target="_blank" rel="noopener" style="color:var(--hi)">機能と仕様の詳しい説明（紹介ページ）</a></p>
-    <p><b>プライバシー：</b>曲・スコア・リプレイ・設定は、この端末のブラウザ内（IndexedDB／localStorage）に保存されます。曲のファイルを外部に送ることはありません。スコアは、BeSmartランキングに参加した場合だけ、プレイヤー名・譜面の識別番号（ハッシュ値）などと一緒にランキングサーバーに送ります（参加は任意で、いつでもやめて記録を消せます）。ランキングを表示するときは、譜面の識別番号だけをBeSmartのランキングサーバーとBMS-IRに問い合わせます。利用状況を知るために GoatCounter（Cookieを使わず、個人を特定しない解析サービス）で、ページの表示回数と「プレイ開始」「曲の追加」などの回数だけを数えています。曲名・スコア・ファイルの中身は送りません。「URLから追加」を使ったときは、入力した配布元からファイルをダウンロードします（その配布元には通常のダウンロードと同じ通信が届きます）。</p>
+    <p><b>プライバシー：</b>曲・スコア・リプレイ・設定は、この端末のブラウザ内（IndexedDB／localStorage）に保存されます。曲のファイルや、手元カメラの映像を外部に送ることはありません。スコアは、BeSmartランキングに参加した場合だけ、プレイヤー名・譜面の識別番号（ハッシュ値）などと一緒にランキングサーバーに送ります（参加は任意で、いつでもやめて記録を消せます）。ランキングを表示するときは、譜面の識別番号だけをBeSmartのランキングサーバーとBMS-IRに問い合わせます。利用状況を知るために GoatCounter（Cookieを使わず、個人を特定しない解析サービス）で、ページの表示回数と「プレイ開始」「曲の追加」などの回数だけを数えています。曲名・スコア・ファイルの中身は送りません。「URLから追加」を使ったときは、入力した配布元からファイルをダウンロードします（その配布元には通常のダウンロードと同じ通信が届きます）。</p>
     <p><b>免責：</b>現状のまま提供します。ブラウザのサイトデータ消去などで保存内容が失われる場合があります。</p></div>
     <h2 style="margin-top:14px" data-en="Third-party notices">使用しているソフトウェア</h2>
     <details><summary>node-unrar-js (MIT) / UnRAR</summary><pre style="white-space:pre-wrap;font-size:10px">Copyright (c) 2017 Jianrong Yu.
@@ -1904,7 +1904,7 @@ function toast(t,ms){const el=$('#toast');clearTimeout(toastT);const first=Strin
 /* ---------- settings ---------- */
 const DEF={gauge:'normal',gas:false,arr:'off',arr2:'off',flip:false,lnmode:'chart',autoScr:false,legacy:false,expand:false,
   hs:3,fix:'main',fhs:false,green:600,suddenOn:false,sudden:20,hiddenOn:false,hidden:15,lift:0,
-  ofs:0,vofs:0,volM:.8,volK:1,volB:1,bga:'on',bgaA:.6,laneA:.4,bgaFit:'keep',setAll:false,uiFont:'dot',bpmWarn:true,birOn:true,birView:'all_clients',irOn:false,noteCol:'auto',noteEdge:false,noScroll:false,noMine:false,volNorm:false,volPv:0.5,rateSemi:false,hsStep:'0.25',greenStep:'10',hsAnim:0,noteA:1,barA:1,ksMiss:false,table:'',tblMissing:true,playRate:1,arrPat:'',reduce:'off',preview:'auto',pvPre:true,judgeBase:'lr2',scrSens:6,scrHold:90,scrRev:true,rub:true,tapAdj:true,tapOfs:{},vib:'off',wake:true,eco:false,judgeMs:true,fsDisp:'both',judgeAlg:'lowest',gasMin:'aeasy',white:true,judgeCount:true,pace:'off',ghost:'on',ghostVs:'best',recSrc:'',recoLv:'',libView:'wheel',wheelMenu:'menu',wheelFold:true,wheelGroup:true,wheelSe:true,flt:{},rnd:{src:'all',st:'all'},noteH:1,laneW:1,side:'L',edge:10,
+  ofs:0,vofs:0,volM:.8,volK:1,volB:1,bga:'on',bgaA:.6,laneA:.4,bgaFit:'keep',setAll:false,uiFont:'dot',bpmWarn:true,birOn:true,birView:'all_clients',irOn:false,camOn:false,camDev:'user',camPos:'auto',camSize:30,camRot:'0',camMir:false,camZoom:1,noteCol:'auto',noteEdge:false,noScroll:false,noMine:false,volNorm:false,volPv:0.5,rateSemi:false,hsStep:'0.25',greenStep:'10',hsAnim:0,noteA:1,barA:1,ksMiss:false,table:'',tblMissing:true,playRate:1,arrPat:'',reduce:'off',preview:'auto',pvPre:true,judgeBase:'lr2',scrSens:6,scrHold:90,scrRev:true,rub:true,tapAdj:true,tapOfs:{},vib:'off',wake:true,eco:false,judgeMs:true,fsDisp:'both',judgeAlg:'lowest',gasMin:'aeasy',white:true,judgeCount:true,pace:'off',ghost:'on',ghostVs:'best',recSrc:'',recoLv:'',libView:'wheel',wheelMenu:'menu',wheelFold:true,wheelGroup:true,wheelSe:true,flt:{},rnd:{src:'all',st:'all'},noteH:1,laneW:1,side:'L',edge:10,
   keys:{},pad:{},sort:'title',fmode:'all',rate:1,
   preset:'',prof:null,profAuto:true,profCur:'speaker',lowProf:'speaker',fps:'auto',showFps:false,earlyGhost:true,
   lang:'auto',ksMode:'input',panel:'center',persp:false,celebrate:true,phosphor:'amber',playSkin:'crt',radarMode:'',wRadar:true,radarMe:false,statMode:''};
@@ -2035,6 +2035,14 @@ function SCHEMA(){return [
   {k:'noteH',t:L('ノーツの太さ','Note thickness'),h:L('ノーツの縦の太さです。細いとタイミングが見やすく、太いと見落としにくくなります。','Note thickness. Thinner shows timing precisely; thicker is harder to miss.'),r:[0.5,2.5,0.1],f:v=>'×'+v.toFixed(1)},
   {k:'laneW',t:L('レーン幅','Lane width'),h:L('レーン全体の横幅です。狭くすると目の移動が少なくなり、広くすると押しやすくなります。スマホでは<b>広め（90〜100%）がおすすめ</b>です。','Overall lane width. Narrower means less eye movement; wider is easier to hit. <b>90–100% is recommended on phones.</b>'),r:[0.5,1,0.05],f:v=>Math.round(v*100)+'%'},
  ]},
+ {sec:L('配信・手元カメラ','Streaming & hand camera'),items:[
+  {k:'camOn',t:L('手元カメラを表示','Show hand camera'),b:1,h:L('カメラの映像を、プレイ画面の中に小さく（ワイプで）表示します。コントローラーを操作する手元を映しながら配信や録画をしたいときに使います。「録画して遊ぶ」の動画にもカメラの映像が入ります。<br>映像はこの端末の中だけで使い、どこにも送信しません。マイクは使いません。<br>オートプレイ・リプレイ・2人対戦では表示しません。','Shows your camera in a small window on the play screen, for streaming or recording your hands on the controller. It is included in “Play and record” videos. The picture never leaves this device and the microphone is not used. Not shown in autoplay, replays or battle.')},
+  {k:'camPos',show:()=>S.camOn,t:L('カメラの位置','Camera position'),sel:[['auto',L('自動（空いている場所）','Auto (free space)')],['tl',L('左上','Top left')],['tr',L('右上','Top right')],['bl',L('左下','Bottom left')],['br',L('右下','Bottom right')]],h:L('「自動」は、横画面ならレーンの横の空いている場所に置きます（BGAがあるときはBGAの下）。縦画面はレーンが横幅いっぱいなので、右上に重ねて表示します。<b>横画面がおすすめ</b>です。','Auto uses the free space beside the lanes in landscape (below the BGA if there is one). In portrait the lanes fill the width, so it overlaps the top right. <b>Landscape is recommended.</b>')},
+  {k:'camSize',show:()=>S.camOn,t:L('カメラの大きさ','Camera size'),r:[15,60,1],f:v=>v+'%',h:L('画面の横幅に対する大きさです。「自動」の位置では、レーンやBGAに重ならない大きさまでに抑えます。','Size relative to the screen width. In Auto it is limited so that it does not cover the lanes or BGA.')},
+  {k:'camZoom',show:()=>S.camOn,t:L('カメラの拡大','Camera zoom'),r:[1,3,0.1],f:v=>'×'+v.toFixed(1),h:L('映像の真ん中を拡大します。手元だけを大きく映したいときに。','Zooms into the middle of the picture.')},
+  {k:'camRot',show:()=>S.camOn,t:L('カメラの向き','Camera rotation'),sel:[['0',L('そのまま','As is')],['90',L('右に90度','90° right')],['180',L('上下逆さま','Upside down')],['270',L('左に90度','90° left')]],h:L('カメラを向かい側や真上に置いて、手元が逆さまに映るときに回します。','Rotate the picture when the camera faces you or hangs overhead.')},
+  {k:'camMir',show:()=>S.camOn,t:L('カメラを左右反転','Mirror camera'),b:1,h:L('鏡のように左右を入れ替えます。皿と鍵盤の左右が画面と逆に映るときに。','Flips the picture left to right.')},
+  {hint:'<div id="camBox"></div>'}]},
  {sec:L('難易度表','Difficulty tables'),items:[{hint:'<div id="tblBox"></div>'}]},
  {sec:L('スマホ・コントローラー','Phone & controller'),items:[
   {k:'edge',dev:'touch',t:L('境目の同時押し','Edge double-press'),r:[0,45,5],f:v=>v?v+'%':'OFF',h:L('レーンとレーンの境目の近くを押したとき、1本の指で両隣の鍵盤を同時に押したことにします。数字はその範囲（レーン幅に対する割合）です。同時押しが多い曲で楽になります。0でOFF。','Pressing near a lane boundary presses both neighbouring keys with one finger. The value is the size of that zone (% of a lane). Helps with chords. 0 = off.')},
@@ -2082,7 +2090,7 @@ const devOk=it=>!it.dev||SET_DEV||(it.dev==='pad'?PAD_ON():IS_TOUCH());
 const itVisible=it=>!it.hide&&(SET_SEARCH||(devOk(it)&&(!it.show||it.show())));
 function depSync(){$$('#setBody .row,#setBody .hlp.dep,#dOpts .row').forEach(r=>{const it=r._it;if(!it)return;const v=itVisible(it);r.style.display=v?'':'none';if(!v&&r._hh)r._hh.hidden=true;});}
 /* ---------- setting presets (named snapshots of the play settings) ---------- */
-const PRESET_SKIP=new Set(['irOn','birOn','birView','preset','setAll','table','tblMissing','sort','fmode','prof','profAuto','profCur','lowProf','lang','tapOfs']);
+const PRESET_SKIP=new Set(['camOn','camDev','camPos','camSize','camRot','camMir','camZoom','irOn','birOn','birView','preset','setAll','table','tblMissing','sort','fmode','prof','profAuto','profCur','lowProf','lang','tapOfs']);
 let PRESETS=[];try{PRESETS=JSON.parse(localStorage.getItem(LSK+'presets')||'[]');if(!Array.isArray(PRESETS))PRESETS=[];}catch(e){PRESETS=[];}
 const savePresets=()=>{try{localStorage.setItem(LSK+'presets',JSON.stringify(PRESETS));}catch(e){}};
 function snapSettings(){const o={};for(const k in DEF){if(PRESET_SKIP.has(k))continue;o[k]=JSON.parse(JSON.stringify(S[k]));}return o;}
@@ -2388,7 +2396,7 @@ function wirePresetBox(){
     if($('#psDel').dataset.armed!=='1'){$('#psDel').dataset.armed='1';$('#psDel').textContent=L('もう一度押すと削除','Tap again to delete');setTimeout(()=>{const b=$('#psDel');if(b){b.dataset.armed='';b.textContent=L('削除','Delete');}},3000);return;}
     PRESETS.splice(PRESETS.indexOf(p),1);if(S.preset===p.name)S.preset='';saveS();savePresets();toast(L('削除しました','Deleted'));re();};
 }
-function afterSet(k){if(k==='rateSemi')setTimeout(()=>{try{document.querySelectorAll('.row').forEach(r=>{if(r._it&&r._it.k==='playRate'&&r.parentNode){const tmp=document.createElement('div'),it=findItem('playRate');renderItem(it,tmp,r.closest('#dOpt')?true:false);if(tmp.firstChild)r.replaceWith(tmp.firstChild);}});}catch(e){console.warn(e);}},0);if(k==='volNorm'&&G&&G.chart){try{if(S.volNorm&&!G.normG)G.normG=chartNormGain(G.chart,G.buffers);}catch(e){}}saveS();setTimeout(depSync,0);applyVol();if(k==='ofs')storeOfs();if(k==='lang'){applyI18n();buildSettings();renderLibrary();}if(k==='phosphor')applyPhosphor();if(k==='uiFont')applyFont();if(k==='vib'&&S.vib!=='off'){vib(S.vib==='strong'?[45,80,45]:[25,80,25]);if(!navigator.vibrate)toast(L('このブラウザは振動に対応していません（iPhoneは非対応）','This browser does not support vibration (not available on iPhone)'),3500);}}
+function afterSet(k){if(k.startsWith('cam'))camSet(k);if(k==='rateSemi')setTimeout(()=>{try{document.querySelectorAll('.row').forEach(r=>{if(r._it&&r._it.k==='playRate'&&r.parentNode){const tmp=document.createElement('div'),it=findItem('playRate');renderItem(it,tmp,r.closest('#dOpt')?true:false);if(tmp.firstChild)r.replaceWith(tmp.firstChild);}});}catch(e){console.warn(e);}},0);if(k==='volNorm'&&G&&G.chart){try{if(S.volNorm&&!G.normG)G.normG=chartNormGain(G.chart,G.buffers);}catch(e){}}saveS();setTimeout(depSync,0);applyVol();if(k==='ofs')storeOfs();if(k==='lang'){applyI18n();buildSettings();renderLibrary();}if(k==='phosphor')applyPhosphor();if(k==='uiFont')applyFont();if(k==='vib'&&S.vib!=='off'){vib(S.vib==='strong'?[45,80,45]:[25,80,25]);if(!navigator.vibrate)toast(L('このブラウザは振動に対応していません（iPhoneは非対応）','This browser does not support vibration (not available on iPhone)'),3500);}}
 function renderItem(it,inn,compact){
   if(it.hint){if(!compact){const d=document.createElement('div');d.className='hlp dep';d.innerHTML=it.hint;d._it=it;inn.appendChild(d);if(!itVisible(it))d.style.display='none';}return;}
   const row=document.createElement('div');row.className='row';row._it=it;
@@ -2408,7 +2416,7 @@ function renderItem(it,inn,compact){
   if(it.h&&!compact){const h=document.createElement('div');h.className='hlp hh';h.innerHTML=it.h;h.hidden=true;inn.appendChild(h);
     row._hh=h;row.querySelector('.qh').onclick=e=>{e.preventDefault();h.hidden=!h.hidden;};}
 }
-function buildSettings(){setTimeout(()=>{try{renderPwaBox();renderTblBox();renderIrBox();}catch(e){}},0);
+function buildSettings(){setTimeout(()=>{try{renderPwaBox();renderTblBox();renderIrBox();renderCamBox();}catch(e){}},0);
   const body=$('#setBody');body.innerHTML='';
   if(!$('#setQ').value.trim()){body.insertAdjacentHTML('beforeend',presetBoxHTML());wirePresetBox();}
   $('#setQ').placeholder=L('設定を検索（例：ずれ、BGA、振動）','Search settings (e.g. offset, BGA)');
@@ -2437,6 +2445,7 @@ function buildSettings(){setTimeout(()=>{try{renderPwaBox();renderTblBox();rende
   if(!S.setAll){
     const inn=sec(L('よく使う設定','Common settings'),true);
     QUICK.map(findItem).filter(Boolean).forEach(it=>renderItem(it,inn));
+    if(S.camOn){const cs=SCHEMA().find(x=>x.items.some(i=>i.k==='camOn'));if(cs){const ci=sec(cs.sec,false);cs.items.forEach(it=>renderItem(it,ci));}}
     inn.insertAdjacentHTML('beforeend',`<div class="hlp">${L('ほかの設定は「すべての設定を表示」から。上の検索欄で探すこともできます。●は初期値から変えた項目で、「戻す」で初期値に戻せます。','More options are under “Show all settings”, or use the search box. ● marks changed items; “Reset” restores the default.')}</div>`);
     return;
   }
@@ -3093,6 +3102,84 @@ function wheelSync(){
   else show('#wBan',false);
   wheelPaint();wheelIndexStrip();
 }
+// ===== 手元カメラ（ワイプ） =====
+const CAM={st:null,v:null,dev:'',busy:null,idle:0,err:''};
+const camSupported=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+const camLive=()=>!!(CAM.st&&CAM.st.getVideoTracks().some(t=>t.readyState==='live'));
+const camReady=()=>camLive()&&CAM.v&&CAM.v.readyState>=2&&CAM.v.videoWidth>0;
+function camStop(){clearTimeout(CAM.idle);if(CAM.st)CAM.st.getTracks().forEach(t=>t.stop());CAM.st=null;if(CAM.v)CAM.v.srcObject=null;}
+/* keep the camera for a short while between songs (some phones ask for permission every time it is opened) */
+function camIdle(ms){clearTimeout(CAM.idle);if(CAM.st)CAM.idle=setTimeout(()=>{if(!G)camStop();},ms);}
+function camErrText(e){const n=e&&e.name;
+  if(!camSupported()||n==='SecurityError')return L('このブラウザ・ページではカメラを使えません','The camera is not available here');
+  if(n==='NotAllowedError')return window.top!==window?L('カメラを使えませんでした。ほかのサイトの中に表示されているときは、使えないことがあります','The camera was blocked. It may not work when the game is shown inside another site'):L('カメラの使用が許可されていません。ブラウザか端末の設定で、カメラを許可してください','Camera access is blocked. Please allow it in your browser or device settings');
+  if(n==='NotFoundError')return L('カメラが見つかりませんでした','No camera was found');
+  if(n==='NotReadableError'||n==='AbortError')return L('カメラを開けませんでした。ほかのアプリや配信ソフトが使っていないか確かめてください','The camera could not be opened. Check whether another app is using it');
+  return L('カメラを開けませんでした','The camera could not be opened');}
+function camStart(){
+  clearTimeout(CAM.idle);const dev=S.camDev||'user';
+  if(camLive()&&CAM.dev===dev)return Promise.resolve(true);
+  if(CAM.busy)return CAM.busy.then(ok=>S.camOn&&CAM.dev!==(S.camDev||'user')?camStart():ok);
+  return CAM.busy=(async()=>{
+    camStop();CAM.err='';CAM.dev=dev;
+    try{
+      if(!camSupported())throw new DOMException('','SecurityError');
+      const base={width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}},side=dev==='user'||dev==='environment';let st;
+      try{st=await navigator.mediaDevices.getUserMedia({audio:false,video:Object.assign({},base,side?{facingMode:{ideal:dev}}:{deviceId:{exact:dev}})});}
+      catch(e){if(side||(e.name!=='OverconstrainedError'&&e.name!=='NotFoundError'))throw e;st=await navigator.mediaDevices.getUserMedia({audio:false,video:base});}
+      if(!S.camOn){st.getTracks().forEach(t=>t.stop());return false;}
+      CAM.st=st;
+      if(!CAM.v){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';document.body.appendChild(v);CAM.v=v;}
+      CAM.v.srcObject=st;try{await CAM.v.play();}catch(e){}
+      for(let i=0;i<40&&!camReady();i++)await new Promise(r=>setTimeout(r,50));
+      return true;
+    }catch(e){CAM.err=camErrText(e);return false;}
+  })().finally(()=>{CAM.busy=null;});
+}
+const camAR=()=>{const v=CAM.v,a=v&&v.videoWidth?v.videoWidth/v.videoHeight:16/9;return S.camRot==='90'||S.camRot==='270'?1/a:a;};
+const camInPlay=()=>!!(S.camOn&&G&&!BT&&!G.viewer&&!G.tut&&!G.auto&&!G.replay);
+/* paints the camera picture into a box (rotation, mirror and zoom included) */
+function camPaint(x,rx,ry,rw,rh){
+  const v=CAM.v,z=Math.max(1,S.camZoom||1),vw=v.videoWidth,vh=v.videoHeight,sw=vw/z,sh=vh/z,turn=S.camRot==='90'||S.camRot==='270';
+  x.save();x.translate(rx+rw/2,ry+rh/2);if(S.camMir)x.scale(-1,1);x.rotate((+S.camRot||0)*Math.PI/180);
+  const w=turn?rh:rw,h=turn?rw:rh;x.drawImage(v,(vw-sw)/2,(vh-sh)/2,sw,sh,-w/2,-h/2,w,h);x.restore();}
+function camRect(){
+  const ar=camAR(),pos=S.camPos,{areaX,areaW}=L_,land=W>H,fit=(mw,mh)=>{const w=Math.min(W*S.camSize/100,mw,mh*ar);return {w,h:w/ar};};
+  if(pos==='auto'){
+    if(L_.cam)return L_.cam;
+    const lf=areaX,rf=W-areaX-areaW,free=Math.max(lf,rf);
+    if(land&&free>=110){const r=fit(free-16,H*0.8);return Object.assign(r,{x:rf>=lf?areaX+areaW+(rf-r.w)/2:(lf-r.w)/2,y:(H-r.h)/2});}
+  }
+  const r=fit(W-16,H*0.6),top=land?safeTop+60:Math.max(safeTop+60,(G.hudBottom||safeTop+90)+6);
+  return Object.assign(r,{x:pos==='tl'||pos==='bl'?8:W-r.w-8,y:pos==='bl'||pos==='br'?H-r.h-10:top});}
+function camDraw(){
+  if(!camInPlay()||!camReady())return;const r=camRect(),PP=gpal();
+  camPaint(g,r.x,r.y,r.w,r.h);g.strokeStyle=PP.ink;g.lineWidth=2;g.strokeRect(r.x,r.y,r.w,r.h);}
+function camSet(k){
+  if(k==='camOn'){if(S.camOn){track('cam-on','手元カメラをON');camStart().then(renderCamBox);}else camStop();}
+  else if(k==='camDev')camStart().then(renderCamBox);
+  renderCamBox();}
+let camPvRaf=0;
+async function renderCamBox(){
+  const b=$('#camBox');if(!b)return;cancelAnimationFrame(camPvRaf);
+  if(!S.camOn){b.innerHTML='';return;}
+  let ds=[];try{ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'&&d.deviceId&&d.label);}catch(e){}
+  if(!b.isConnected||!S.camOn)return;
+  const opts=[['user',L('前面カメラ・標準のカメラ','Front / default camera')],['environment',L('背面カメラ','Rear camera')],...ds.map(d=>[d.deviceId,d.label])];
+  if(!opts.some(o=>o[0]===S.camDev))opts.push([S.camDev,L('前に選んだカメラ','Previously chosen camera')]);
+  const live=camReady();
+  b.innerHTML=`<div class="row"><span class="st"><span class="tt">${L('使うカメラ','Camera')}</span></span><select id="camSel" aria-label="${L('使うカメラ','Camera')}">${opts.map(([v,t])=>`<option value="${esc(v)}"${v===S.camDev?' selected':''}>${esc(t)}</option>`).join('')}</select></div>
+    ${live?`<canvas id="camPv" role="img" aria-label="${L('カメラの映り方','Camera preview')}" style="display:block;margin:8px auto;max-width:100%;border:2px solid var(--ink);background:#000"></canvas>`:`<div class="btns" style="margin:8px 0"><button id="camGo"${CAM.busy?' disabled':''}>${CAM.busy?L('カメラを準備中…','Opening the camera…'):L('カメラの映り方を確認する','Check the camera')}</button></div>`}
+    ${CAM.err?`<div class="hlp" style="color:var(--alert)">⚠ ${esc(CAM.err)}</div>`:''}`;
+  $('#camSel').onchange=e=>{S.camDev=e.target.value;saveS();camSet('camDev');};
+  if(!live){if(CAM.busy)CAM.busy.then(()=>setTimeout(renderCamBox,0));$('#camGo').onclick=()=>{camStart().then(renderCamBox);renderCamBox();};return;}
+  const pv=$('#camPv');let last=0;
+  const tick=ts=>{if(!pv.isConnected||$('#settings').style.display==='none')return;camPvRaf=requestAnimationFrame(tick);if(ts-last<50||!camReady())return;last=ts;
+    const ar=camAR(),w=ar>=1?560:Math.round(480*ar),h=Math.round(w/ar);if(pv.width!==w||pv.height!==h){pv.width=w;pv.height=h;pv.style.width=Math.round(w/2)+'px';}
+    camPaint(pv.getContext('2d'),0,0,w,h);};
+  camPvRaf=requestAnimationFrame(tick);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!G)camStop();}else if(S.camOn&&G&&camInPlay()&&!camLive())camStart();});
 // ===== プレイ録画 =====
 let RECV=null,RECMODE=false,RECLAST=null;
 function recSupported(){try{return !!(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream&&window.MediaStream);}catch(e){return false;}}
@@ -4507,7 +4594,7 @@ $('#setBtn').onclick=async()=>{buildSettings();renderPwaBox();show('#lib',false)
   $('#storeInfo').textContent=(await DB.isMem())?L('このブラウザでは曲の保存ができません（閉じると消えます）。','This browser cannot store songs (they are lost when closed).'):L(`保存中の譜面：${CHARTS.length}`,`Stored charts: ${CHARTS.length}`);
   try{const e=await navigator.storage.estimate();$('#storeInfo').textContent+=L(` ／ 使用量 約${Math.round(e.usage/1048576)}MB`,` / about ${Math.round(e.usage/1048576)}MB used`);}catch(e){}
   if(BOOT.page!=null)$('#storeInfo').textContent+=L(` ／ 今回の起動：画面が出るまで ${(BOOT.page/1000).toFixed(1)}秒・曲の一覧の読み込み ${(BOOT.lib/1000).toFixed(1)}秒`,` / this start: page ${(BOOT.page/1000).toFixed(1)} s, song list ${(BOOT.lib/1000).toFixed(1)} s`);};
-$('#setBack').onclick=()=>{show('#settings',false);show('#lib',true,'block');renderLibrary();};
+$('#setBack').onclick=()=>{camIdle(60000);show('#settings',false);show('#lib',true,'block');renderLibrary();};
 /* ---------- usage counts (GoatCounter: counts only, no song data) ---------- */
 function track(path,title){try{if(PLICY)path='plicy-'+path;const gc=window.goatcounter;if(gc&&typeof gc.count==='function')gc.count({path,title:title||path,event:true});}catch(e){}}
 /* ---------- PWA: offline, install, share target ---------- */
@@ -5103,6 +5190,9 @@ async function startPlay(meta,mode){
   show('#loading',true);setLoad(L('読み込み中…','Loading…'),0);
   try{
     const seed=mode.replay?mode.replay.seed:mode.seed!=null?mode.seed:(Math.random()*4294967296)>>>0;
+    if(S.camOn&&!mode.viewer&&!mode.auto&&!mode.replay&&!mode.tutorial&&!mode.battle&&!mode.jbw){
+      if(!camLive())setLoad(L('カメラを準備中…（許可を求められたら「許可」を押してください）','Opening the camera… (choose Allow if asked)'),0);
+      if(!await camStart())toast('⚠ '+(CAM.err||L('カメラを開けませんでした','The camera could not be opened')),3500);}
     let text,ext,ix=null,buffers={},images={};
     if(meta.demo){text=meta._demo.text;ext='bme';buffers=meta._demo.buffers;}
     else{
@@ -5264,7 +5354,12 @@ function layout(){
   areaW*=S.laneW;
   const bgaSide=bi<0&&landscape&&S.bga==='on'&&!G.viewer&&(W-areaW)>=190;
   let areaX=VX+(VW-areaW)/2,bga=null;
-  if(bgaSide){const sz=Math.min(H*0.72,W-areaW-48);const tot=areaW+24+sz;const x0=S.panel==='right'?W-tot-(W-tot)/2:(W-tot)/2;
+  let cam=null;
+  if(bgaSide&&S.camPos==='auto'&&camInPlay()&&camLive()){
+    const av=W-areaW-48,ar=camAR(),bs=Math.min(H*0.5,av),cw=Math.min(av,(H*0.94-bs-10)*ar,Math.max(W*S.camSize/100,120)),ch=cw/ar,col=Math.max(bs,cw),tot=areaW+24+col,y0=(H-bs-10-ch)/2;
+    let cx0;if(S.panel==='right'){cx0=(W-tot)/2;areaX=cx0+col+24;}else{areaX=S.panel==='left'?Math.max(8,(W-tot)/4):(W-tot)/2;cx0=areaX+areaW+24;}
+    bga={x:cx0+(col-bs)/2,y:y0,w:bs,h:bs};cam={x:cx0+(col-cw)/2,y:y0+bs+10,w:cw,h:ch};
+  }else if(bgaSide){const sz=Math.min(H*0.72,W-areaW-48);const tot=areaW+24+sz;const x0=S.panel==='right'?W-tot-(W-tot)/2:(W-tot)/2;
     if(S.panel==='right'){bga={x:x0,y:(H-sz)/2,w:sz,h:sz};areaX=x0+sz+24;}else{areaX=S.panel==='left'?Math.max(8,(W-tot)/4):x0;bga={x:areaX+areaW+24,y:(H-sz)/2,w:sz,h:sz};}}
   else if(bi<0&&W-areaW>16){if(S.panel==='left')areaX=8;else if(S.panel==='right')areaX=W-areaW-8;}
   const unit=areaW/units,xs=[],ws=[];let x=areaX;
@@ -5273,7 +5368,7 @@ function layout(){
   const judgeY0=Math.round(H*(landscape?0.86:0.82));
   const judgeY=Math.round(judgeY0*(1-S.lift/100));
   const colors=[...Array(M.lanes)].map((_,l)=>laneColor(c.mode,l));
-  L_={areaX,areaW,xs,ws,order:lanesOrd,judgeY,len:judgeY,colors,bga};
+  L_={areaX,areaW,xs,ws,order:lanesOrd,judgeY,len:judgeY,colors,bga,cam};
 }
 addEventListener('resize',()=>{if(BT)layoutBattle();else if(G)layout();});
 
@@ -5812,7 +5907,7 @@ function loop(ts){
     const tgt=S.eco?30:S.fps==='auto'?0:+S.fps;
     G.rafT.push(ts);
     const iv=tgt?1000/tgt:0;
-    if(!tgt||ts>=G.lastDraw-1){if(tgt){G.lastDraw+=iv;if(ts-G.lastDraw>iv)G.lastDraw=ts+iv;}G.drawT.push(ts);draw();}
+    if(!tgt||ts>=G.lastDraw-1){if(tgt){G.lastDraw+=iv;if(ts-G.lastDraw>iv)G.lastDraw=ts+iv;}G.drawT.push(ts);draw();camDraw();}
     while(G.rafT.length&&ts-G.rafT[0]>1000)G.rafT.shift();
     while(G.drawT.length&&ts-G.drawT[0]>1000)G.drawT.shift();
     raf=requestAnimationFrame(loop);
@@ -6378,7 +6473,7 @@ $('#pauseBtn').onclick=()=>togglePause(true);
 $('#resumeBtn').onclick=()=>togglePause(false);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G&&G.viewer)viewerPause(true);else togglePause(true);}});
 function stopAll(){if(RECV)recStop(false);if(!G)return;stopVideos();for(const P of (BT?BT.P:[G]))for(const k in P.playing){try{P.playing[k].stop();}catch(e){}}}
-function toLib(){GHOST=null;RECMODE=false;JBAUTO=false;clearTimeout(JBW_T);if(RECLAST){try{URL.revokeObjectURL(RECLAST.url);}catch(e){}RECLAST=null;}wakeOff();document.body.classList.remove('noscan');stopAll();cancelAnimationFrame(raf);if(BT){bAct(0);BT=null;hold=new Map();}const wasCourse=G&&G.course;G=null;CS=null;['#game','#pause','#result','#vbar','#cnext'].forEach(s=>show(s,false));show('#lib',true,'block');toastRestore();if(actx)actx.resume();renderLibrary();try{jbPaint();}catch(e){}}
+function toLib(){camIdle(60000);GHOST=null;RECMODE=false;JBAUTO=false;clearTimeout(JBW_T);if(RECLAST){try{URL.revokeObjectURL(RECLAST.url);}catch(e){}RECLAST=null;}wakeOff();document.body.classList.remove('noscan');stopAll();cancelAnimationFrame(raf);if(BT){bAct(0);BT=null;hold=new Map();}const wasCourse=G&&G.course;G=null;CS=null;['#game','#pause','#result','#vbar','#cnext'].forEach(s=>show(s,false));show('#lib',true,'block');toastRestore();if(actx)actx.resume();renderLibrary();try{jbPaint();}catch(e){}}
 function retry(same){clearTimeout(JBW_T);const seed=G?G.seed:undefined;stopAll();if(BT){bAct(0);BT=null;hold=new Map();cancelAnimationFrame(raf);}show('#pause',false);show('#result',false);
   if(G&&G.course){const co=G.course.co;actx.resume().then(()=>startCourse(co));return;}
   actx.resume().then(()=>{if(!lastMeta)return;startPlay(lastMeta,Object.assign({},lastMode,{seed:same?seed:undefined,replay:null}));});}
