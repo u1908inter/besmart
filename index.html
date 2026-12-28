@@ -3605,6 +3605,7 @@ function openWMenu(){
     <button class="wmf" id="wmFlt"><small>${L('絞り込み','Filter')}</small><span>${fn?L(`${fn}件`,`${fn} set`):L('なし','None')} ›</span></button></div>
    <div class="wmrow">${it('wmRnd','🎲',L('おまかせ選曲','Random pick'),rn?L(`条件 ${rn}件で選ぶ`,`${rn} conditions`):L('すべての曲から','From all songs'))}<button class="wms" id="wmRndC">${L('条件','Set')}</button></div>
    <div class="wmsec">${L('あそぶ','Play')}</div>
+   ${it('wmArena','🏟',L('アリーナ','Arena'),arMenuText())}
    ${it('wmDaily','📅',L('今日のチャレンジ','Today’s challenge'),(()=>{try{const D=dailyState();return D?(D.done?L(`✅ 達成済み・連続${D.streak||0}日`,`✅ Done · streak ${D.streak||0}`):L(`目標：${goalText(D.g)}`,`Goal: ${goalText(D.g)}`)):L('曲を追加すると出ます','Add songs first');}catch(e){return '';}})())}
    ${it('wmJuke','🎧',L('ジュークボックス','Jukebox'),L('曲を流しっぱなしにする（画面OFFでもOK）','Keep songs playing, even with the screen off'))}
    ${it('wmCourse','🎖',L('コース','Courses'),L('何曲か続けて遊ぶ','Play several songs in a row'))}
@@ -3624,7 +3625,7 @@ function openWMenu(){
   if(q('#wmTbl')){q('#wmTbl').value=S.table||'';q('#wmTbl').onchange=()=>{$('#wTbl').value=q('#wmTbl').value;$('#wTbl').onchange();};}
   const go=(id,f)=>{const el=q(id);if(el)el.onclick=()=>{close();setTimeout(f,30);};};
   go('#wmFlt',()=>$('#wFlt').click());go('#wmRnd',()=>$('#wRnd').click());go('#wmRndC',()=>$('#rndCfg').click());
-  go('#wmCourse',()=>$('#courseBtn').click());go('#wmJuke',openJukebox);go('#wmDaily',()=>{track('daily-open','今日のチャレンジを開く');const D=dailyState();if(!D){toast(L('曲を追加すると今日のチャレンジが出ます','Add songs to get a daily challenge'));return;}const c=CHARTS.find(x=>x.hash===D.hash);if(c)openDetail(c);});go('#wmRec',()=>$('#recBtn').click());go('#wmGuide',openSongGuide);go('#wmTidy',openTidy);go('#wmRank',openMyRank);irCheckDown(()=>{const e=q('#wmRankD');if(e)e.innerHTML=irDownText();});
+  go('#wmCourse',()=>$('#courseBtn').click());go('#wmJuke',openJukebox);go('#wmDaily',()=>{track('daily-open','今日のチャレンジを開く');const D=dailyState();if(!D){toast(L('曲を追加すると今日のチャレンジが出ます','Add songs to get a daily challenge'));return;}const c=CHARTS.find(x=>x.hash===D.hash);if(c)openDetail(c);});go('#wmRec',()=>$('#recBtn').click());go('#wmGuide',openSongGuide);go('#wmArena',openArena);go('#wmTidy',openTidy);go('#wmRank',openMyRank);irCheckDown(()=>{const e=q('#wmRankD');if(e)e.innerHTML=irDownText();});
   go('#wmSet',()=>$('#setBtn').click());
   q('#wmAdd').addEventListener('click',()=>setTimeout(close,50));
   NAV.ctx='';if(NAV.on)setTimeout(()=>navMark(navCtx()),30);
@@ -4967,7 +4968,7 @@ importShared();
 /* ---------- data export / import ---------- */
 async function exportData(){
   let replays=[];try{replays=await DB.all('replays')||[];}catch(e){}
-  const data={app:'BeSmart',kind:'backup',v:1,date:new Date().toISOString(),rec:REC,fav:[...FAV],folders:FOLDERS,tags:TAGS,stats:STATS,ach:ACH,achc:ACHC,courses:COURSES,settings:S,presets:PRESETS,replays,memo:MEMO,goals:GOALS,daily:jget('daily',{}),listen:LISTEN,ir:IRID.pid?{pid:IRID.pid,secret:IRID.secret,name:IRID.name}:null};
+  const data={app:'BeSmart',kind:'backup',v:1,date:new Date().toISOString(),rec:REC,fav:[...FAV],folders:FOLDERS,tags:TAGS,stats:STATS,ach:ACH,achc:ACHC,courses:COURSES,settings:S,presets:PRESETS,replays,memo:MEMO,goals:GOALS,daily:jget('daily',{}),arena:jget('arena',null),listen:LISTEN,ir:IRID.pid?{pid:IRID.pid,secret:IRID.secret,name:IRID.name}:null};
   const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
   const d=new Date(),p=n=>String(n).padStart(2,'0');
   const name=`besmart-backup-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`;
@@ -5074,6 +5075,7 @@ $('#impGo').onclick=async()=>{
   if(d.memo&&typeof d.memo==='object'){for(const k in d.memo)if(replace||!MEMO[k])MEMO[k]=d.memo[k];memoSave();}
   if(d.goals&&typeof d.goals==='object'){for(const k in d.goals)if(replace||!GOALS[k])GOALS[k]=d.goals[k];goalsSave();}
   if(d.daily&&typeof d.daily==='object'){const D=jget('daily',{});if((d.daily.best||0)>(D.best||0)||replace)jset('daily',Object.assign({},D,{streak:d.daily.streak,best:Math.max(D.best||0,d.daily.best||0),last:d.daily.last,total:Math.max(D.total||0,d.daily.total||0)}));}
+  if(d.arena&&typeof d.arena.k==='number'){const a=jget('arena',null);if(replace||!a||(d.arena.n||0)>(a.n||0))jset('arena',d.arena);}
   for(const t in (d.tags||{}))if(Array.isArray(d.tags[t]))TAGS[t]=[...new Set([...(TAGS[t]||[]),...d.tags[t]])];
   saveTags();saveRec();saveFav();saveFolders();saveStats();saveAch();try{localStorage.setItem(LSK+'achc',JSON.stringify(ACHC));}catch(e){}saveCourses();impData=null;show('#impDlg',false);
   toast(L(`読み込みました（記録 ${Object.keys(d.rec).length}件・リプレイ ${nr}件）`,`Imported (${Object.keys(d.rec).length} records, ${nr} replays)`));
@@ -5596,8 +5598,8 @@ function setLoad(t,r){$('#loadTxt').textContent=t;$('#loadBar').style.width=Math
 let lastPlay=null,lastMode=null,lastMeta=null;
 function snapOpts(){return {judgeBase:S.judgeBase,arr:S.arr,arr2:S.arr2,flip:S.flip,legacy:S.legacy,lnmode:S.lnmode,autoScr:S.autoScr,expand:S.expand,gauge:S.gauge,gas:S.gas,gasMin:S.gasMin,judgeAlg:S.judgeAlg,reduce:S.reduce,arrPat:S.arrPat,playRate:S.playRate,noScroll:!!S.noScroll,noMine:!!S.noMine};}
 async function startPlay(meta,mode){
-  track(mode.viewer?'viewer':mode.auto?'play-auto':mode.practice?'practice':mode.replay?'replay':mode.tutorial?'tutorial':mode.course?'course':'play',
-    mode.viewer?'譜面ビューア':mode.auto?'オートプレイ':mode.practice?'練習':mode.replay?'リプレイ':mode.tutorial?'チュートリアル':mode.course?'コース':'プレイ開始');
+  track(mode.viewer?'viewer':mode.auto?'play-auto':mode.practice?'practice':mode.replay?'replay':mode.tutorial?'tutorial':mode.course?'course':mode.arena?'arena-song':'play',
+    mode.viewer?'譜面ビューア':mode.auto?'オートプレイ':mode.practice?'練習':mode.replay?'リプレイ':mode.tutorial?'チュートリアル':mode.course?'コース':mode.arena?'アリーナの1曲':'プレイ開始');
   GHOST=null;
   JBAUTO=!!mode.jbw;clearTimeout(JBW_T);
   if(JB.on&&!mode.viewer){jbPause();}if(JBV.on)closeJbBga();
@@ -5653,6 +5655,7 @@ async function startPlay(meta,mode){
       await new Promise(r=>setTimeout(r,fail?700:150));
     }
     const opts=mode.replay?mode.replay.opts:mode.tutorial?Object.assign(snapOpts(),{arr:'off',arr2:'off',flip:false,gauge:'aeasy',gas:false,autoScr:false,legacy:false,lnmode:'ln'}):snapOpts();
+    if(mode.arena){opts.gauge='normal';opts.gas=false;opts.playRate=1;}
     if(mode.course&&mode.course.idx>0&&mode.course.carry)opts.gauge=mode.course.carry.cur;
     if(mode.course&&mode.course.co&&mode.course.co.grade){if(!(mode.course.idx>0&&mode.course.carry))opts.gauge='hard';opts.gas=false;opts.reduce='off';opts.playRate=1;
       if(!['off','mirror'].includes(opts.arr))opts.arr='off';if(!['off','mirror'].includes(opts.arr2))opts.arr2='off';
@@ -5666,7 +5669,7 @@ async function startPlay(meta,mode){
      await strPrep(chart,buffers,rt,m0?m0.time-1:null,1e9,f=>setLoad(L(`速度に合わせて音を準備中… ${Math.round(f*100)}%`,`Preparing the sounds for this speed… ${Math.round(f*100)}%`),f));}
     show('#loading',false);
     if(base2!==base&&!mode.replay)toast(L(`${base.mode.toUpperCase()}→${base2.mode.toUpperCase()}に変換してプレイ（記録されません）`,`Playing converted ${base.mode.toUpperCase()}→${base2.mode.toUpperCase()} (not recorded)`),2600);
-    const so={reduced:base2!==base,meta,opts,seed,auto:!!mode.auto,practice:mode.practice||null,replay:mode.replay||null,viewer:!!mode.viewer,tutorial:mode.tutorial?meta._demo.msgs:null,course:mode.course||null};
+    const so={reduced:base2!==base,meta,opts,seed,auto:!!mode.auto,practice:mode.practice||null,replay:mode.replay||null,viewer:!!mode.viewer,tutorial:mode.tutorial?meta._demo.msgs:null,course:mode.course||null,arena:mode.arena||null};
     if(mode.battle&&BATTLE_MODES.includes(chart.mode)){
       const seed2=(seed*2654435761+12345)>>>0;
       const chart2=makePlay(base2,Object.assign({},opts,{seed:seed2}));
@@ -5679,7 +5682,7 @@ async function startPlay(meta,mode){
       if(innerHeight>innerWidth)toast(L('横向きにすると遊びやすくなります。左半分が1P、右半分が2Pです','Turn sideways for more room. Left half is 1P, right half is 2P'),3000);
     }else{
       let GH=null;
-      const canGhost=S.ghost!=='off'&&!meta.demo&&!mode.auto&&!mode.practice&&!mode.replay&&!mode.viewer&&!mode.tutorial&&!mode.course&&base2===base&&!(opts.playRate&&opts.playRate!==1);
+      const canGhost=S.ghost!=='off'&&!meta.demo&&!mode.auto&&!mode.practice&&!mode.replay&&!mode.viewer&&!mode.tutorial&&!mode.course&&!mode.arena&&base2===base&&!(opts.playRate&&opts.playRate!==1);
       if(canGhost){try{
         let rp=null;if(S.ghostVs==='rival')rp=await DB.get('replays',RIV(meta.hash));
         if(!rp)rp=await DB.get('replays',meta.hash);
@@ -5814,7 +5817,7 @@ function startGame(chart,buffers,images,o){
   if(o.course&&o.course.carry){for(const k in GT)gauges[k]=Object.assign({},o.course.carry.gauges[k]);cur=o.course.carry.cur;}
   const autoLanes=new Set();if(o.auto)for(let l=0;l<chart.M.lanes;l++)autoLanes.add(l);else if(o.opts.autoScr)chart.M.scr.forEach(l=>autoLanes.add(l));
   const T0=(startT!=null?startT:0)-2.0;
-  G={chart,buffers,images,meta:o.meta,opts:o.opts,seed:o.seed,auto:o.auto,practice:o.practice,replay:o.replay,viewer:o.viewer,tut:o.tutorial,course:o.course,
+  G={chart,buffers,images,meta:o.meta,opts:o.opts,seed:o.seed,auto:o.auto,practice:o.practice,replay:o.replay,viewer:o.viewer,tut:o.tutorial,course:o.course,arena:o.arena||null,
     rate,T0,clock0:actx.currentTime+0.15,ofs:o.replay?o.replay.ofs:S.ofs,ksAuto:S.ksMode==='auto'&&!o.auto,
     W:judgeWindows(chart.rank,chart.defexrank,o.opts.expand,o.opts.judgeBase,chart.mode),lnmode,N,total,gain:total/Math.max(1,N),
     counts:{PG:0,GR:0,GD:0,BD:0,PR:0,KP:0},mineHits:0,combo:0,maxCombo:0,judged:0,
@@ -6228,6 +6231,7 @@ function draw(){
     else{const km=keyMap(G.chart.mode),inv={};for(const k in km)if(inv[km[k]]==null)inv[km[k]]=k;const kn=k=>String(k).replace(/^Key/,'').replace(/^Digit/,'').replace(/^Numpad/,'N').replace(/Left$|Right$/,'').replace('Space','␣').replace('Shift','⇧').replace('Control','Ctrl').slice(0,5);
       g.font=`${Math.round(Math.min(areaW*0.04,15))}px ${GF()}`;for(const l of L_.order){if(xs[l]==null||inv[l]==null)continue;g.fillStyle=PP.hi;g.fillText(kn(inv[l]),xs[l]+ws[l]/2,judgeY+16);}}
     g.restore();}
+  if(G.arena&&!G.ended)arenaDraw(areaX,areaW,PP);
   const GHd=GHOST&&!BT&&!G.ghost&&!G.replay?GHOST:null;
   if(GHd&&S.ghost==='lane'){for(const l of L_.order){if(xs[l]==null)continue;const a=GHd.pressed[l]?1:Math.max(0,1-(nowMs-GHd.beam[l])/160);if(a<=0)continue;
     const bh=Math.max(6,nh*1.3);g.fillStyle=`rgba(255,255,255,${.4*a})`;quad(xs[l]+ws[l]*.18,judgeY-bh-4,ws[l]*.64,bh);
@@ -6982,8 +6986,8 @@ $('#pauseBtn').onclick=()=>togglePause(true);
 $('#resumeBtn').onclick=()=>togglePause(false);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G&&G.viewer)viewerPause(true);else togglePause(true);}});
 function stopAll(){if(RECV)recStop(false);if(!G)return;stopVideos();for(const P of (BT?BT.P:[G]))for(const k in P.playing){try{P.playing[k].stop();}catch(e){}}}
-function toLib(){camIdle(60000);strClear();GHOST=null;RECMODE=false;JBAUTO=false;clearTimeout(JBW_T);if(RECLAST){try{URL.revokeObjectURL(RECLAST.url);}catch(e){}RECLAST=null;}wakeOff();document.body.classList.remove('noscan');stopAll();cancelAnimationFrame(raf);if(BT){bAct(0);BT=null;hold=new Map();}const wasCourse=G&&G.course;G=null;CS=null;['#game','#pause','#result','#vbar','#cnext'].forEach(s=>show(s,false));show('#lib',true,'block');toastRestore();if(actx)actx.resume();renderLibrary();try{jbPaint();}catch(e){}}
-function retry(same){clearTimeout(JBW_T);const seed=G?G.seed:undefined;stopAll();if(BT){bAct(0);BT=null;hold=new Map();cancelAnimationFrame(raf);}show('#pause',false);show('#result',false);
+function toLib(){camIdle(60000);strClear();GHOST=null;RECMODE=false;JBAUTO=false;clearTimeout(JBW_T);if(RECLAST){try{URL.revokeObjectURL(RECLAST.url);}catch(e){}RECLAST=null;}wakeOff();document.body.classList.remove('noscan');stopAll();cancelAnimationFrame(raf);if(BT){bAct(0);BT=null;hold=new Map();}const wasCourse=G&&G.course;G=null;CS=null;AR=null;['#game','#pause','#result','#vbar','#cnext'].forEach(s=>show(s,false));show('#lib',true,'block');toastRestore();if(actx)actx.resume();renderLibrary();try{jbPaint();}catch(e){}}
+function retry(same){if(G&&G.arena&&!G.ended){toast(L('アリーナでは、やり直しはできません','No restarts in the arena'));return;}clearTimeout(JBW_T);const seed=G?G.seed:undefined;stopAll();if(BT){bAct(0);BT=null;hold=new Map();cancelAnimationFrame(raf);}show('#pause',false);show('#result',false);
   if(G&&G.course){const co=G.course.co;actx.resume().then(()=>startCourse(co));return;}
   actx.resume().then(()=>{if(!lastMeta)return;startPlay(lastMeta,Object.assign({},lastMode,{seed:same?seed:undefined,replay:null}));});}
 $('#quitBtn').onclick=toLib;
@@ -7183,6 +7187,7 @@ function finish(){if(G&&G.ghost){G.ended=true;return;}if(BT){if(G.ended)return;G
   if(G.auto&&!G.viewer&&!G.replay&&!G.tut&&!G.practice&&!G.failed){try{ACHC.watch=(ACHC.watch||0)+1;saveC();const got=checkAch(R,{hour:new Date().getHours()});if(got.length)R.ach=got;}catch(e){}}
   const delay=G.celebrate?1900:G.failed?900:300;
   if(G.course){setTimeout(()=>courseNext(R),delay);return;}
+  if(G.arena){setTimeout(()=>arenaNext(R),delay);return;}
   if(G.tut){setTimeout(()=>{toLib();toast(L('チュートリアル完了！','Tutorial complete!'),3000);},800);return;}
   setTimeout(()=>showResult(R),delay);
 }
@@ -7388,6 +7393,98 @@ function courseNext(R){
     lamp,failed,rank:rankOf(rate),rate,ex,max,bp,combo:cs.maxCombo,N:cs.N,counts:Object.assign({},cs.agg),fs:null,gauge:GT[G.cur],gv:G.gauges[G.cur].v,
     glog:[],dts:[],lim:G.W.BD*1000,thumb:null,opts:G.opts,date:new Date(),songs:cs.charts.map((c,i)=>({t:c.title,r:cs.results[i]}))};
   $('#rRetry').onclick=()=>retry(false);$('#rBack').onclick=toLib;$('#rShare').onclick=()=>openShare(SH);
+}
+
+/* ======================= ARENA (solo): four songs against three opponents ======================= */
+/* Opponents are other players' ranking records when someone has a record on all four songs; the other seats are CPUs whose strength depends on the class only. */
+let AR=null;
+const AR_CLS=['C5','C4','C3','C2','C1','B5','B4','B3','B2','B1','A5','A4','A3','A2','A1'],AR_PT=[3,2,1,0],AR_STEP=3;
+const arSkillOf=k=>1+k*0.85;                     // class -> the level at which its CPUs score about 78%
+const arRate=(s,lv)=>1/(1+Math.exp(-(0.28*(s-lv)+1.25)));
+const arLv=c=>{const l=lvNum(c.level),e=Math.max(1,Math.min(14,npsOf(c)*0.9+1));return l>0&&Math.abs(l-e)<=4?l:e;};
+const arGauss=()=>{let a=0;for(let i=0;i<6;i++)a+=Math.random();return (a-3)/0.707;};
+function arData(){let d=jget('arena',null);if(d&&d.k!=null)return d;
+  const v=PSTAT.slice(-40).map(x=>{const l=lvNum(x.lv);return l>0&&l<=14&&x.r>0.3&&!x.f?l+(Math.log(Math.min(.995,x.r)/(1-Math.min(.995,x.r)))-1.25)/0.28:null;}).filter(x=>x!=null).sort((a,b)=>b-a);
+  const s=v.length>=3?v[Math.floor(v.length*0.35)]:2;return {k:Math.max(0,Math.min(12,Math.round((s-1)/0.85)-1)),p:0,n:0,w:0,b:0,h:[]};}
+const arMenuText=()=>{const d=arData();return d.n?L(`${AR_CLS[d.k]}クラス・${d.n}戦 1位${d.w}回`,`Class ${AR_CLS[d.k]} · ${d.n} matches, ${d.w} wins`):L('4人で4曲のスコアを競う','Four players, four songs');};
+const AR_NAMES=['ハル','ミナト','ソラ','アオイ','レン','ユズ','カイ','ツムギ','リク','ナギ','ヒナタ','イオリ','シオン','コハク','トワ','メイ','ルカ','スズ'];
+const AR_LIKE=[['scratch','皿','scratches'],['chord','同時押し','chords'],['peak','発狂','bursts'],['notes','物量','density']];
+function arCpu(k,used){const nm=AR_NAMES.filter(n=>!used.has(n)),n=nm[Math.random()*nm.length|0];used.add(n);const lk=AR_LIKE[Math.random()*AR_LIKE.length|0];
+  return {name:n,cpu:true,s:arSkillOf(k)+arGauss()*0.9,like:lk};}
+function arCpuRate(p,c){const rd=c.radar||{},v=rd[p.like[0]]||0;return Math.max(.08,Math.min(.997,arRate(p.s+arGauss()*0.8+(v>=55?1:0),arLv(c))));}
+const arPool=m=>LIBLIST.filter(c=>c.hash&&!c.demo&&!c.missing&&c.archiveId&&c.notesN>=30&&(c.endTime||0)>=20&&(c.endTime||0)<=400&&(m?c.mode===m:c.mode==='7k'||c.mode==='5k'));
+/* songs near a strength, avoiding titles already chosen */
+function arPick(pool,s,taken){const t=new Set(taken.map(c=>normTitle(c.title))),h=new Set(taken.map(c=>c.hash));let l=pool.filter(c=>!t.has(normTitle(c.title)));if(!l.length)l=pool.filter(c=>!h.has(c.hash));if(!l.length)l=pool;
+  l=l.slice().sort((a,b)=>Math.abs(arLv(a)-s)-Math.abs(arLv(b)-s));l=l.slice(0,Math.max(2,Math.min(16,Math.ceil(l.length*0.3))));return l[Math.random()*l.length|0];}
+async function arMatch(my){
+  const d=arData(),s=arSkillOf(d.k),mode=my?my.mode:(()=>{const n7=arPool('7k').length;return n7?'7k':'5k';})(),pool=arPool(mode);
+  const first=my||arPick(pool,s,[]);let songs=null,real=[];
+  if(IR_API&&navigator.onLine!==false){try{   // look for people with records on the same songs
+    const cand=[first];for(let i=0;i<11&&cand.length<pool.length;i++){const c=arPick(pool,s+(i%3-1),cand);if(!cand.includes(c)&&c.md5)cand.push(c);}
+    const by=new Map(),me=IRID.name||'';
+    await Promise.race([Promise.all(cand.map(async c=>{if(!c.md5)return;const x=await beRanking(c.md5,50,irCurVar(c));for(const e of (x&&x.entries)||[]){if(e.me||!e.notes||(me&&e.name===me))continue;if(!by.has(e.name))by.set(e.name,new Map());by.get(e.name).set(c,Math.min(1,e.ex/(2*e.notes)));}})),new Promise(q=>setTimeout(q,4500))]);
+    const diff=l=>{const o=[],t=new Set();for(const c of l){const k=normTitle(c.title);if(!t.has(k)){t.add(k);o.push(c);}}return o;};
+    const best=[...by].map(([n,m])=>[n,m,diff([first,...[...m.keys()].filter(c=>c!==first)])]).filter(x=>x[1].has(first)&&x[2].length>=4).sort((a,b)=>b[2].length-a[2].length)[0];
+    if(best){songs=best[2].slice(0,4);real=[...by].filter(([,m])=>songs.every(c=>m.has(c))).slice(0,3).map(([n,m])=>({name:n,cpu:false,rates:songs.map(c=>m.get(c))}));}
+  }catch(e){console.warn('arena',e);}}
+  const used=new Set(),P=[{name:IRID.name||L('あなた','You'),me:true}].concat(real);while(P.length<4)P.push(arCpu(d.k,used));
+  if(!songs){songs=[first];while(songs.length<4)songs.push(arPick(pool,P[songs.length].s||s,songs));}
+  // who chose which song
+  const by=songs.map((c,i)=>i===0?(my?P[0]:null):P[i].cpu?P[i]:null);
+  for(const p of P)if(p.cpu)p.rates=songs.map(c=>arCpuRate(p,c));
+  for(const p of P){p.w1=Math.random()*6;p.w2=2+Math.random()*3;p.pt=0;p.sum=0;p.log=[];}
+  return {P,songs,by,idx:0,k:d.k,mode};}
+/* the opponent's score so far: follows the final rate, with small ups and downs in the middle */
+function arEx(p,i,judged,N){if(p.me)return G.counts.PG*2+G.counts.GR;const q=Math.min(1,judged/Math.max(1,N)),wob=0.05*Math.sin(p.w1+i+q*p.w2*3)*4*q*(1-q);return Math.max(0,Math.min(judged*2,Math.round(2*N*(p.rates[i]*q+wob*(1-p.rates[i])))));}
+const arRank=(l,key)=>{const o=l.slice().sort((a,b)=>key(b)-key(a));return o.map(p=>({p,v:key(p),rk:l.filter(q=>key(q)>key(p)).length}));};
+function arenaDraw(ax,aw,PP){const A=G.arena,F=GF(),me=G.counts.PG*2+G.counts.GR,l=arRank(A.P,p=>arEx(p,A.idx,G.judged,G.N)),side=W-(ax+aw)>=170,w=side?Math.min(190,W-ax-aw-16):Math.min(168,aw*0.46),x=side?ax+aw+8:ax+aw-w-4,y=safeTop+(side?64:112),h=17;
+  g.save();g.textBaseline='middle';g.globalAlpha=.78;g.fillStyle=S.theme==='light'?'#fff':'#000';g.fillRect(x,y,w,h*4+8);g.globalAlpha=1;g.font='13px '+F;
+  l.forEach((o,i)=>{const yy=y+4+h*(i+.5),mine=o.p.me,d=o.v-me;g.fillStyle=mine?PP.hi:PP.ink||PP.dim;g.textAlign='left';let n=o.p.name;while(n.length>1&&g.measureText(n).width>w-78)n=n.slice(0,-1);g.fillText(`${o.rk+1} ${n}`,x+6,yy);g.textAlign='right';g.fillText(mine?String(me):(d>0?'+':d<0?'−':'±')+Math.abs(d),x+w-6,yy);});g.restore();}
+function arRow(o,extra,pt){const p=o.p;return `<div class="tdr" style="${p.me?'color:var(--hi)':''}"><b style="min-width:2.6em;text-align:left">${o.rk+1}${L('位','')}</b><span>${esc(p.name)}${p.cpu?` <small style="display:inline">CPU</small>`:p.me?'':` <small style="display:inline">${L('ランキングの記録','ranking record')}</small>`}${extra?`<small>${extra}</small>`:''}</span><b>${pt}</b></div>`;}
+function openArena(){
+  if($('#arDlg'))return;track('arena-open','アリーナを開く');
+  const ov=document.createElement('div');ov.className='overlay';ov.id='arDlg';ov.style.cssText='display:flex;z-index:14';document.body.appendChild(ov);
+  const close=()=>ov.remove(),cur=WHL.cur&&WHL.cur.hash&&arPool().includes(WHL.cur)?WHL.cur:null,d=arData(),n=arPool().length;jset('arena',d);let mine=!!cur;
+  const box=h=>{ov.innerHTML=`<div class="box card" style="max-height:94vh;overflow:auto">${h}</div>`;};
+  const gauge=`<div style="display:flex;gap:4px;justify-content:center;margin:6px 0">${Array.from({length:AR_STEP*2+1},(_,i)=>i-AR_STEP).map(i=>`<i style="width:26px;height:10px;border:1px solid var(--ink);background:${i===d.p?'var(--hi)':'none'}"></i>`).join('')}</div>`;
+  box(`<h2>🏟 ${L('アリーナ','Arena')}</h2>
+    <div style="text-align:center"><small>${L('今のクラス','Your class')}</small><div style="font-size:52px;line-height:1.1;color:var(--hi)">${AR_CLS[d.k]}</div>${gauge}
+    <div class="hlp" style="margin:0">${d.k<AR_CLS.length-1?L(`あと${AR_STEP-d.p}つ右に進むと昇級`,`${AR_STEP-d.p} more to move up`):L('いちばん上のクラスです','Top class')}${d.n?L(`　／　${d.n}戦・1位${d.w}回`,` / ${d.n} matches, ${d.w} wins`):''}</div></div>
+    <div class="hlp" style="margin:12px 0">${L('4人で4曲を遊び、曲ごとの順位でポイントを競います（1位3・2位2・3位1）。1曲目はあなた、残りは相手が選びます。相手は、同じ4曲の記録を持つ人がいればその人の記録、いなければCPUです。','Four songs, four players. Points for each song: 3, 2, 1, 0. You choose the first song. Opponents are real ranking records when someone has played all four songs, otherwise CPUs.')}</div>
+    <div class="row"><span>${L('1曲目','First song')}</span><select id="arPickSel" style="max-width:62%">${cur?`<option value="1">${esc(cur.title)} ☆${esc(cur.level)}</option>`:''}<option value="0">${L('おまかせ','Random')}</option></select></div>
+    ${cur?'':`<div class="hlp" style="margin:0 0 6px">${L('曲選択で曲に合わせてから開くと、その曲を選べます。','Open this with a song selected to pick that song.')}</div>`}
+    ${n<4?`<div class="hlp">${L('7鍵か5鍵の譜面が4つ以上必要です。','You need at least four 7K or 5K charts.')}</div>`:''}
+    <button class="pri" id="arGo" ${n<4?'disabled':''}>${L('対戦を始める','Start a match')}</button><button id="arX">${L('閉じる','Close')}</button>`);
+  const q=i=>ov.querySelector(i);q('#arX').onclick=close;ov.onclick=e=>{if(e.target===ov&&q('#arX'))close();};
+  q('#arGo').onclick=async()=>{mine=q('#arPickSel').value==='1';ensureAudio();stopPreview();
+    box(`<h2>🏟 ${L('対戦相手を探しています…','Finding opponents…')}</h2><div class="hlp" style="text-align:center;padding:24px 0">${L('ランキングの記録を調べています','Checking ranking records')}</div>`);
+    let M;try{[M]=await Promise.all([arMatch(mine?cur:null),new Promise(r=>setTimeout(r,900))]);}catch(e){close();toast('⚠ '+e.message);return;}
+    if(!document.body.contains(ov))return;
+    box(`<h2>🏟 ${L('対戦相手が決まりました','Match found')}</h2>${M.P.map(p=>`<div class="tdr" style="${p.me?'color:var(--hi)':''}"><span>${esc(p.name)}<small>${p.me?(IRID.name?L('あなた','You'):AR_CLS[M.k]):p.cpu?`CPU・${AR_CLS[M.k]}・${L('得意：'+p.like[1],'likes '+p.like[2])}`:L('ランキングの記録と対戦','Ranking record')}</small></span></div>`).join('')}
+      <div style="color:var(--hi);margin:12px 0 2px">${L('遊ぶ曲','Songs')}</div>${M.songs.map((c,i)=>`<div class="tdr"><b style="min-width:1.6em;text-align:left">${i+1}</b><span>${esc(c.title)}<small>☆${esc(c.level)}${M.by[i]?L(`　選曲：${esc(M.by[i].name)}`,` picked by ${esc(M.by[i].name)}`):''}</small></span></div>`).join('')}
+      <button class="pri" id="arStart">${L('スタート','Start')}</button><button id="arX">${L('やめる','Cancel')}</button>`);
+    q('#arX').onclick=close;q('#arStart').onclick=()=>{close();track('arena-start','アリーナ開始');AR=M;arenaSong();};};
+}
+function arenaSong(){const A=AR,c=A.songs[A.idx];show('#result',false);
+  $('#cnextTxt').innerHTML=`<div class="hlp">🏟 ${L('アリーナ','Arena')}　${A.idx+1} / 4${A.by[A.idx]?L(`　選曲：${esc(A.by[A.idx].name)}`,` picked by ${esc(A.by[A.idx].name)}`):''}</div><div class="dt">${esc(c.title)} ${esc(c.subtitle||'')}</div><div class="hlp">☆${esc(c.level)}</div>`;
+  show('#cnext',true);setTimeout(()=>{show('#cnext',false);if(AR===A)startPlay(c,{arena:A});},1900);}
+function arenaNext(R){
+  const A=G&&G.arena;if(!A||AR!==A)return;const i=A.idx,meta=G.meta,N=G.N;
+  const sc=new Map(A.P.map(p=>[p,p.me?R.ex:Math.round(2*N*p.rates[i])])),l=arRank(A.P,p=>sc.get(p));
+  for(const o of l){const p=o.p;p.got=AR_PT[o.rk];p.pt+=p.got;p.sum+=N?o.v/(2*N):0;p.log.push(o.rk);}
+  const tot=arRank(A.P,p=>p.pt*1000+p.sum),last=i>=A.songs.length-1,mr=l.find(o=>o.p.me).rk,ft=tot.find(o=>o.p.me).rk;let end='';
+  if(last){const d=arData(),k0=d.k;d.n++;if(!ft)d.w++;d.p+=[2,1,-1,-2][ft];let mv=0;
+    if(d.p>=AR_STEP){if(d.k<AR_CLS.length-1){d.k++;d.p=0;mv=1;}else d.p=AR_STEP;}else if(d.p<=-AR_STEP){if(d.k>0){d.k--;d.p=0;mv=-1;}else d.p=-AR_STEP+1;}
+    d.b=Math.max(d.b||0,d.k);d.h=(d.h||[]).concat([[Date.now(),ft,k0]]).slice(-50);jset('arena',d);track('arena-end','アリーナ終了');
+    end=`<div class="advc" style="text-align:center"><div style="font-size:34px;color:var(--hi)">${L(`総合 ${ft+1}位`,`#${ft+1} overall`)}</div><b>${mv>0?L(`昇級！ ${AR_CLS[k0]} → ${AR_CLS[d.k]}`,`Moved up! ${AR_CLS[k0]} → ${AR_CLS[d.k]}`):mv<0?L(`${AR_CLS[k0]} → ${AR_CLS[d.k]} に降級`,`Moved down: ${AR_CLS[k0]} → ${AR_CLS[d.k]}`):L(`${AR_CLS[d.k]}クラス・昇級まであと${AR_STEP-d.p}`,`Class ${AR_CLS[d.k]}, ${AR_STEP-d.p} to move up`)}</b></div>`;}
+  $('#resultBox').innerHTML=`<div class="hlp" style="text-align:center">🏟 ${L('アリーナ','Arena')} ${i+1} / 4　${esc(G.chart.title)}</div>${end}
+    ${last?'':`<div class="res-clear" style="color:${mr===0?'var(--hi)':'var(--ink)'}">${L(`${mr+1}位`,`#${mr+1}`)}　+${AR_PT[mr]}</div>`}
+    <div style="color:var(--hi);margin:10px 0 0">${L('この曲のスコア','This song')}</div>${l.map(o=>arRow(o,`${(N?o.v/(2*N)*100:0).toFixed(2)}%${o.p.me&&R.news.ex?L('　自己ベスト更新','　new best'):''}`,`${o.v}<small>+${o.p.got}</small>`)).join('')}
+    <div style="color:var(--hi);margin:14px 0 0">${last?L('最終結果','Final'):L('ここまでの合計','Total so far')}</div>${tot.map(o=>arRow(o,o.p.log.map(x=>L(`${x+1}位`,`#${x+1}`)).join('・'),`${o.p.pt}<small>${L('ポイント','pts')}</small>`)).join('')}
+    <div id="irBox"></div>
+    ${last?`<button class="pri" id="arAgain">${L('もう一戦','Play again')}</button><button id="rBack">${L('曲選択へ','Back to songs')}</button>`:`<button class="pri" id="arNext">${L('次の曲へ','Next song')}</button><button id="rBack">${L('途中でやめる（クラスは変わりません）','Quit (your class stays the same)')}</button>`}`;
+  show('#result',true);resTop();try{if(meta&&meta.md5)irAfterPlay(R,meta);}catch(e){console.warn(e);}
+  $('#rBack').onclick=toLib;if(last)$('#arAgain').onclick=()=>{toLib();openArena();};else $('#arNext').onclick=()=>{stopAll();A.idx++;arenaSong();};
 }
 
 /* ---------- result sharing ---------- */
