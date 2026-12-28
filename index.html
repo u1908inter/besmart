@@ -1912,7 +1912,7 @@ function toast(t,ms){const el=$('#toast');clearTimeout(toastT);const first=Strin
 /* ---------- settings ---------- */
 const DEF={gauge:'normal',gas:false,arr:'off',arr2:'off',flip:false,lnmode:'chart',autoScr:false,legacy:false,expand:false,
   hs:3,fix:'main',fhs:false,green:600,suddenOn:false,sudden:20,hiddenOn:false,hidden:15,lift:0,
-  ofs:0,vofs:0,volM:.8,volK:1,volB:1,bga:'on',bgaA:.6,laneA:.4,bgaFit:'keep',setAll:false,uiFont:'dot',bpmWarn:true,birOn:true,birView:'all_clients',irOn:false,camOn:false,camDev:'user',camPos:'auto',camSize:30,camRot:'0',camMir:false,camZoom:1,noteCol:'auto',noteEdge:false,noScroll:false,noMine:false,volNorm:false,volPv:0.5,rateSemi:false,keepPitch:true,pvKeep:'100',hsStep:'0.25',greenStep:'10',hsAnim:0,noteA:1,barA:1,ksMiss:false,table:'',tblMissing:true,playRate:1,arrPat:'',reduce:'off',preview:'auto',pvPre:true,judgeBase:'lr2',scrSens:6,scrHold:90,scrRev:true,rub:true,tapAdj:true,tapOfs:{},vib:'off',wake:true,eco:false,judgeMs:true,fsDisp:'both',judgeAlg:'lowest',gasMin:'aeasy',white:true,judgeCount:true,pace:'off',ghost:'on',ghostVs:'best',recSrc:'',recoLv:'',libView:'wheel',wheelMenu:'menu',wheelFold:true,wheelGroup:true,wheelSe:true,flt:{},rnd:{src:'all',st:'all'},noteH:1,laneW:1,side:'L',edge:10,
+  ofs:0,vofs:0,volM:.8,volK:1,volB:1,bga:'on',bgaA:.6,laneA:.4,bgaFit:'keep',setAll:false,uiFont:'dot',bpmWarn:true,birOn:true,birView:'all_clients',irOn:false,camOn:false,camDev:'user',camPos:'auto',camSize:30,camRot:'0',camMir:false,camZoom:1,noteCol:'auto',noteEdge:false,noScroll:false,noMine:false,volNorm:false,volPv:0.5,rateSemi:false,keepPitch:true,pvKeep:'100',scrW:1.55,blackW:1,scrGap:0,keyGap:0,hsStep:'0.25',greenStep:'10',hsAnim:0,noteA:1,barA:1,ksMiss:false,table:'',tblMissing:true,playRate:1,arrPat:'',reduce:'off',preview:'auto',pvPre:true,judgeBase:'lr2',scrSens:6,scrHold:90,scrRev:true,rub:true,tapAdj:true,tapOfs:{},vib:'off',wake:true,eco:false,judgeMs:true,fsDisp:'both',judgeAlg:'lowest',gasMin:'aeasy',white:true,judgeCount:true,pace:'off',ghost:'on',ghostVs:'best',recSrc:'',recoLv:'',libView:'wheel',wheelMenu:'menu',wheelFold:true,wheelGroup:true,wheelSe:true,flt:{},rnd:{src:'all',st:'all'},noteH:1,laneW:1,side:'L',edge:10,
   keys:{},pad:{},midi:{},midiOn:false,sort:'title',fmode:'all',rate:1,
   preset:'',prof:null,profAuto:true,profCur:'speaker',lowProf:'speaker',fps:'auto',showFps:false,earlyGhost:true,
   lang:'auto',ksMode:'input',panel:'center',persp:false,celebrate:true,phosphor:'amber',playSkin:'crt',radarMode:'',wRadar:true,radarMe:false,statMode:''};
@@ -2045,6 +2045,11 @@ function SCHEMA(){return [
   {k:'panel',t:L('レーンの位置（横画面）','Lane position (landscape)'),h:L('横画面のとき、レーンを画面の中央・左・右のどこに置くかです。','Where the lanes sit in landscape: centre, left or right.'),sel:[['center',L('中央','Center')],['left',L('左','Left')],['right',L('右','Right')]]},
   {k:'noteH',t:L('ノーツの太さ','Note thickness'),h:L('ノーツの縦の太さです。細いとタイミングが見やすく、太いと見落としにくくなります。','Note thickness. Thinner shows timing precisely; thicker is harder to miss.'),r:[0.5,2.5,0.1],f:v=>'×'+v.toFixed(1)},
   {k:'laneW',t:L('レーン幅','Lane width'),h:L('レーン全体の横幅です。狭くすると目の移動が少なくなり、広くすると押しやすくなります。スマホでは<b>広め（90〜100%）がおすすめ</b>です。','Overall lane width. Narrower means less eye movement; wider is easier to hit. <b>90–100% is recommended on phones.</b>'),r:[0.5,1,0.05],f:v=>Math.round(v*100)+'%'},
+  {k:'scrW',t:L('皿の幅','Scratch width'),r:[0.8,3,0.05],f:v=>Math.round(v*100)+'%',h:L('スクラッチ（皿）のレーンの幅です。白い鍵盤の幅を100%とした大きさで、最初は155%です。レーン全体の幅は変わらないので、皿を広くすると鍵盤は少し細くなります。','Width of the scratch lane, relative to a white key (100%). Default 155%. The total width stays the same, so a wider scratch makes the keys a little narrower.')},
+  {k:'blackW',t:L('黒鍵の幅','Black key width'),r:[0.5,1.5,0.05],f:v=>Math.round(v*100)+'%',h:L('黒い鍵盤（7鍵なら2・4・6番目）の幅です。白い鍵盤の幅を100%とした大きさです。白鍵を広く使いたいときは下げます。黒鍵のない4鍵・5ボタンでは変わりません。','Width of the black keys (2, 4 and 6 in 7K), relative to a white key. Lower it to give the white keys more room. No effect in 4K and 5-button charts.')},
+  {k:'scrGap',t:L('皿と鍵盤のすき間','Gap beside the scratch'),r:[0,1,0.05],f:v=>v?Math.round(v*100)+'%':'OFF',h:L('皿と、となりの鍵盤の間をあけます。押し間違いを減らしたいときに。すき間を押したときは、近いほうのレーンに入ります。','Leaves space between the scratch and the keys, to avoid pressing the wrong one. A tap in the gap goes to the nearer lane.')},
+  {k:'keyGap',t:L('鍵盤どうしのすき間','Gap between keys'),r:[0,0.4,0.02],f:v=>v?Math.round(v*100)+'%':'OFF',h:L('鍵盤と鍵盤の間をあけて、レーンの区切りを見やすくします。すき間を押したときは、近いほうのレーンに入ります。','Leaves space between the keys so the lanes are easier to tell apart. A tap in a gap goes to the nearer lane.')},
+  {hint:'<div id="lanePv"></div>'},
  ]},
  {sec:L('配信・手元カメラ','Streaming & hand camera'),items:[
   {k:'camOn',t:L('手元カメラを表示','Show hand camera'),b:1,h:L('カメラの映像を、プレイ画面の中に小さく（ワイプで）表示します。コントローラーを操作する手元を映しながら配信や録画をしたいときに使います。「録画して遊ぶ」の動画にもカメラの映像が入ります。<br>映像はこの端末の中だけで使い、どこにも送信しません。マイクは使いません。<br>オートプレイ・リプレイ・2人対戦では表示しません。','Shows your camera in a small window on the play screen, for streaming or recording your hands on the controller. It is included in “Play and record” videos. The picture never leaves this device and the microphone is not used. Not shown in autoplay, replays or battle.')},
@@ -2096,7 +2101,7 @@ function SETGROUPS(){return [
   more:[[L('スピード・カバー','Speed & cover'),['fhs','fix','hidden','lift','hsStep','greenStep','hsAnim']],[L('ゲージ・配置','Gauge & arrangement'),['gas','gasMin','arr2','flip']],
    [L('譜面を変える','Change the chart'),['reduce','lnmode','noScroll','noMine','keepPitch','rateSemi']],[L('アシスト','Assist'),['legacy','expand','#ASSIST CLEAR']]]},
  {id:'look',ic:'🎨',t:L('見た目','Look'),d:L('デザイン・ノーツ・BGA・軽さ','Style, notes, BGA, performance'),main:['playSkin','phosphor','noteCol','noteH','laneW','bga'],
-  more:[[L('ノーツ・レーン','Notes & lanes'),['noteEdge','noteA','barA','laneA','panel','persp','earlyGhost','bpmWarn']],[L('プレイ中の表示','Play display'),['fsDisp','judgeCount','white','pace','ghost','celebrate']],
+  more:[[L('ノーツ・レーン','Notes & lanes'),['noteEdge','noteA','barA','laneA','panel','persp','earlyGhost','bpmWarn']],[L('鍵盤ごとの幅・間隔','Width and spacing of each key'),['#lanePv','scrW','blackW','scrGap','keyGap']],[L('プレイ中の表示','Play display'),['fsDisp','judgeCount','white','pace','ghost','celebrate']],
    ['BGA',['bgaFit','bgaA']],[L('動きの軽さ・電池','Performance & battery'),['eco','fps','#hzInfo','showFps']],[L('文字・言語','Type & language'),['uiFont','lang']]]},
  {id:'sound',ic:'🔊',t:L('音とタイミング','Sound & timing'),d:L('音ズレ・音量・判定','Delay, volume, judgement'),main:['@spCal','ofs','vofs','volM','volK','volB'],
   more:[[L('音量','Volume'),['volPv','volNorm']],[L('キー音','Keysounds'),['ksMode','ksMiss']],[L('判定','Judgement'),['judgeBase','judgeAlg']]]},
@@ -2113,7 +2118,7 @@ const SETISSUES=()=>[
  {id:'sync',t:L('音とずれる','Out of sync'),d:L('まず「音のズレを測る」を試してください。音に合わせてタップするだけで合わせられます。','Start with “Measure audio delay”: just tap along with the sound.'),k:['@spCal','ofs','vofs']},
  {id:'speed',t:L('速くて見えない・遅い','Too fast / too slow'),d:S.fhs?L('「表示時間」を大きくするとゆっくり、小さくすると速く流れます。上カバーは、上のほうのノーツを隠して見る範囲をせまくします。','A longer visible time means slower notes. The top cover hides the upper part of the lanes.'):L('「スピード」を下げるとゆっくり、上げると速く流れます。曲によって速さが変わるのが気になるときは「表示時間を固定」をONに。','Lower the speed for slower notes. Turn on “Keep visible time constant” if it differs from song to song.'),k:['hs','green','fhs','sudden']},
  {id:'hard',t:L('難しすぎる','Too hard'),d:L('ゲージを EASY にすると、クリアしやすくなります。それでも難しければ、鍵盤を減らすか、皿を自動にしてみてください。','The EASY gauge makes clearing easier. Fewer keys or auto scratch help too.'),k:['gauge','reduce','autoScr','playRate','expand']},
- {id:'press',t:L('押しにくい','Hard to press'),d:L('レーン幅を広くして、皿を押しやすい側に置くのが近道です。','Widen the lanes and put the scratch on the side you prefer.'),k:['laneW','side','edge','rub','tapAdj']},
+ {id:'press',t:L('押しにくい','Hard to press'),d:L('レーン幅を広くして、皿を押しやすい側に置くのが近道です。','Widen the lanes and put the scratch on the side you prefer.'),k:['laneW','side','#lanePv','scrW','scrGap','edge']},
  {id:'see',t:L('ノーツが見えにくい','Notes are hard to see'),d:L('ノーツを太くするか、縁どりをつけてください。背景がまぶしい曲では、BGAを暗くします。','Make the notes thicker or outlined. Dim the BGA if it is too bright.'),k:['noteH','noteEdge','noteCol','bgaA','laneA']},
  {id:'slow',t:L('重い・電池が減る','Slow / drains battery'),d:L('「省電力モード」をONにするのがいちばん効きます。','Battery saver helps the most.'),k:['eco','bga','fps','pvPre']},
  {id:'vol',t:L('音が小さい・大きい','Too quiet / loud'),d:L('キー音は自分が押したときの音、BGMは自動で流れる音です。','Keysounds are the notes you press; BGM plays by itself.'),k:['volM','volK','volB','volPv','volNorm']},
@@ -2439,7 +2444,7 @@ function wirePresetBox(){
     if($('#psDel').dataset.armed!=='1'){$('#psDel').dataset.armed='1';$('#psDel').textContent=L('もう一度押すと削除','Tap again to delete');setTimeout(()=>{const b=$('#psDel');if(b){b.dataset.armed='';b.textContent=L('削除','Delete');}},3000);return;}
     PRESETS.splice(PRESETS.indexOf(p),1);if(S.preset===p.name)S.preset='';saveS();savePresets();toast(L('削除しました','Deleted'));re();};
 }
-function afterSet(k){if(k==='pvKeep')pvdSet();if(k==='midiOn')midiSet();if(k.startsWith('cam'))camSet(k);if(k==='rateSemi')setTimeout(()=>{try{document.querySelectorAll('.row').forEach(r=>{if(r._it&&r._it.k==='playRate'&&r.parentNode){const tmp=document.createElement('div'),it=findItem('playRate');renderItem(it,tmp,r.closest('#dOpt')?true:false);if(tmp.firstChild)r.replaceWith(tmp.firstChild);}});}catch(e){console.warn(e);}},0);if(k==='volNorm'&&G&&G.chart){try{if(S.volNorm&&!G.normG)G.normG=chartNormGain(G.chart,G.buffers);}catch(e){}}saveS();setTimeout(depSync,0);applyVol();if(k==='ofs')storeOfs();if(k==='lang'){applyI18n();buildSettings();renderLibrary();}if(k==='phosphor')applyPhosphor();if(k==='uiFont')applyFont();if(k==='vib'&&S.vib!=='off'){vib(S.vib==='strong'?[45,80,45]:[25,80,25]);if(!navigator.vibrate)toast(L('このブラウザは振動に対応していません（iPhoneは非対応）','This browser does not support vibration (not available on iPhone)'),3500);}}
+function afterSet(k){if(['scrW','blackW','scrGap','keyGap','side'].includes(k))renderLanePv();if(k==='pvKeep')pvdSet();if(k==='midiOn')midiSet();if(k.startsWith('cam'))camSet(k);if(k==='rateSemi')setTimeout(()=>{try{document.querySelectorAll('.row').forEach(r=>{if(r._it&&r._it.k==='playRate'&&r.parentNode){const tmp=document.createElement('div'),it=findItem('playRate');renderItem(it,tmp,r.closest('#dOpt')?true:false);if(tmp.firstChild)r.replaceWith(tmp.firstChild);}});}catch(e){console.warn(e);}},0);if(k==='volNorm'&&G&&G.chart){try{if(S.volNorm&&!G.normG)G.normG=chartNormGain(G.chart,G.buffers);}catch(e){}}saveS();setTimeout(depSync,0);applyVol();if(k==='ofs')storeOfs();if(k==='lang'){applyI18n();buildSettings();renderLibrary();}if(k==='phosphor')applyPhosphor();if(k==='uiFont')applyFont();if(k==='vib'&&S.vib!=='off'){vib(S.vib==='strong'?[45,80,45]:[25,80,25]);if(!navigator.vibrate)toast(L('このブラウザは振動に対応していません（iPhoneは非対応）','This browser does not support vibration (not available on iPhone)'),3500);}}
 function renderItem(it,inn,compact){
   if(it.hint){if(!compact){const d=document.createElement('div');d.className='hlp dep';d.innerHTML=it.hint;d._it=it;inn.appendChild(d);if(!itVisible(it))d.style.display='none';}return;}
   const row=document.createElement('div');row.className='row';row._it=it;
@@ -2459,7 +2464,7 @@ function renderItem(it,inn,compact){
   if(it.h&&!compact){const h=document.createElement('div');h.className='hlp hh';h.innerHTML=it.h;h.hidden=true;inn.appendChild(h);
     row._hh=h;row.querySelector('.qh').onclick=e=>{e.preventDefault();h.hidden=!h.hidden;};}
 }
-function buildSettings(){setTimeout(()=>{try{renderPwaBox();renderTblBox();renderIrBox();renderCamBox();renderMidiBox();renderPvdBox();}catch(e){}},0);
+function buildSettings(){setTimeout(()=>{try{renderPwaBox();renderTblBox();renderIrBox();renderCamBox();renderMidiBox();renderPvdBox();renderLanePv();}catch(e){}},0);
   const body=$('#setBody'),hz=$('#hzInfo');if(hz&&!/測定中|Measuring/.test(hz.textContent))HZT=hz.innerHTML;
   for(const id of ['spKey','spCal','spData']){const e=$('#'+id);if(e)$('#setParts').appendChild(e);}   // the fixed blocks are moved, never rebuilt
   body.innerHTML='';
@@ -5550,6 +5555,13 @@ function laneColor(mode,l){
   const M=MODES[mode];if(M.scr.includes(l))return A;
   for(const s of M.sides){const i=s.keys.indexOf(l);if(i>=0)return i%2?I:H;}return I;
 }
+/* width of each lane (a white key = 1) and the space between neighbours. The total width does not change, only how it is shared */
+function isBlackKey(mode,l){if(mode==='24k')return [1,3,6,8,10].includes(l%12);if(mode==='4k'||mode==='5p')return false;for(const x of MODES[mode].sides){const i=x.keys.indexOf(l);if(i>=0)return i%2===1;}return false;}
+const laneWt=(mode,x)=>x==='gap'?0.5:MODES[mode].scr.includes(x)?(+S.scrW||1.55):isBlackKey(mode,x)?(+S.blackW||1):1;
+function laneGap(mode,a,b){if(a==='gap'||b==='gap'||a==null||b==null)return 0;const sc=MODES[mode].scr;return sc.includes(a)||sc.includes(b)?Math.max(+S.scrGap||0,+S.keyGap||0):+S.keyGap||0;}
+function renderLanePv(){const el=$('#lanePv');if(!el)return;
+  let o=[0,1,2,3,4,5,6,7];if(S.side==='R')o=[...o.slice(1),0];const w=o.map(l=>laneWt('7k',l)),g=o.map((l,i)=>laneGap('7k',l,o[i+1])),sum=w.reduce((a,x)=>a+x,0)+g.reduce((a,x)=>a+x,0);
+  el.innerHTML=`<div role="img" aria-label="${L('レーンの幅の見本','Lane width preview')}" style="display:flex;height:64px;margin:8px 0 4px;border:1px solid var(--faint)">${o.map((l,i)=>`<div style="width:${w[i]/sum*100}%;margin-right:${g[i]/sum*100}%;box-sizing:border-box;border:1px solid var(--faint);display:flex;flex-direction:column;justify-content:space-between;align-items:center;min-width:0"><i style="display:block;width:100%;height:8px;margin-top:${[8,26,14,32,8,26,14,32][l]}px;background:${laneColor('7k',l)}"></i><small style="color:var(--dim);font-size:10px">${l?l:L('皿','S')}</small></div>`).join('')}</div>`;}
 function layout(){
   dpr=Math.min(window.devicePixelRatio||1,2.5);W=innerWidth;H=innerHeight;
   cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
@@ -5560,8 +5572,8 @@ function layout(){
   let order=[];
   M.sides.forEach((s,si)=>{const part=s.scr==null?s.keys.slice():(si===0?[s.scr,...s.keys]:[...s.keys,s.scr]);if(si>0)order.push('gap');order.push(...part);});
   if(M.sides.length===1&&M.scr.length&&side==='R'){order=order.filter(x=>x!==0);order.push(0);}
-  const wt=x=>x==='gap'?0.5:M.scr.includes(x)?1.55:1;
-  const units=order.reduce((a,x)=>a+wt(x),0);
+  const wt=x=>laneWt(c.mode,x),gp=i=>laneGap(c.mode,order[i],order[i+1]);
+  const units=order.reduce((a,x)=>a+(x==='gap'?0.5:M.scr.includes(x)?1.55:1),0);   // the total width follows the standard shares
   let areaW=bi>=0?Math.min(VW*0.94,H*0.95*units/8.55):landscape?Math.min(W*0.96,H*0.95*units/8.55):W*Math.min(1,units/8.55*1.3);
   areaW*=S.laneW;
   const bgaSide=bi<0&&landscape&&S.bga==='on'&&!G.viewer&&(W-areaW)>=190;
@@ -5574,13 +5586,15 @@ function layout(){
   }else if(bgaSide){const sz=Math.min(H*0.72,W-areaW-48);const tot=areaW+24+sz;const x0=S.panel==='right'?W-tot-(W-tot)/2:(W-tot)/2;
     if(S.panel==='right'){bga={x:x0,y:(H-sz)/2,w:sz,h:sz};areaX=x0+sz+24;}else{areaX=S.panel==='left'?Math.max(8,(W-tot)/4):x0;bga={x:areaX+areaW+24,y:(H-sz)/2,w:sz,h:sz};}}
   else if(bi<0&&W-areaW>16){if(S.panel==='left')areaX=8;else if(S.panel==='right')areaX=W-areaW-8;}
-  const unit=areaW/units,xs=[],ws=[];let x=areaX;
-  for(const l of order){const w=wt(l)*unit;if(l!=='gap'){xs[l]=x;ws[l]=w;}x+=w;}
+  const unit=areaW/order.reduce((a,x,i)=>a+wt(x)+gp(i),0),xs=[],ws=[],tl=[],tr=[];let x=areaX;
+  order.forEach((l,i)=>{const w=wt(l)*unit;if(l!=='gap'){xs[l]=tl[l]=x;ws[l]=w;tr[l]=x+w;}x+=w+gp(i)*unit;});
+  // for touch, the space between two keys is split in the middle; a wider space beside the scratch stays a real gap
+  order.forEach((l,i)=>{const n=order[i+1],q=gp(i);if(q>0&&q<=(+S.keyGap||0)+1e-9)tr[l]=tl[n]=(xs[l]+ws[l]+xs[n])/2;});
   const lanesOrd=order.filter(l=>l!=='gap');
   const judgeY0=Math.round(H*(landscape?0.86:0.82));
   const judgeY=Math.round(judgeY0*(1-S.lift/100));
   const colors=[...Array(M.lanes)].map((_,l)=>laneColor(c.mode,l));
-  L_={areaX,areaW,xs,ws,order:lanesOrd,judgeY,len:judgeY,colors,bga,cam};
+  L_={areaX,areaW,xs,ws,tl,tr,order:lanesOrd,judgeY,len:judgeY,colors,bga,cam};
 }
 addEventListener('resize',()=>{if(BT)layoutBattle();else if(G)layout();});
 
@@ -5998,7 +6012,7 @@ function draw(){
     g.fillStyle=on?PP.bg:PP.dim;g.fillText(G.chart.M.scr.includes(l)?'S':String(L_.order.filter(x=>!G.chart.M.scr.includes(x)).indexOf(l)+1),kx+kw/2,ky+kh-8);
   }
   }
-  if(S.edge>0){g.fillStyle=hexA(PP.ink,.08);for(let k=1;k<L_.order.length;k++){const a=L_.order[k-1],b=L_.order[k];if(Math.abs(xs[a]+ws[a]-xs[b])>1)continue;const wl=S.edge/100*Math.min(ws[a],ws[b]);g.fillRect(xs[b]-wl,judgeY+12,wl*2,H-judgeY-18);}}
+  if(S.edge>0){g.fillStyle=hexA(PP.ink,.08);for(let k=1;k<L_.order.length;k++){const a=L_.order[k-1],b=L_.order[k];if(Math.abs(L_.tr[a]-L_.tl[b])>1)continue;const wl=S.edge/100*Math.min(ws[a],ws[b]);g.fillRect(L_.tl[b]-wl,judgeY+12,wl*2,H-judgeY-18);}}
   G.bombs=G.bombs.filter(b=>nowMs-b.t<240);
   for(const b of G.bombs){const k=(nowMs-b.t)/240,x=xs[b.lane]+ws[b.lane]/2;if(x==null||isNaN(x))continue;
     g.strokeStyle=hexA(b.col,1-k);g.lineWidth=3*(1-k)+1;g.beginPath();g.arc(x,judgeY,ws[b.lane]*(0.3+0.6*k),0,Math.PI*2);g.stroke();
@@ -6487,10 +6501,10 @@ function drop(l,src){const s=hold.get(l);if(!s)return;s.delete(src);if(s.size===
 const ptr=new Map(),ptrP=new Map();let ctrlPtr=null;let vDrag=null;
 function tapKey(){return G.chart.mode+'|'+(G.side||S.side)+'|'+(innerWidth>innerHeight?'L':'P');}
 function lanesAt(x){
-  const {xs,ws,order}=L_;if(!xs)return [0];
+  const {xs,ws,tl,tr,order}=L_;if(!xs)return [0];
   const o=(S.tapAdj&&G&&S.tapOfs&&S.tapOfs[tapKey()])||null;
-  const Le={},Re={};order.forEach(l=>{Le[l]=xs[l];Re[l]=xs[l]+ws[l];});
-  if(o){for(let i=0;i<order.length-1;i++){const a=order[i],b=order[i+1];if(Math.abs(Re[a]-xs[b])>=1)continue;
+  const Le={},Re={};order.forEach(l=>{Le[l]=tl[l];Re[l]=tr[l];});
+  if(o){for(let i=0;i<order.length-1;i++){const a=order[i],b=order[i+1];if(Math.abs(Re[a]-Le[b])>=1)continue;
     const sh=((o[a]||0)+(o[b]||0))/2*Math.min(ws[a],ws[b]);const nb=Math.max(xs[a]+ws[a]*0.3,Math.min(xs[b]+ws[b]*0.7,Re[a]+sh));Re[a]=nb;Le[b]=nb;}}
   let k=order.findIndex(l=>x>=Le[l]&&x<Re[l]);
   if(k<0){let best=0,bd=1e9;order.forEach((l,i)=>{const d=Math.min(Math.abs(x-Le[l]),Math.abs(x-Re[l]));if(d<bd){bd=d;best=i;}});return [order[best]];}
