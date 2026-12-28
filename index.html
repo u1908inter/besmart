@@ -1912,7 +1912,7 @@ function toast(t,ms){const el=$('#toast');clearTimeout(toastT);const first=Strin
 /* ---------- settings ---------- */
 const DEF={gauge:'normal',gas:false,arr:'off',arr2:'off',flip:false,lnmode:'chart',autoScr:false,legacy:false,expand:false,
   hs:3,fix:'main',fhs:false,green:600,suddenOn:false,sudden:20,hiddenOn:false,hidden:15,lift:0,
-  ofs:0,vofs:0,volM:.8,volK:1,volB:1,bga:'on',bgaA:.6,laneA:.4,bgaFit:'keep',setAll:false,uiFont:'dot',bpmWarn:true,birOn:true,birView:'all_clients',irOn:false,camOn:false,camDev:'user',camPos:'auto',camSize:30,camRot:'0',camMir:false,camZoom:1,noteCol:'auto',noteEdge:false,noScroll:false,noMine:false,volNorm:false,volPv:0.5,rateSemi:false,keepPitch:true,hsStep:'0.25',greenStep:'10',hsAnim:0,noteA:1,barA:1,ksMiss:false,table:'',tblMissing:true,playRate:1,arrPat:'',reduce:'off',preview:'auto',pvPre:true,judgeBase:'lr2',scrSens:6,scrHold:90,scrRev:true,rub:true,tapAdj:true,tapOfs:{},vib:'off',wake:true,eco:false,judgeMs:true,fsDisp:'both',judgeAlg:'lowest',gasMin:'aeasy',white:true,judgeCount:true,pace:'off',ghost:'on',ghostVs:'best',recSrc:'',recoLv:'',libView:'wheel',wheelMenu:'menu',wheelFold:true,wheelGroup:true,wheelSe:true,flt:{},rnd:{src:'all',st:'all'},noteH:1,laneW:1,side:'L',edge:10,
+  ofs:0,vofs:0,volM:.8,volK:1,volB:1,bga:'on',bgaA:.6,laneA:.4,bgaFit:'keep',setAll:false,uiFont:'dot',bpmWarn:true,birOn:true,birView:'all_clients',irOn:false,camOn:false,camDev:'user',camPos:'auto',camSize:30,camRot:'0',camMir:false,camZoom:1,noteCol:'auto',noteEdge:false,noScroll:false,noMine:false,volNorm:false,volPv:0.5,rateSemi:false,keepPitch:true,pvKeep:'100',hsStep:'0.25',greenStep:'10',hsAnim:0,noteA:1,barA:1,ksMiss:false,table:'',tblMissing:true,playRate:1,arrPat:'',reduce:'off',preview:'auto',pvPre:true,judgeBase:'lr2',scrSens:6,scrHold:90,scrRev:true,rub:true,tapAdj:true,tapOfs:{},vib:'off',wake:true,eco:false,judgeMs:true,fsDisp:'both',judgeAlg:'lowest',gasMin:'aeasy',white:true,judgeCount:true,pace:'off',ghost:'on',ghostVs:'best',recSrc:'',recoLv:'',libView:'wheel',wheelMenu:'menu',wheelFold:true,wheelGroup:true,wheelSe:true,flt:{},rnd:{src:'all',st:'all'},noteH:1,laneW:1,side:'L',edge:10,
   keys:{},pad:{},midi:{},midiOn:false,sort:'title',fmode:'all',rate:1,
   preset:'',prof:null,profAuto:true,profCur:'speaker',lowProf:'speaker',fps:'auto',showFps:false,earlyGhost:true,
   lang:'auto',ksMode:'input',panel:'center',persp:false,celebrate:true,phosphor:'amber',playSkin:'crt',radarMode:'',wRadar:true,radarMe:false,statMode:''};
@@ -1994,6 +1994,8 @@ function SCHEMA(){return [
   {k:'wRadar',t:L('曲選択にノーツレーダーを出す','Notes radar in song select'),b:1,h:L('曲選択画面の曲の情報の右に、譜面の特徴を表す小さい六角形のグラフを出します。NOTES（ノーツの多さ）・CHORD（同時押し）・PEAK（いちばん忙しいところ）・CHARGE（ロングノーツ）・SCRATCH（皿）・SOFLAN（速さの変化）の6つです。グラフを押すと、曲の詳細画面が開きます。','Shows a small hexagon chart of the chart\'s traits next to the song info: NOTES, CHORD, PEAK, CHARGE (long notes), SCRATCH and SOFLAN (speed changes). Tap it to open the song details.')},
   {k:'radarMe',t:L('ノーツレーダーに自分の実力を重ねる','Overlay your own radar'),b:1,h:L('曲のノーツレーダーに、自分の得意・苦手のレーダー（統計画面と同じもの）を点線で重ねます。譜面のほうが外にはみ出している項目が、自分にとって難しいところの目安です。','Overlays your own strengths radar (the one in Stats) as a dotted line. Where the chart sticks out beyond yours is likely the hard part for you.')},
   {k:'pvPre',t:L('プレビューの先読み','Preload previews'),b:1,show:()=>S.preview!=='off',h:L('曲選択で、いま選んでいる曲の前後の曲のプレビューを先に作っておきます。カーソルを動かしたとき、すぐにプレビューが流れます。一度流した曲のプレビューも少しの間覚えておくので、戻ったときもすぐ流れます。<b>迷ったらON</b>。電池やメモリを節約したいときはOFFにしてください。','Prepares previews of the songs next to the selected one, so they start instantly when you move. Recently played previews are also kept for a while. <b>If unsure, ON.</b> Turn OFF to save battery or memory.')},
+  {k:'pvKeep',show:()=>S.preview==='auto',t:L('プレビューを端末に保存','Keep previews on this device'),sel:[['0','OFF'],['50',L('50MBまで','Up to 50 MB')],['100',L('100MBまで（標準）','Up to 100 MB (default)')],['300',L('300MBまで','Up to 300 MB')]],h:L('一度作った自動プレビューを、小さく圧縮して端末に保存します。アプリを開き直したあとも、すぐに流れるようになります。1曲あたり約0.25MB（ブラウザによっては約0.65MB）です。上限を超えると、長く聴いていないものから消えます。OFFにすると、保存した分も消します。曲や記録には影響しません。','Stores the automatic previews, compressed, so they start quickly even after reopening the app. About 0.25 MB per song (0.65 MB in some browsers). The least recently heard ones are removed above the limit. OFF also deletes what is stored. Songs and records are not affected.')},
+  {show:()=>S.preview==='auto',hint:'<div id="pvdBox"></div>'},
  ]},
  {sec:L('アシスト','Assist'),items:[
   {k:'autoScr',t:L('オートスクラッチ','Auto scratch'),h:L('スクラッチ（皿）のノーツを自動で処理します。鍵盤だけに集中して練習したいときに。使うとクリアランプはASSIST CLEARになります。','Plays scratch notes for you so you can focus on the keys. The clear lamp becomes ASSIST CLEAR.'),b:1},{k:'legacy',t:L('ロングノートを通常ノーツに','Long notes as normal notes'),h:L('ロングノートを、始点だけの普通のノーツとして扱います（押し続けなくてよくなります）。使うとクリアランプはASSIST CLEARになります。','Treats long notes as normal notes (no holding needed). The clear lamp becomes ASSIST CLEAR.'),b:1},{k:'expand',t:L('判定幅拡大','Wider timing window'),h:L('判定の幅を広げて、少しずれてもGREATやGOODになりやすくします。タイミングに慣れるまでの練習に。使うとクリアランプはASSIST CLEARになります。','Widens the timing windows so slightly off hits still score. Good while getting used to timing. The clear lamp becomes ASSIST CLEAR.'),b:1},
@@ -2101,7 +2103,7 @@ function SETGROUPS(){return [
  {id:'input',ic:'🎹',t:L('操作','Controls'),d:L('皿の左右・タッチ・コントローラー','Scratch side, touch, controllers'),main:['side','@spKey','edge','scrSens','vib','wake'],
   more:[[L('タッチ','Touch'),['rub','tapAdj','#tapReset']],[L('コントローラー・MIDI','Controllers & MIDI'),['scrHold','scrRev','midiOn','#midiBox','#Bluetooth']]]},
  {id:'select',ic:'💿',t:L('曲選択','Song select'),d:L('画面の形・プレビュー・難易度表','Style, preview, difficulty tables'),main:['libView','wheelFold','wheelGroup','preview','wRadar'],
-  more:[['',['wheelSe','wheelMenu','radarMe','pvPre']]],subs:[[L('難易度表','Difficulty tables'),['#tblBox']]]},
+  more:[['',['wheelSe','wheelMenu','radarMe','pvPre','pvKeep','#pvdBox']]],subs:[[L('難易度表','Difficulty tables'),['#tblBox']]]},
  {id:'data',ic:'🌐',t:L('ランキング・配信・データ','Ranking, streaming, data'),d:L('参加・手元カメラ・バックアップ','Join, hand camera, backup'),main:[],more:[],
   subs:[[L('インターネットランキング','Internet ranking'),['#irSetBox','birOn','birView']],[L('配信・手元カメラ','Streaming & hand camera'),['camOn','camPos','camSize','camZoom','camRot','camMir','#camBox']],
    [L('データ（バックアップ・消去）','Data (backup, erase)'),['@spData']],[L('ホーム画面に追加','Add to Home Screen'),['#pwaBox']]]}
@@ -2133,7 +2135,7 @@ const devOk=it=>!it.dev||SET_DEV||(it.dev==='pad'?PAD_ON():IS_TOUCH());
 const itVisible=it=>!it.hide&&(SET_SEARCH||(devOk(it)&&(!it.show||it.show())));
 function depSync(){$$('#setBody .row,#setBody .hlp.dep,#dOpts .row').forEach(r=>{const it=r._it;if(!it)return;const v=itVisible(it);r.style.display=v?'':'none';if(!v&&r._hh)r._hh.hidden=true;});}
 /* ---------- setting presets (named snapshots of the play settings) ---------- */
-const PRESET_SKIP=new Set(['midiOn','camOn','camDev','camPos','camSize','camRot','camMir','camZoom','irOn','birOn','birView','preset','setAll','table','tblMissing','sort','fmode','prof','profAuto','profCur','lowProf','lang','tapOfs']);
+const PRESET_SKIP=new Set(['pvKeep','midiOn','camOn','camDev','camPos','camSize','camRot','camMir','camZoom','irOn','birOn','birView','preset','setAll','table','tblMissing','sort','fmode','prof','profAuto','profCur','lowProf','lang','tapOfs']);
 let PRESETS=[];try{PRESETS=JSON.parse(localStorage.getItem(LSK+'presets')||'[]');if(!Array.isArray(PRESETS))PRESETS=[];}catch(e){PRESETS=[];}
 const savePresets=()=>{try{localStorage.setItem(LSK+'presets',JSON.stringify(PRESETS));}catch(e){}};
 function snapSettings(){const o={};for(const k in DEF){if(PRESET_SKIP.has(k))continue;o[k]=JSON.parse(JSON.stringify(S[k]));}return o;}
@@ -2437,7 +2439,7 @@ function wirePresetBox(){
     if($('#psDel').dataset.armed!=='1'){$('#psDel').dataset.armed='1';$('#psDel').textContent=L('もう一度押すと削除','Tap again to delete');setTimeout(()=>{const b=$('#psDel');if(b){b.dataset.armed='';b.textContent=L('削除','Delete');}},3000);return;}
     PRESETS.splice(PRESETS.indexOf(p),1);if(S.preset===p.name)S.preset='';saveS();savePresets();toast(L('削除しました','Deleted'));re();};
 }
-function afterSet(k){if(k==='midiOn')midiSet();if(k.startsWith('cam'))camSet(k);if(k==='rateSemi')setTimeout(()=>{try{document.querySelectorAll('.row').forEach(r=>{if(r._it&&r._it.k==='playRate'&&r.parentNode){const tmp=document.createElement('div'),it=findItem('playRate');renderItem(it,tmp,r.closest('#dOpt')?true:false);if(tmp.firstChild)r.replaceWith(tmp.firstChild);}});}catch(e){console.warn(e);}},0);if(k==='volNorm'&&G&&G.chart){try{if(S.volNorm&&!G.normG)G.normG=chartNormGain(G.chart,G.buffers);}catch(e){}}saveS();setTimeout(depSync,0);applyVol();if(k==='ofs')storeOfs();if(k==='lang'){applyI18n();buildSettings();renderLibrary();}if(k==='phosphor')applyPhosphor();if(k==='uiFont')applyFont();if(k==='vib'&&S.vib!=='off'){vib(S.vib==='strong'?[45,80,45]:[25,80,25]);if(!navigator.vibrate)toast(L('このブラウザは振動に対応していません（iPhoneは非対応）','This browser does not support vibration (not available on iPhone)'),3500);}}
+function afterSet(k){if(k==='pvKeep')pvdSet();if(k==='midiOn')midiSet();if(k.startsWith('cam'))camSet(k);if(k==='rateSemi')setTimeout(()=>{try{document.querySelectorAll('.row').forEach(r=>{if(r._it&&r._it.k==='playRate'&&r.parentNode){const tmp=document.createElement('div'),it=findItem('playRate');renderItem(it,tmp,r.closest('#dOpt')?true:false);if(tmp.firstChild)r.replaceWith(tmp.firstChild);}});}catch(e){console.warn(e);}},0);if(k==='volNorm'&&G&&G.chart){try{if(S.volNorm&&!G.normG)G.normG=chartNormGain(G.chart,G.buffers);}catch(e){}}saveS();setTimeout(depSync,0);applyVol();if(k==='ofs')storeOfs();if(k==='lang'){applyI18n();buildSettings();renderLibrary();}if(k==='phosphor')applyPhosphor();if(k==='uiFont')applyFont();if(k==='vib'&&S.vib!=='off'){vib(S.vib==='strong'?[45,80,45]:[25,80,25]);if(!navigator.vibrate)toast(L('このブラウザは振動に対応していません（iPhoneは非対応）','This browser does not support vibration (not available on iPhone)'),3500);}}
 function renderItem(it,inn,compact){
   if(it.hint){if(!compact){const d=document.createElement('div');d.className='hlp dep';d.innerHTML=it.hint;d._it=it;inn.appendChild(d);if(!itVisible(it))d.style.display='none';}return;}
   const row=document.createElement('div');row.className='row';row._it=it;
@@ -2457,7 +2459,7 @@ function renderItem(it,inn,compact){
   if(it.h&&!compact){const h=document.createElement('div');h.className='hlp hh';h.innerHTML=it.h;h.hidden=true;inn.appendChild(h);
     row._hh=h;row.querySelector('.qh').onclick=e=>{e.preventDefault();h.hidden=!h.hidden;};}
 }
-function buildSettings(){setTimeout(()=>{try{renderPwaBox();renderTblBox();renderIrBox();renderCamBox();renderMidiBox();}catch(e){}},0);
+function buildSettings(){setTimeout(()=>{try{renderPwaBox();renderTblBox();renderIrBox();renderCamBox();renderMidiBox();renderPvdBox();}catch(e){}},0);
   const body=$('#setBody'),hz=$('#hzInfo');if(hz&&!/測定中|Measuring/.test(hz.textContent))HZT=hz.innerHTML;
   for(const id of ['spKey','spCal','spData']){const e=$('#'+id);if(e)$('#setParts').appendChild(e);}   // the fixed blocks are moved, never rebuilt
   body.innerHTML='';
@@ -3601,10 +3603,10 @@ function wheelFling(v){cancelAnimationFrame(WHL.raf);stopPreview();v=Math.max(-4
   const step=now=>{const dt=Math.min(0.05,(now-last)/1000);last=now;WHL.pos+=v*dt;v*=Math.exp(-dt*4.5);wheelPaint();
     if(Math.abs(v)<3){wheelAnim(Math.round(WHL.pos+v*0.12));return;}WHL.raf=requestAnimationFrame(step);};
   WHL.raf=requestAnimationFrame(step);}
-function wheelAnim(t){WHL.target=t;cancelAnimationFrame(WHL.raf);stopPreview();pvPrefetchStop();WHL.moving=true;WHL.pvEarly=0;
+function wheelAnim(t){WHL.target=t;cancelAnimationFrame(WHL.raf);stopPreview();pvPrefetchStop();WHL.moving=true;WHL.pvEarly=0;pvdAhead(WHL.n?WHL.list[((Math.round(t)%WHL.n)+WHL.n)%WHL.n]:null);
   const step=()=>{if(WHL.target==null){WHL.moving=false;return;}const d=WHL.target-WHL.pos;
     // a ready preview starts while the wheel is still sliding into place
-    if(!WHL.pvEarly&&Math.abs(d)<0.12&&WHL.n){WHL.pvEarly=1;const c=WHL.list[((Math.round(WHL.target)%WHL.n)+WHL.n)%WHL.n];if(c&&c.hash&&PVC.has(c.hash)&&$('#detail').style.display==='none'&&S.preview!=='off'&&!(JB.on&&JB.au&&!JB.au.paused)){stopPreview();ensureAudio();const h=PVC.get(c.hash);pvPut(c.hash,h);pvPlayCached(h);PV_ON=c.hash;}}if(Math.abs(d)<0.002){WHL.pos=WHL.target;WHL.target=null;WHL.moving=false;if(WHL.n)WHL.pos=((Math.round(WHL.pos)%WHL.n)+WHL.n)%WHL.n;clearTimeout(WHL.infoT);WHL.lastIdx=-2;wheelPaint();wheelSettle();return;}
+    if(!WHL.pvEarly&&Math.abs(d)<0.12&&WHL.n){WHL.pvEarly=1;const c=WHL.list[((Math.round(WHL.target)%WHL.n)+WHL.n)%WHL.n];if(c&&c.hash&&PVC.has(c.hash)&&!$('#detail').style.display.includes('flex')&&S.preview!=='off'&&!(JB.on&&JB.au&&!JB.au.paused)){stopPreview();ensureAudio();const h=PVC.get(c.hash);pvPut(c.hash,h);pvPlayCached(h);PV_ON=c.hash;}}if(Math.abs(d)<0.002){WHL.pos=WHL.target;WHL.target=null;WHL.moving=false;if(WHL.n)WHL.pos=((Math.round(WHL.pos)%WHL.n)+WHL.n)%WHL.n;clearTimeout(WHL.infoT);WHL.lastIdx=-2;wheelPaint();wheelSettle();return;}
     WHL.pos+=d*((WHL.streak||0)>10?0.4:0.25);wheelPaint();WHL.raf=requestAnimationFrame(step);};WHL.raf=requestAnimationFrame(step);}
 function wheelStep(d){if(!WHL.n)return;const now=performance.now();WHL.streak=now-(WHL.lastStep||0)<160?(WHL.streak||0)+1:0;WHL.lastStep=now;const m=WHL.streak>24?4:WHL.streak>10?2:1;wheelAnim(Math.round(WHL.target??WHL.pos)+d*m);}
 function wheelGoto(c,open){let i=WHL.list.findIndex(x=>x.hash===c.hash);
@@ -3614,7 +3616,7 @@ function wheelDiff(d){const c=WHL.cur;if(!c||!c.hash)return;const sb=wheelSibs(c
 function wheelSwap(nx){const i=wheelIdx();if(i<0)return;WHL.prefDiff=nx.difficulty||null;try{localStorage.setItem(LSK+'wheelDiff',String(WHL.prefDiff||''));}catch(e){}
   WHL.list=WHL.list.map(e=>e.hash&&WHL.gmap.has(wGk(e))?wPick(WHL.gmap.get(wGk(e))):e);WHL.list[i]=nx;stopPreview();wSe('tick');WHL.lastIdx=-1;WHL.rows.forEach(r=>r._h=null);wheelPaint();wheelSettle();}
 function wheelSettle(){clearTimeout(WHL.pvT);const c=WHL.cur;if(!c)return;try{localStorage.setItem(LSK+'wheelSel',c.hash||c.fid);}catch(e){}if(!c.hash)return;
-  if(PV_ON===c.hash&&pvSrcs.length){pvPrefetch();}else WHL.pvT=setTimeout(()=>{if(wheelVisible()&&WHL.cur===c&&$('#detail').style.display==='none')playPreview(c);},PVC.has(c.hash)?0:150);
+  if(PV_ON===c.hash&&pvSrcs.length){pvPrefetch();}else WHL.pvT=setTimeout(()=>{if(wheelVisible()&&WHL.cur===c&&!$('#detail').style.display.includes('flex'))playPreview(c);},PVC.has(c.hash)?0:pvdHas(c.hash)?50:150);
   DB.get('replays',RIV(c.hash)).then(rv=>{const t=$('#wRiv');if(t&&WHL.cur===c)t.innerHTML=rv?`🎯 ${L('ライバル','Rival')}: ${esc(rv.rname)} ${rv.ex}`:'';}).catch(()=>{});}
 /* keep the info panel at one height in portrait, so the wheel does not move when switching between Back / folders and songs */
 function wheelInfo(){try{const i=wheelIdx(),n=WHL.n;if(i>=0&&n)for(const d of [0,1,-1,2,-2]){const x=WHL.list[((i+d)%n+n)%n];if(x&&x.thumbK)thumbLoad(x.thumbK);}}catch(e){}wheelInfo0();try{wInfoFix();}catch(e){}try{wIRSched();}catch(e){}try{wRadarSched(WHL.cur);}catch(e){}}
@@ -4061,9 +4063,79 @@ function bufEnergy(ab,off,dur){const sr=ab.sampleRate,chn=Math.min(2,ab.numberOf
   for(let ch=0;ch<chn;ch++){const d=ab.getChannelData(ch);for(let i=s0;i<s1;i+=8)e+=d[i]*d[i];}return e*8/chn/sr;}
 const pvNorm=rms=>rms>1e-5?Math.max(0.3,Math.min(2,Math.pow(10,-18/20)/rms)):1;
 /* rendered previews, kept in memory so a song's preview starts instantly the next time (and for the songs next to the cursor) */
-const PVC=new Map(),PV_SR=32000,PV_MAX=10;
+const PVC=new Map(),PV_SR=32000,PV_MAX=10,PV_BYTES=55e6;const pvSize=e=>e.b.length*e.b.numberOfChannels*4;
 const pvKey=c=>c.hash;
-function pvPut(k,ent){PVC.delete(k);PVC.set(k,ent);while(PVC.size>PV_MAX)PVC.delete(PVC.keys().next().value);}
+function pvPut(k,ent){PVC.delete(k);PVC.set(k,ent);let sum=0;for(const e of PVC.values())sum+=pvSize(e);
+  while(PVC.size>1&&(PVC.size>PV_MAX||sum>PV_BYTES)){const o=PVC.keys().next().value;sum-=pvSize(PVC.get(o));PVC.delete(o);}}
+const pvAutoLabel=t0=>{const mm=Math.floor(t0/60),ss=String(Math.floor(t0%60)).padStart(2,'0');return L(`♪ 自動プレビュー（${mm}:${ss}〜）`,`♪ Auto preview (from ${mm}:${ss})`);};
+/* ---------- previews kept on the device ----------
+   a database of its own (nothing here is precious). Sound is stored as Opus where the browser can encode and decode it, otherwise as 4-bit ADPCM */
+const PVD={db:null,m:new Map(),opus:null,q:[],run:false};
+const pvdCap=()=>(+S.pvKeep||0)*1048576,pvdOn=()=>!!(PVD.db&&S.preview==='auto'&&pvdCap()>0),pvdHas=k=>pvdOn()&&PVD.m.has(k),pvdSum=()=>[...PVD.m.values()].reduce((a,x)=>a+x.size,0);
+const pvdTx=(st,mode,f)=>new Promise((res,rej)=>{const t=PVD.db.transaction(st,mode),r=f(...st.map(x=>t.objectStore(x)));t.oncomplete=()=>res(r&&r.result);t.onerror=t.onabort=()=>rej(t.error);});
+const pvdReady=new Promise(res=>{try{const r=indexedDB.open(PLICY?'besmart-pv':'bmsplayer-pv',1);
+    r.onupgradeneeded=()=>{r.result.createObjectStore('d',{keyPath:'k'});r.result.createObjectStore('m',{keyPath:'k'});};
+    r.onsuccess=()=>{PVD.db=r.result;PVD.db.onversionchange=()=>{try{PVD.db.close();}catch(e){}PVD.db=null;};pvdTx(['m'],'readonly',m=>m.getAll()).then(a=>{(a||[]).forEach(x=>PVD.m.set(x.k,x));}).catch(()=>{}).then(res);};
+    r.onerror=()=>res();}catch(e){res();}});
+async function pvdOpus(){if(PVD.opus!=null)return PVD.opus;
+  try{const e={codec:'opus',sampleRate:48000,numberOfChannels:2,bitrate:96000};
+    PVD.opus=!!(window.AudioEncoder&&window.AudioDecoder&&window.AudioData&&(await AudioEncoder.isConfigSupported(e)).supported&&(await AudioDecoder.isConfigSupported({codec:'opus',sampleRate:48000,numberOfChannels:2})).supported);}catch(x){PVD.opus=false;}
+  return PVD.opus;}
+async function pvdEncOpus(b){
+  const n=Math.ceil(b.duration*48000),oc=new OfflineAudioContext(2,n,48000),src=oc.createBufferSource();src.buffer=b;src.connect(oc.destination);src.start();
+  const r=await oc.startRendering(),L0=r.getChannelData(0),R0=r.getChannelData(1),pk=[];let desc=null,err=null;
+  const enc=new AudioEncoder({output:(c,m)=>{const u=new Uint8Array(c.byteLength);c.copyTo(u);pk.push([u,c.timestamp]);const d=m&&m.decoderConfig&&m.decoderConfig.description;if(d&&!desc)desc=new Uint8Array(ArrayBuffer.isView(d)?d.buffer.slice(d.byteOffset,d.byteOffset+d.byteLength):d.slice(0));},error:e=>{err=e;}});
+  enc.configure({codec:'opus',sampleRate:48000,numberOfChannels:2,bitrate:96000});
+  for(let p=0;p<n&&!err;p+=48000){const f=Math.min(48000,n-p),d=new Float32Array(f*2);d.set(L0.subarray(p,p+f),0);d.set(R0.subarray(p,p+f),f);
+    const a=new AudioData({format:'f32-planar',sampleRate:48000,numberOfFrames:f,numberOfChannels:2,timestamp:Math.round(p/48000*1e6),data:d});enc.encode(a);a.close();}
+  await enc.flush();enc.close();if(err||!pk.length)throw err||new Error('opus');
+  const d=new Uint8Array(pk.reduce((a,x)=>a+x[0].length,0));let o=0;for(const [u] of pk){d.set(u,o);o+=u.length;}
+  return {f:'opus',sr:48000,n,d,sz:new Uint16Array(pk.map(x=>x[0].length)),ts:new Float64Array(pk.map(x=>x[1])),desc};}
+async function pvdDecOpus(r){
+  const b=actx.createBuffer(2,r.n,r.sr),c0=b.getChannelData(0),c1=b.getChannelData(1);let err=null,got=0;
+  const dec=new AudioDecoder({output:a=>{try{const f=a.numberOfFrames,p=Math.max(0,Math.round(a.timestamp/1e6*r.sr));for(let c=0;c<2;c++){const t=new Float32Array(f);a.copyTo(t,{planeIndex:Math.min(c,a.numberOfChannels-1),format:'f32-planar'});const k=Math.min(f,r.n-p);if(k>0)(c?c1:c0).set(k<f?t.subarray(0,k):t,p);}got+=f;}catch(e){err=e;}a.close();},error:e=>{err=e;}});
+  const cfg={codec:'opus',sampleRate:r.sr,numberOfChannels:2};if(r.desc)cfg.description=r.desc;dec.configure(cfg);
+  let o=0;for(let i=0;i<r.sz.length;i++){dec.decode(new EncodedAudioChunk({type:'key',timestamp:r.ts[i],duration:20000,data:r.d.subarray(o,o+r.sz[i])}));o+=r.sz[i];}
+  await dec.flush();dec.close();if(err||got<r.n*0.9)throw err||new Error('opus');return b;}
+const ADS=(()=>{const a=[];let v=7;while(a.length<89){a.push(Math.min(32767,Math.floor(v)));v=Math.max(v*1.1,v+1);}return new Int32Array(a);})(),ADI=[-1,-1,-1,-1,2,4,6,8];
+async function pvdEncAd(b){const n=b.length,N=2,h=(n+1)>>1,d=new Uint8Array(h*N);
+  for(let c=0;c<N;c++){const x=b.getChannelData(Math.min(c,b.numberOfChannels-1));let pr=0,ix=0;
+    for(let i=0;i<n;i++){const v=Math.max(-32768,Math.min(32767,Math.round(x[i]*32767)));let st=ADS[ix],df=v-pr,q=0;if(df<0){q=8;df=-df;}let dl=st>>3;
+      if(df>=st){q|=4;df-=st;dl+=st;}if(df>=st>>1){q|=2;df-=st>>1;dl+=st>>1;}if(df>=st>>2){q|=1;dl+=st>>2;}
+      pr=Math.max(-32768,Math.min(32767,q&8?pr-dl:pr+dl));ix=Math.max(0,Math.min(88,ix+ADI[q&7]));d[c*h+(i>>1)]|=i&1?q<<4:q;
+      if((i&131071)===131071)await new Promise(r=>setTimeout(r,0));}}
+  return {f:'ad',sr:b.sampleRate,n,d};}
+function pvdDecAd(r){const b=actx.createBuffer(2,r.n,r.sr),h=(r.n+1)>>1;
+  for(let c=0;c<2;c++){const x=b.getChannelData(c);let pr=0,ix=0;for(let i=0;i<r.n;i++){const y=r.d[c*h+(i>>1)],q=i&1?y>>4:y&15,st=ADS[ix];let dl=st>>3;if(q&4)dl+=st;if(q&2)dl+=st>>1;if(q&1)dl+=st>>2;
+      pr=Math.max(-32768,Math.min(32767,q&8?pr-dl:pr+dl));ix=Math.max(0,Math.min(88,ix+ADI[q&7]));x[i]=pr/32767;}}
+  return b;}
+/* read one back; a broken entry is thrown away and the preview is simply made again */
+async function pvdGet(k){if(!pvdHas(k))return null;
+  try{ensureAudio();const r=await pvdTx(['d'],'readonly',d=>d.get(k));if(!r)throw new Error('gone');const b=r.f==='opus'?await pvdDecOpus(r):pvdDecAd(r);
+    const m=PVD.m.get(k);if(m&&Date.now()-m.at>3600000){m.at=Date.now();pvdTx(['m'],'readwrite',s=>s.put(m)).catch(()=>{});}
+    return {b,norm:r.norm,label:pvAutoLabel(r.t0)};}
+  catch(e){pvdDel([k]);return null;}}
+/* the wheel has started towards this song: read its stored preview while it is still turning */
+let pvaT=0;
+function pvdAhead(c){clearTimeout(pvaT);if(!c||!c.hash||PVC.has(c.hash)||!pvdHas(c.hash))return;
+  pvaT=setTimeout(()=>pvdGet(c.hash).then(e=>{if(e&&!PVC.has(c.hash))pvPut(c.hash,e);}),40);}
+function pvdDel(ks){ks=ks.filter(k=>PVD.m.delete(k));if(!ks.length||!PVD.db)return Promise.resolve();return pvdTx(['d','m'],'readwrite',(d,m)=>{for(const k of ks){d.delete(k);m.delete(k);}}).catch(()=>{});}
+function pvdTrim(room){const cap=pvdCap()-(room||0);let sum=pvdSum();if(sum<=cap)return Promise.resolve();const out=[];for(const x of [...PVD.m.values()].sort((a,b)=>a.at-b.at)){if(sum<=cap)break;sum-=x.size;out.push(x.k);}return pvdDel(out);}
+function pvdSave(k,ent){if(!pvdOn()||PVD.m.has(k)||ent.t0==null||PVD.q.some(x=>x[0]===k))return;PVD.q.push([k,ent]);if(PVD.q.length>6)PVD.q.shift();pvdRun();}
+async function pvdRun(){if(PVD.run)return;PVD.run=true;
+  try{while(PVD.q.length){while(pvBusy())await new Promise(r=>setTimeout(r,2000));   // never during a play
+      await new Promise(r=>setTimeout(r,400));const x=PVD.q.shift();if(!x||!pvdOn())continue;const [k,ent]=x;let r=null;
+      if(await pvdOpus())try{r=await pvdEncOpus(ent.b);}catch(e){PVD.opus=false;}
+      if(!r)r=await pvdEncAd(ent.b);
+      const size=r.d.byteLength+(r.sz?r.sz.length*10:0)+300;Object.assign(r,{k,norm:ent.norm,t0:ent.t0});
+      await pvdTrim(size);const m={k,size,at:Date.now()};
+      try{await pvdTx(['d','m'],'readwrite',(d,s)=>{d.put(r);s.put(m);});PVD.m.set(k,m);}catch(e){await pvdDel([...PVD.m.values()].sort((a,b)=>a.at-b.at).slice(0,20).map(y=>y.k));}   // storage full: give some back
+    }}catch(e){console.warn('preview store',e);}finally{PVD.run=false;}}
+async function pvdClear(){PVD.q=[];PVD.m.clear();if(PVD.db)try{await pvdTx(['d','m'],'readwrite',(d,m)=>{d.clear();m.clear();});}catch(e){}}
+function pvdSet(){(pvdCap()?pvdTrim():pvdClear()).then(renderPvdBox);}
+function renderPvdBox(){const b=$('#pvdBox');if(!b)return;if(!PVD.db){b.textContent=L('このブラウザでは保存できません','Not available in this browser');return;}
+  b.innerHTML=`${L(`保存中のプレビュー：${PVD.m.size}件・約${(pvdSum()/1048576).toFixed(1)}MB`,`Stored previews: ${PVD.m.size}, about ${(pvdSum()/1048576).toFixed(1)} MB`)} ${PVD.m.size?`<button class="ib" id="pvdClr" style="width:auto">${L('消す','Delete')}</button>`:''}`;
+  const c=$('#pvdClr');if(c)c.onclick=()=>pvdClear().then(renderPvdBox);}
 const pvBusy=()=>{const ld=$('#loading'),gm=$('#game');return (ld&&ld.style.display&&ld.style.display!=='none')||(gm&&gm.style.display==='block');};
 function pvPlayCached(ent){
   const g=actx.createGain();g.gain.value=S.volM*(S.volPv??0.5)*ent.norm;g.connect(pvOut());
@@ -4100,8 +4172,7 @@ async function pvPrep(c,alive){
       const bb=await byName.get(sl.name);return bb?{b:bb,off:sl.off,dur:sl.dur}:null;}
     if(!base.P.wav[id])return null;const ff=ix.resolve(c.dir,base.P.wav[id]);if(!ff)return null;
     const bb=await loadFile(ff);return bb?{b:bb,off:0,dur:bb.duration}:null;};
-  const mm=Math.floor(t0/60),ss=String(Math.floor(t0%60)).padStart(2,'0');
-  return {base,t0,first,ids,byId,loadId,label:L(`♪ 自動プレビュー（${mm}:${ss}〜）`,`♪ Auto preview (from ${mm}:${ss})`),vw:(base.P.volwav||100)/100};
+  return {base,t0,first,ids,byId,loadId,label:pvAutoLabel(t0),vw:(base.P.volwav||100)/100};
 }
 /* mix the window into one short buffer (fades included, a little silence at the end so it can loop) */
 async function pvRender(pp,bufs){
@@ -4114,7 +4185,7 @@ async function pvRender(pp,bufs){
   if(!n)return null;
   const out=await oc.startRendering();
   const rms=Math.sqrt(bufEnergy(out,0,PV_DUR)/PV_DUR);
-  return {b:out,norm:pp.vw*pvNorm(rms*pp.vw),label:pp.label};
+  return {b:out,norm:pp.vw*pvNorm(rms*pp.vw),label:pp.label,t0:pp.t0};
 }
 async function pvFileEntry(pf){const bf=await decodeAudio(await pf.get());if(!bf)return null;
   return {b:bf,norm:pvNorm(Math.sqrt(bufEnergy(bf,0,bf.duration)/Math.max(1,Math.min(30,bf.duration)))),label:L('♪ プレビュー','♪ Preview')};}
@@ -4132,10 +4203,11 @@ async function pvPrefetch(){
   const cand=[1,-1,2].map(d=>WHL.list[((i+d)%n+n)%n]).filter(x=>x&&x.hash&&!x.demo&&!PVC.has(pvKey(x)));
   for(const c of cand){if(!alive())return;
     await new Promise(r=>setTimeout(r,150));if(!alive())return;
-    try{const pp=await pvPrep(c,alive);if(!pp||!alive())continue;
+    try{if(pvdHas(pvKey(c))){const ent=await pvdGet(pvKey(c));if(ent){pvPut(pvKey(c),ent);continue;}}
+      const pp=await pvPrep(c,alive);if(!pp||!alive())continue;
       if(pp.pf){const ent=await pvFileEntry(pp.pf);if(ent)pvPut(pvKey(c),ent);continue;}
       const bufs={};const done=await pvLoadAll(pp,bufs,alive);if(!done||!alive())return;
-      const ent=await pvRender(pp,bufs);if(ent)pvPut(pvKey(c),ent);}catch(e){}}
+      const ent=await pvRender(pp,bufs);if(ent){pvPut(pvKey(c),ent);pvdSave(pvKey(c),ent);}}catch(e){}}
 }
 async function playPreview(c){
   stopPreview();if(c.demo||S.preview==='off'||(JB.on&&JB.au&&!JB.au.paused))return;
@@ -4143,6 +4215,7 @@ async function playPreview(c){
   const alive=()=>tok===pvTok&&!pvBusy()&&($('#detail').style.display.includes('flex')||(wheelVisible()&&WHL.cur&&WHL.cur.hash===c.hash));
   const k=pvKey(c),hit=PVC.get(k);
   if(hit){ensureAudio();pvPut(k,hit);pvPlayCached(hit);pvPrefetch();return;}
+  if(pvdHas(k)){const ent=await pvdGet(k);if(!alive())return;if(ent){pvPut(k,ent);pvPlayCached(ent);pvPrefetch();return;}}
   try{
     const pp=await pvPrep(c,alive);if(!pp||!alive())return;
     // 1) a preview sound file named by the chart or placed in the folder
@@ -4166,7 +4239,7 @@ async function playPreview(c){
     await Promise.race([openP,all,new Promise(r=>setTimeout(r,1200))]);
     if(!alive())return;
     // once everything is loaded, keep a mixed copy so the next time starts instantly, then prepare the neighbours
-    all.then(async ok=>{if(!ok||tok!==pvTok)return;try{const ent=await pvRender(pp,bufs);if(ent)pvPut(k,ent);}catch(e){}if(tok===pvTok)pvPrefetch();});
+    all.then(async ok=>{if(!ok||tok!==pvTok)return;try{const ent=await pvRender(pp,bufs);if(ent){pvPut(k,ent);pvdSave(k,ent);}}catch(e){}if(tok===pvTok)pvPrefetch();});
     const pvVol=()=>{let e=0;for(const [id,evs] of byId){const bf=bufs[id];if(!bf)continue;const en=bufEnergy(bf.b,bf.off,bf.dur),D=Math.max(0.01,Math.min(bf.dur,30));for(const x of evs){const ov=Math.min(x.time+D,t0+PV_DUR)-Math.max(x.time,t0);if(ov>0)e+=en*ov/D;}}
       return S.volM*(S.volPv??0.5)*pp.vw*pvNorm(Math.sqrt(e/PV_DUR)*pp.vw);};
     let vol=0,pass=0;
@@ -4619,7 +4692,7 @@ async function openDetail(c){
       for(const x of list)await DB.del('charts',x.key);
       try{const arch=await DB.get('archives',c.archiveId);
         if(arch){const rest=CHARTS.filter(x=>x.archiveId===c.archiveId&&x.dir!==c.dir);
-          if(!rest.length){await DB.del('archives',c.archiveId);try{await DB.delPrefix('thumbs',c.archiveId+'|');}catch(e){}}
+          pvdDel([c.hash]);if(!rest.length){await DB.del('archives',c.archiveId);try{await DB.delPrefix('thumbs',c.archiveId+'|');}catch(e){}}
           else if(c.dir&&arch.extra&&arch.extra.length){arch.extra=arch.extra.filter(e=>!String(e.path).startsWith(c.dir));await DB.put('archives',arch);}}}catch(e){console.warn(e);}
       archCache.delete(c.archiveId);close();await refreshLibrary();toast(L('この曲を削除しました','Song deleted'));};
   };
@@ -4627,7 +4700,7 @@ async function openDetail(c){
     const n=CHARTS.filter(x=>x.archiveId===c.archiveId).length;
     $('#dDel').textContent=L(`本当に削除する（${n}譜面）`,`Really delete (${n} charts)`);$('#dDel').onclick=async()=>{
       for(const x of CHARTS.filter(x=>x.archiveId===c.archiveId))await DB.del('charts',x.key);
-      await DB.del('archives',c.archiveId);try{await DB.delPrefix('thumbs',c.archiveId+'|');}catch(e){}archCache.delete(c.archiveId);close();await refreshLibrary();toast(L('削除しました','Deleted'));};
+      pvdDel(CHARTS.filter(x=>x.archiveId===c.archiveId).map(x=>x.hash));await DB.del('archives',c.archiveId);try{await DB.delPrefix('thumbs',c.archiveId+'|');}catch(e){}archCache.delete(c.archiveId);close();await refreshLibrary();toast(L('削除しました','Deleted'));};
   };
   show('#detail',true);
   playPreview(c);
@@ -4794,7 +4867,7 @@ $('#impGo').onclick=async()=>{
 };
 function confirmBtn(el,first,again,act){el.onclick=async()=>{if(el.dataset.c){el.dataset.c='';el.textContent=first();await act();}else{el.dataset.c=1;el.textContent=again();}};}
 confirmBtn($('#wipeRec'),()=>L('スコア記録をすべて消去','Erase all score records'),()=>L('もう一度押すと消去します','Tap again to erase'),async()=>{REC={};saveRec();DB.clear('replays').catch(()=>{});toast(L('記録を消去しました','Records erased'));});
-confirmBtn($('#wipeLib'),()=>L('保存した曲をすべて削除','Delete all stored songs'),()=>L('もう一度押すと削除します','Tap again to delete'),async()=>{await DB.clear('charts');await DB.clear('archives');try{await DB.clear('thumbs');}catch(e){}THUMB.clear();archCache.clear();await refreshLibrary();toast(L('曲を削除しました','Songs deleted'));});
+confirmBtn($('#wipeLib'),()=>L('保存した曲をすべて削除','Delete all stored songs'),()=>L('もう一度押すと削除します','Tap again to delete'),async()=>{pvdClear();await DB.clear('charts');await DB.clear('archives');try{await DB.clear('thumbs');}catch(e){}THUMB.clear();archCache.clear();await refreshLibrary();toast(L('曲を削除しました','Songs deleted'));});
 
 /* ---------- key config ---------- */
 const DEFKEYS={
