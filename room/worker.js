@@ -28,7 +28,7 @@ export default {
       if ((req.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return json({ ok: false, error: 'websocket only' }, 426);
       return env.ROOM.get(env.ROOM.idFromName(m[1])).fetch(req);
     }
-    return json({ ok: true, name: 'besmart-room', v: 2 }, p === '/' ? 200 : 404);
+    return json({ ok: true, name: 'besmart-room', v: 3 }, p === '/' ? 200 : 404);
   },
 };
 
