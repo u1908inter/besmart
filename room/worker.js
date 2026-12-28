@@ -14,18 +14,21 @@ export default {
     const p = new URL(req.url).pathname;
     if (req.method === 'OPTIONS') return new Response(null, { headers: H });
     if (p === '/new') {
-      for (let i = 0; i < 6; i++) {
+      if (!env.ROOM) return json({ ok: false, error: 'no ROOM binding', has: Object.keys(env) }, 500);
+      let why = 'busy';
+      for (let i = 0; i < 5; i++) {   // right after a deploy the rooms can be unavailable for a moment, so try again
         const code = String(100000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000);
-        if (await env.ROOM.get(env.ROOM.idFromName(code)).init(code)) return json({ ok: true, code });
+        try { if (await env.ROOM.get(env.ROOM.idFromName(code)).init(code)) return json({ ok: true, code }); }
+        catch (e) { why = String(e && e.message || e).slice(0, 200); console.error('new', why); await new Promise(r => setTimeout(r, 300 * (i + 1))); }
       }
-      return json({ ok: false, error: 'busy' }, 503);
+      return json({ ok: false, error: why }, 503);
     }
     const m = p.match(/^\/ws\/(\d{6})$/);
     if (m) {
       if ((req.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return json({ ok: false, error: 'websocket only' }, 426);
       return env.ROOM.get(env.ROOM.idFromName(m[1])).fetch(req);
     }
-    return json({ ok: true, name: 'besmart-room', v: 1 }, p === '/' ? 200 : 404);
+    return json({ ok: true, name: 'besmart-room', v: 2 }, p === '/' ? 200 : 404);
   },
 };
 
