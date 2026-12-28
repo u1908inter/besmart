@@ -52,7 +52,7 @@ BeSmart にはコードで作ったオリジナルのテストプレイ曲とチ
 | `unrar.js` / `unrar.wasm` | RAR の展開（node-unrar-js。大きな書庫を少しずつ読めるよう1か所だけ改変） |
 | `unrar-worker.js` | 数GBのRARを、メモリに全部載せずに少しずつ読んで展開するワーカー |
 | `la/` | 7z の展開（libarchive.js） |
-| `vendor/ogg-vorbis-decoder.min.js` | OGG の再生（端末が対応していない場合） |
+| `vendor/ogg-vorbis-decoder.min.js` / `vendor/ogg-opus-decoder.min.js` | OGG・Opus の再生（端末が対応していない場合） |
 | `media/` | 紹介動画とそのサムネイル |
 | `songs/BeSmartPV.zip` | 最初から入っている曲「BeSmart PV Song」（初回起動時に自動で追加） |
 | `songs/PQ2_*.zip` | 最初から入っている曲「ピコーン・クエスト2」BGMより 草原・砂漠・ボス戦 1（AI生成楽曲・非商用利用に限り可） |
@@ -63,7 +63,7 @@ BeSmart にはコードで作ったオリジナルのテストプレイ曲とチ
 
 - node-unrar-js（MIT）／ UnRAR — UnRAR ライセンス（`licenses/unrar_license.txt`）
 - libarchive.js（MIT）／ libarchive — BSD-2-Clause（`licenses/libarchive_COPYING.txt`）
-- wasm-audio-decoders / ogg-vorbis（MIT）／ libogg・libvorbis — BSD-3-Clause（`licenses/libogg_COPYING.txt`, `licenses/libvorbis_COPYING.txt`）
+- wasm-audio-decoders / ogg-vorbis・ogg-opus（MIT）／ libogg・libvorbis・libopus — BSD-3-Clause（`licenses/libogg_COPYING.txt`, `licenses/libvorbis_COPYING.txt`, `licenses/libopus_COPYING.txt`）
 - DotGothic16 / Dela Gothic One — SIL Open Font License 1.1（`licenses/*_OFL.txt`）
 
 アプリ内の「設定」→「このアプリについて・ライセンス」にも全文を掲載しています。

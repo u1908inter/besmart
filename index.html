@@ -623,7 +623,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
 THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 </pre></details>
-    <details><summary>wasm-audio-decoders / ogg-vorbis (MIT), libvorbis &amp; libogg (BSD-3-Clause, Xiph.Org)</summary><pre style="white-space:pre-wrap;font-size:10px">MIT License
+    <details><summary>wasm-audio-decoders / ogg-vorbis, ogg-opus (MIT), libvorbis, libopus &amp; libogg (BSD-3-Clause, Xiph.Org)</summary><pre style="white-space:pre-wrap;font-size:10px">MIT License
 
 Copyright (c) 2021-2025 Ethan Halsall
 
@@ -644,6 +644,52 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+----- libopus -----
+Copyright 2001-2023 Xiph.Org, Skype Limited, Octasic,
+                    Jean-Marc Valin, Timothy B. Terriberry,
+                    CSIRO, Gregory Maxwell, Mark Borgerding,
+                    Erik de Castro Lopo, Mozilla, Amazon
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+- Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+
+- Redistributions in binary form must reproduce the above copyright
+notice, this list of conditions and the following disclaimer in the
+documentation and/or other materials provided with the distribution.
+
+- Neither the name of Internet Society, IETF or IETF Trust, nor the
+names of specific contributors, may be used to endorse or promote
+products derived from this software without specific prior written
+permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER
+OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Opus is subject to the royalty-free patent licenses which are
+specified at:
+
+Xiph.Org Foundation:
+https://datatracker.ietf.org/ipr/1524/
+
+Microsoft Corporation:
+https://datatracker.ietf.org/ipr/1914/
+
+Broadcom Corporation:
+https://datatracker.ietf.org/ipr/1526/
 
 ----- libvorbis -----
 Copyright (c) 2002-2020 Xiph.org Foundation
@@ -2592,13 +2638,17 @@ function parseWavPCM(ab){
   }
   return buf;
 }
-let oggDec=null,oggChain=Promise.resolve();
+const oggDecs={};let oggChain=Promise.resolve();
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
+// Ogg files the browser cannot decode: Vorbis or Opus, whichever the first page says
+function isOpus(ab){const h=new Uint8Array(ab,0,Math.min(400,ab.byteLength)),k=[79,112,117,115,72,101,97,100];for(let i=0;i+8<=h.length;i++)if(k.every((c,j)=>h[i+j]===c))return true;return false;}
 async function oggFallback(ab){
+  const op=isOpus(ab),mod=op?'ogg-opus-decoder':'ogg-vorbis-decoder';
   const run=async()=>{
+    let oggDec=oggDecs[mod];
     if(!oggDec){
-      await loadScript('vendor/ogg-vorbis-decoder.min.js');
-      const D=window['ogg-vorbis-decoder'].OggVorbisDecoder;oggDec=new D();await oggDec.ready;
+      if(!window[mod])await loadScript('vendor/'+mod+'.min.js');
+      const D=window[mod][op?'OggOpusDecoder':'OggVorbisDecoder'];oggDec=new D();await oggDec.ready;oggDecs[mod]=oggDec;
     }
     const r=await oggDec.decodeFile(new Uint8Array(ab));await oggDec.reset();
     if(!r.samplesDecoded)return null;
@@ -4152,7 +4202,7 @@ async function pvPrep(c,alive){
   ensureAudio();
   const ix=await getArchive(arch);if(!alive())return null;
   let pf=c.preview?ix.resolve(c.dir,c.preview):null;
-  if(!pf){const d=(c.dir||'').toLowerCase();for(const [p,f] of ix.byPath){const lp=p.toLowerCase();if(lp.startsWith(d)&&!lp.slice(d.length).includes('/')&&/(^|\/)preview[^\/]*\.(ogg|wav|mp3|flac|m4a)$/i.test(lp)){pf=f;break;}}}
+  if(!pf){const d=(c.dir||'').toLowerCase();for(const [p,f] of ix.byPath){const lp=p.toLowerCase();if(lp.startsWith(d)&&!lp.slice(d.length).includes('/')&&/(^|\/)preview[^\/]*\.(ogg|opus|wav|mp3|flac|m4a)$/i.test(lp)){pf=f;break;}}}
   if(pf)return {pf};
   if(S.preview!=='auto')return null;
   const f=ix.byPath.get(c.path);if(!f)return null;
