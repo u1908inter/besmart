@@ -1,0 +1,20 @@
+/* shared by the how-to pages and the update history */
+*{box-sizing:border-box}
+body{margin:0;background:#140B01 radial-gradient(ellipse at 50% 0,#2A1804 0,#140B01 60%) no-repeat;color:#F2E3C2;font:16px/1.85 'Zen Kaku Gothic New','Hiragino Sans',sans-serif;overflow-wrap:anywhere}
+main,.top,footer{max-width:760px;margin:0 auto;padding:0 20px}
+.top{display:flex;flex-wrap:wrap;gap:6px 18px;padding-top:18px;font-family:'DotGothic16',monospace}
+a{color:#FFD466}a:hover{color:#fff}
+h1,h2,h3{font-family:'DotGothic16',monospace;font-weight:400;line-height:1.35}
+h1{font-size:clamp(27px,7vw,42px);color:#FFB000;text-shadow:0 0 12px rgba(255,176,0,.5);margin:22px 0 12px}
+h2{font-size:25px;color:#FFB000;margin:48px 0 10px}
+h3{font-size:19px;color:#FFD466;margin:26px 0 6px}
+p{margin:0 0 12px}ul,ol{margin:0 0 14px;padding-left:1.4em}li{margin:4px 0}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;margin:4px 8px 8px 0;background:#FFB000;color:#140B01;font:19px 'DotGothic16',monospace;text-decoration:none}
+.btn:hover{color:#140B01;background:#FFD466}.btn.sub{background:none;color:#FFB000;border:2px solid #FFB000;font-size:16px}
+.short{border:2px solid #FFB000;padding:16px 18px 6px;margin:18px 0}
+.note{border-left:4px solid #FFB000;background:#2A1804;padding:12px 16px;margin:14px 0}.note p:last-child{margin:0}
+.step{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:22px;align-items:start}
+figure{margin:0}img{display:block;width:100%;height:auto;border:2px solid #6E4800}
+figcaption{font-size:14px;color:#D9A441;margin-top:4px}
+footer{border-top:2px dashed #6E4800;margin-top:56px;padding-top:18px;padding-bottom:48px;display:flex;flex-wrap:wrap;gap:8px 18px;font-family:'DotGothic16',monospace;font-size:15px}
+@media(max-width:600px){.step{grid-template-columns:minmax(0,1fr)}.step figure{max-width:250px}}

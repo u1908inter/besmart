@@ -4,6 +4,7 @@ BMS／bmson 形式の譜面を、スマートフォンのブラウザでその�
 
 - **遊ぶ**：https://u1908inter.github.io/besmart/
 - **機能と仕様の詳しい説明**：https://u1908inter.github.io/besmart/about.html（紹介動画つき）
+- **遊び方**：[iPhone](https://u1908inter.github.io/besmart/iphone.html) ／ [Android](https://u1908inter.github.io/besmart/android.html)
 - **作る（BeSmart Studio／BSS）**：https://u1908inter.github.io/besmart-studio/ ― スマホで作れるBMS制作ツール（[紹介ページ](https://u1908inter.github.io/besmart-studio/about.html)）
 
 ## 曲の入れ方
@@ -49,6 +50,9 @@ BeSmart にはコードで作ったオリジナルのテストプレイ曲とチ
 |---|---|
 | `index.html` | アプリ本体（HTML・CSS・JavaScript・フォントを1ファイルに同梱） |
 | `about.html` | 紹介ページ |
+| `iphone.html` / `android.html` | iPhone・Androidでの遊び方のページ |
+| `history.html` | アップデート履歴（全部）。`about.html` には最近の分だけを載せる |
+| `pages.css` | 上の3ページの見た目 |
 | `unrar.js` / `unrar.wasm` | RAR の展開（node-unrar-js。大きな書庫を少しずつ読めるよう1か所だけ改変） |
 | `unrar-worker.js` | 数GBのRARを、メモリに全部載せずに少しずつ読んで展開するワーカー |
 | `la/` | 7z の展開（libarchive.js） |

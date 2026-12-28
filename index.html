@@ -12,13 +12,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="BeSmart">
-<title>BeSmart｜スマホでBMSが遊べる無料BMSプレイヤー（ブラウザ版・音ゲー）</title>
-<meta name="description" content="スマホでBMSを遊ぶなら。iPhone・Androidのブラウザだけで遊べる無料のBMSプレイヤー（音ゲー）です。インストール不要。ZIP・RAR・7zの曲をそのまま読み込み、7鍵・DP・スマホ向け4鍵変換、難易度表、段位、リプレイに対応。">
+<title>BeSmart｜スマホで遊べる無料BMSプレイヤー（音ゲー・iPhone／Android）</title>
+<meta name="description" content="BMS（音ゲー）をiPhone・Androidで遊べる無料のプレイヤーです。ブラウザで開くだけで、インストールは不要。ZIP・RAR・7zの曲をそのまま読み込み、スマホで押しやすい4鍵への変換、7鍵・DP、動画BGA、難易度表、ランキングに対応。">
 <link rel="canonical" href="https://u1908inter.github.io/besmart/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BeSmart">
 <meta property="og:title" content="BeSmart｜スマホでBMSが遊べる無料BMSプレイヤー">
-<meta property="og:description" content="スマホでBMSを遊ぶなら。iPhone・Androidのブラウザだけで遊べる無料のBMSプレイヤー（音ゲー）です。インストール不要。ZIP・RAR・7zの曲をそのまま読み込み、7鍵・DP・スマホ向け4鍵変換、難易度表、段位、リプレイに対応。">
+<meta property="og:description" content="BMS（音ゲー）をiPhone・Androidで遊べる無料のプレイヤーです。ブラウザで開くだけで、インストールは不要。ZIP・RAR・7zの曲をそのまま読み込み、スマホで押しやすい4鍵への変換、7鍵・DP、動画BGA、難易度表、ランキングに対応。">
 <meta property="og:url" content="https://u1908inter.github.io/besmart/">
 <meta property="og:image" content="https://u1908inter.github.io/besmart/icons/og.png">
 <meta property="og:image:width" content="1200">
@@ -412,7 +412,7 @@ html.smoothFont,html.smoothFont body{-webkit-font-smoothing:antialiased}
   </div>
   <div id="fltBox" class="card" style="display:none;padding:10px;margin:0 0 10px"></div>
   <div id="resumeHint" class="card" style="display:none;align-items:center;gap:8px;padding:10px 12px;margin:0 0 10px"><div style="flex:1;min-width:0"><b style="color:var(--hi)" data-en="Continue loading">取り込みの続き</b><div class="hlp" id="resumeTxt" style="margin:2px 0 0"></div></div><button class="ib pri" id="resumeGo" style="flex:none;width:auto;margin:0;padding:0 10px" data-en="Choose file">ファイルを選ぶ</button><button class="ib" id="resumeX" style="flex:none;width:auto;margin:0;padding:0 10px" aria-label="close">×</button></div>
-  <div id="safeHint" class="card" style="display:none;align-items:center;gap:8px;padding:10px 12px;margin:0 0 10px"><div style="flex:1;min-width:0"><b style="color:var(--hi)" data-en="Keep your songs safe">曲と記録を消さないために</b><div class="hlp" style="margin:2px 0 0" data-en="On iPhone, Safari may delete site data after a while unless the app is on your home screen. Add it via Share → Add to Home Screen, and make a backup in Settings → Data.">iPhoneのSafariは、ホーム画面に追加していないサイトのデータを、しばらく使わないと消すことがあります。共有ボタン→「ホーム画面に追加」から開くと消えにくくなります。念のため 設定 → データ からバックアップもできます。</div></div><button class="ib pri" id="safeHintGo" style="flex:none;width:auto;margin:0;padding:0 10px" data-en="Settings">設定へ</button><button class="ib" id="safeHintX" style="flex:none;width:auto;margin:0;padding:0 10px" aria-label="close">×</button></div>
+  <div id="safeHint" class="card" style="display:none;align-items:center;gap:8px;padding:10px 12px;margin:0 0 10px"><div style="flex:1;min-width:0"><b style="color:var(--hi)" data-en="Keep your songs safe">曲と記録を消さないために</b><div class="hlp" style="margin:2px 0 0" data-en="On iPhone, Safari may delete site data after a while unless the app is on your home screen. Add it via Share → Add to Home Screen before adding songs (songs added in Safari do not carry over), and make a backup in Settings → Data.">iPhoneのSafariは、ホーム画面に追加していないサイトのデータを、しばらく使わないと消すことがあります。共有ボタン→「ホーム画面に追加」から開くと消えにくくなります。Safariで入れた曲はホーム画面のほうに引き継がれないので、曲を入れる前の追加がおすすめです。念のため 設定 → データ からバックアップもできます。</div></div><button class="ib pri" id="safeHintGo" style="flex:none;width:auto;margin:0;padding:0 10px" data-en="Settings">設定へ</button><button class="ib" id="safeHintX" style="flex:none;width:auto;margin:0;padding:0 10px" aria-label="close">×</button></div>
   <div id="recoHint" class="card" style="display:none;align-items:center;gap:8px;padding:10px 12px;margin:0 0 10px"><div style="flex:1;min-width:0"><b style="color:var(--hi)" data-en="New to BMS?">はじめての方へ</b><div class="hlp" style="margin:2px 0 0" data-en="Pick how you play and your level to get easy settings.">遊び方と腕前を選ぶだけで、遊びやすい設定にできます。</div></div><button class="ib pri" id="recoHintGo" style="flex:none;width:auto;margin:0;padding:0 12px" data-en="Set up">おすすめ設定</button><button class="ib" id="recoHintX" style="flex:none;width:auto;margin:0;padding:0 10px" aria-label="close">×</button></div>
   <div id="songs"></div>
   <div id="fsc" style="display:none"><div class="th"></div><div class="bub"></div></div>
@@ -4947,7 +4947,7 @@ function renderPwaBox(){
   let h=`<b>${L('ホーム画面に追加（アプリとして使う）','Add to home screen')}</b><br>`;
   if(IS_STANDALONE())h+=L('ホーム画面から起動しています。一度読み込んだ画面と展開プログラムは端末に保存されるので、電波がなくても遊べます。','Running from the home screen. The app is cached, so it works offline.');
   else if(installEvt)h+=L('ホーム画面にアイコンを置くと、全画面で起動でき、電波がなくても遊べます。','Get a full-screen icon on your home screen that also works offline.')+`<br><button class="ib" id="pwaInstall" style="margin-top:6px">${L('ホーム画面に追加','Add to home screen')}</button>`;
-  else if(IS_IOS)h+=L('Safariの共有ボタン（□に↑）→「ホーム画面に追加」で、アプリのように全画面で起動でき、電波がなくても遊べます。','In Safari, tap Share → “Add to Home Screen” for a full-screen app that works offline.');
+  else if(IS_IOS)h+=L('Safariの共有ボタン（□に↑）→「ホーム画面に追加」で、アプリのように全画面で起動でき、電波がなくても遊べます。Safariで入れた曲は引き継がれないので、曲を入れる前に追加してください。スコアは、すぐ上の「データ」から書き出して移せます。','In Safari, tap Share → “Add to Home Screen” for a full-screen app that works offline. Songs added in Safari do not carry over, so do this before adding songs.');
   else h+=L('ブラウザのメニューの「ホーム画面に追加」または「アプリをインストール」から追加できます。追加すると全画面で起動でき、電波がなくても遊べます。','Use your browser menu’s “Add to home screen” or “Install app”. It then opens full screen and works offline.');
   if(!IS_IOS)h+='<br>'+L('Androidでは、ホーム画面に追加すると、ブラウザでダウンロードした書庫を共有メニューの「BeSmart」からそのまま取り込めます。','On Android, once installed you can send downloaded archives to BeSmart from the Share menu.');
   b.innerHTML=h;
