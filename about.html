@@ -132,7 +132,7 @@ code{font-family:'DotGothic16',monospace;color:#FFD466;font-size:.95em}
       <li>音声：WAV（8/16/24/32bit PCM・浮動小数点）、OGG Vorbis、Opus（.opus / .ogg）、MP3 など端末が再生できる形式。OGG や Opus を再生できない古い端末でも、内蔵の展開処理で再生します。</li>
       <li>画像（BGA・ジャケット）：BMP、PNG、JPG など。</li>
       <li>譜面に書かれた拡張子と実際のファイルが違う場合（<code>kick.wav</code> と書かれていて実際は <code>KICK.ogg</code> など）も、大文字小文字や拡張子の違いを吸収して探します。</li>
-      <li>動画のBGAは mp4・webm を再生します（曲の時間に合わせて同期し、一時停止や再生速度にも追従）。mpg・wmv などブラウザで再生できない形式は表示しませんが、同じ名前の mp4／webm が入っていればそちらを使います。</li>
+      <li>動画のBGAは mp4・webm を再生します（曲の時間に合わせて同期し、一時停止や再生速度にも追従）。昔のBMSに多い mpg・wmv・avi なども、内蔵の展開処理で再生します。同じ名前の mp4／webm が入っていればそちらを使います。</li>
     </ul>
   </section>
 
@@ -162,6 +162,7 @@ code{font-family:'DotGothic16',monospace;color:#FFD466;font-size:.95em}
         <tr><td>BPM変化</td><td><code>#BPM</code>、チャンネル03（16進）、チャンネル08＋<code>#BPMxx</code>／<code>#EXBPMxx</code></td></tr>
         <tr><td>一時停止</td><td>チャンネル09＋<code>#STOPxx</code>（1/192小節単位）</td></tr>
         <tr><td>スクロール速度変化</td><td>チャンネルSC＋<code>#SCROLLxx</code>、bmson の scroll_events</td></tr>
+        <tr><td>ノーツの間隔の変化</td><td>チャンネルSP＋<code>#SPEEDxx</code>（指定した位置の間をなめらかに変化）</td></tr>
         <tr><td>小節の長さ</td><td>チャンネル02</td></tr>
         <tr><td>ロングノート</td><td>チャンネル51〜69（<code>#LNTYPE 1</code>）、<code>#LNOBJ</code>、bmson の長さ指定</td></tr>
         <tr><td>ロングノートの種類</td><td><code>#LNMODE</code>（1：終点判定なし／2：離し判定あり／3：押し続け必須）</td></tr>
@@ -169,10 +170,10 @@ code{font-family:'DotGothic16',monospace;color:#FFD466;font-size:.95em}
         <tr><td>不可視ノーツ</td><td>チャンネル31〜49。空打ち時のキー音の選択に使います</td></tr>
         <tr><td>ランダム分岐</td><td><code>#RANDOM</code> <code>#SETRANDOM</code> <code>#IF</code> <code>#ELSEIF</code> <code>#ELSE</code> <code>#ENDIF</code> <code>#ENDRANDOM</code></td></tr>
         <tr><td>スイッチ分岐</td><td><code>#SWITCH</code> <code>#SETSWITCH</code> <code>#CASE</code> <code>#SKIP</code> <code>#DEF</code> <code>#ENDSW</code></td></tr>
-        <tr><td>判定の厳しさ</td><td><code>#RANK</code>（0〜4）、<code>#DEFEXRANK</code>、bmson の judge_rank</td></tr>
+        <tr><td>判定の厳しさ</td><td><code>#RANK</code>（0〜4）、<code>#DEFEXRANK</code>、チャンネルA0＋<code>#EXRANKxx</code>（途中で変更。100＝NORMALの幅）、bmson の judge_rank</td></tr>
         <tr><td>ゲージの増え方</td><td><code>#TOTAL</code>、bmson の total（%）</td></tr>
         <tr><td>音量</td><td><code>#VOLWAV</code></td></tr>
-        <tr><td>BGA</td><td>チャンネル04（背景）、06（ミス時）、07（レイヤー）、<code>#BMP00</code>（ミス時の既定画像）</td></tr>
+        <tr><td>BGA</td><td>チャンネル04（背景）、06（ミス時）、07（レイヤー）、0A（2枚目のレイヤー）、<code>#BMP00</code>（ミス時の既定画像）、<code>#POORBGA</code>（ミス時の画像の出し方）、<code>#BGA</code>／<code>#@BGA</code>（画像の切り抜き）</td></tr>
         <tr><td>曲情報</td><td><code>#TITLE</code> <code>#SUBTITLE</code> <code>#ARTIST</code> <code>#SUBARTIST</code> <code>#GENRE</code> <code>#PLAYLEVEL</code> <code>#DIFFICULTY</code></td></tr>
         <tr><td>画像・プレビュー</td><td><code>#STAGEFILE</code> <code>#BANNER</code> <code>#BACKBMP</code> <code>#PREVIEW</code></td></tr>
       </tbody>
@@ -369,7 +370,7 @@ code{font-family:'DotGothic16',monospace;color:#FFD466;font-size:.95em}
       <li><b>一時停止</b>：<code>#STOPxx</code> の値は 1/192小節単位です。</li>
       <li><b>地雷</b>：受けるダメージは、オブジェ番号を36進数として読んだ値の1/2（%）です。</li>
       <li><b>BGA</b>：レイヤー（07）は黒（RGBが各4以下）を透明として重ねます。動画のレイヤーだけは明るさを足して重ねます。ミス時の画像は、チャンネル06がなければ <code>#BMP00</code> を使います。</li>
-      <li><b>動画</b>：mp4・webm・m4v・mov・ogv を再生します。mpg・wmv などは、同じ名前の mp4／webm が曲に入っていればそれを使います。</li>
+      <li><b>動画</b>：mp4・webm・m4v・mov・ogv を再生します。mpg・wmv・avi・m1v・m2v・asf・flv は内蔵の展開処理（FFmpeg）で再生します。同じ名前の mp4／webm が曲に入っていればそちらを優先します。</li>
       <li><b>ファイルの探し方</b>：譜面に書かれた名前で見つからないときは、大文字・小文字の違いや拡張子の違い（.wav → .ogg など）を無視して探します。</li>
       <li><b>同じ譜面の判定</b>：記録は譜面の本文から作る識別子に結びつけます。難易度表との照合には MD5・SHA-256 を使います。</li>
     </ul>
@@ -379,10 +380,7 @@ code{font-family:'DotGothic16',monospace;color:#FFD466;font-size:.95em}
       <thead><tr><th>命令・チャンネル</th><th>扱い</th></tr></thead>
       <tbody>
         <tr><td><code>#LNTYPE 2</code></td><td>古い形式のロングノート。#LNTYPE 1 として読みます</td></tr>
-        <tr><td>チャンネル0A（2枚目のレイヤー）、<code>#POORBGA</code></td><td>読み飛ばします</td></tr>
-        <tr><td><code>#EXRANKxx</code>・チャンネルA0（途中で判定幅を変える）</td><td>読み飛ばします（判定幅は #RANK／#DEFEXRANK のまま）</td></tr>
-        <tr><td><code>#SPEEDxx</code>・チャンネルSP</td><td>読み飛ばします（スクロール速度の変化は #SCROLL に対応）</td></tr>
-        <tr><td><code>#BGA</code>（画像の切り抜き）、<code>#ARGB</code>、<code>#SEEK</code>・チャンネル05、<code>#EXWAV</code>、<code>#WAVCMD</code>、<code>#CHARFILE</code>、<code>#MIDIFILE</code></td><td>読み飛ばします</td></tr>
+        <tr><td><code>#ARGB</code>、<code>#SEEK</code>・チャンネル05、<code>#EXWAV</code>、<code>#WAVCMD</code>、<code>#CHARFILE</code>、<code>#MIDIFILE</code></td><td>読み飛ばします</td></tr>
         <tr><td>チャンネル17・27（フリーゾーン）、DXモード</td><td>読み飛ばします</td></tr>
       </tbody>
     </table></div>
@@ -497,6 +495,7 @@ code{font-family:'DotGothic16',monospace;color:#FFD466;font-size:.95em}
       <li>「鍵盤を減らす」（7鍵→5鍵、4鍵にする）で遊んだプレイは、通常とは別の「5K」「4K」のランキングになります。曲の詳細画面では、今の「鍵盤を減らす」の設定に合ったランキングを最初に表示し、「通常」「5K」「4K」を押して切り替えられます。</li>
       <li>送るのは、最後まで遊んだプレイだけです。オートプレイ・リプレイ・練習モード・段位/コース・再生速度を変えたプレイは送りません。公平に比べられないため、「判定幅拡大」を使ったプレイ、ロングノートの種類を譜面の指定から変えたプレイ、遊ぶたびにノーツ数が変わる譜面も対象外です。</li>
       <li>ランキングには、判定幅の基準（LR2・beatoraja・本家風）と、オートスクラッチなどを使ったかどうかも表示します。</li>
+      <li>メニューの「🌐 自分の順位」で、参加したすべての譜面の順位をまとめて見られます。前に見たときから順位が下がった譜面には ▼ が付き、上の人まであと何点かもわかります。</li>
       <li>最初から入っている4曲もランキングの対象です。曲を追加していなくても参加できます。</li>
       <li>電波がなくて送れなかった記録は端末に残しておき、つながったときに自動で送ります（29日前の記録まで）。</li>
       <li>参加している端末を見分ける合言葉は、データの書き出し（バックアップ）に入ります。機種変更のときは、バックアップを新しい端末で読み込むと、同じ名前のまま続けられます。</li>
@@ -517,7 +516,7 @@ code{font-family:'DotGothic16',monospace;color:#FFD466;font-size:.95em}
   <section id="play">
     <h2>遊び方の幅</h2>
     <h3>再生速度</h3>
-    <p>通常のプレイでも、曲全体の速さを ×0.50〜×2.00 で変えられます（音の高さも変わります）。×1.00以外のプレイはスコア・ランプを記録しません。</p>
+    <p>通常のプレイでも、曲全体の速さを ×0.50〜×2.00 で変えられます（音の高さは変わりません。設定の「速度を変えても音の高さを保つ」をOFFにすると、高さも一緒に変わります）。×1.00以外のプレイはスコア・ランプを記録しません。</p>
     <h3>RANDOMの並びを指定</h3>
     <p>配置に「RANDOM（並びを指定）」を選び、鍵盤の並びを数字で入力すると（例：7654321＝MIRROR）、その並びで練習できます。RANDOMなどで遊んだあとのリザルトにはその回の並びが表示され、「この並びを指定に使う」でそのまま練習用に設定できます。</p>
     <h3>練習モード</h3>
@@ -560,6 +559,12 @@ code{font-family:'DotGothic16',monospace;color:#FFD466;font-size:.95em}
       <li>日付は端末の時計で切り替わります。同じ日のうちは、何度開いても同じ曲・同じ目標です。</li>
       <li>オート・練習・再生速度を変えたプレイ・鍵盤を減らしたプレイは、達成に数えません。</li>
     </ul>
+    <h3>タグ</h3>
+    <p>曲の詳細画面の「🏷」で、「練習用」「BGAが良い」など、好きな言葉の目印を付けられます。同じ曲のほかの難易度にも付きます。「絞り込み」と曲選択の「🏷 タグ」フォルダで使え、検索欄に「#練習用」のように入れても探せます。名前の変更と削除は、絞り込みの「フォルダとタグの管理」からできます。</p>
+    <h3>曲の整理</h3>
+    <p>メニューの「🧹 曲の整理」（設定の「データ」からも開けます）で、曲ごとの容量を見ながら、いらない曲をまとめて消せます。「容量が大きい順」「長く遊んでいない順」「一度も遊んでいない曲」「同じ曲が2つ以上あるもの」で並べ替えられます。消えるのは曲のデータだけです。スコアやお気に入り、タグは残り、同じ曲をもう一度追加すると元に戻ります。</p>
+    <h3>プレイカレンダー</h3>
+    <p>「記録」画面に、遊んだ日を月ごとのカレンダーで表示します。色が濃い日ほど多く叩いた日です。日付を押すと、その日の回数・ノーツ数・時間と、遊んだ曲が出ます。</p>
     <h3>目標リスト</h3>
     <p>曲の詳細画面の「🚩 目標」で、その曲の目標をランプ（EASY CLEAR〜FULL COMBO）・ランク（A・AA・AAA）・BP（ミスの数の上限）の組み合わせで決められます。目標を決めた曲は、曲選択の「🚩 目標リスト」フォルダに集まります。プレイで目標を満たすと、リザルトで「目標達成！」とお知らせして、リストから外れます。</p>
     <h3>譜面メモ</h3>
@@ -724,6 +729,12 @@ code{font-family:'DotGothic16',monospace;color:#FFD466;font-size:.95em}
     <h2>アップデート履歴</h2>
     <h3>2026-12-28</h3>
     <ul>
+      <li>昔のBMSに多い動画BGA（mpg・wmv・avi など）を再生できるようにしました。これまでは動画が出なかった曲でも、曲に合わせて流れます。ジュークボックスの「BGAつきで見る」にも効きます。</li>
+      <li>メニューに「🧹 曲の整理」を追加しました。曲ごとの容量、長く遊んでいない曲、同じ曲の重複を見て、まとめて消せます。スコアやお気に入りは残ります。</li>
+      <li>メニューに「🌐 自分の順位」を追加しました。BeSmartランキングに参加した譜面の順位をまとめて見られ、順位が下がった譜面もわかります。</li>
+      <li>「記録」画面に「📅 プレイカレンダー」を追加しました。日付を押すと、その日に遊んだ曲も出ます。</li>
+      <li>曲に「🏷 タグ」を付けられるようにしました。絞り込み、曲選択のフォルダ、検索（#タグ名）で使えます。</li>
+      <li>対応する譜面の命令を増やしました。途中で判定幅が変わる #EXRANK、ノーツの間隔が変わる #SPEED、2枚目のレイヤー画像、#POORBGA、画像を切り抜く #BGA です。これらを使った譜面は、作者の意図に近い見た目と判定になります。</li>
       <li>音声ファイルの Opus 形式（.opus）に正式に対応しました。Opus を再生できない古い端末でも音が鳴ります。曲に入っている preview.opus も、プレビューとして流れます。</li>
       <li>鍵盤ごとの幅と間隔を変えられるようにしました。「皿の幅」「黒鍵の幅」「皿と鍵盤のすき間」「鍵盤どうしのすき間」を、見本を見ながら調整できます（設定 → 見た目 → くわしい設定）。</li>
       <li>曲選択のプレビューを端末に保存するようにしました。一度流した曲は、アプリを開き直したあとでもすぐに流れます。1曲あたり約0.25MB（ブラウザによっては約0.65MB）で、最初の上限は100MBです。設定の「プレビューを端末に保存」で、上限の変更・OFF・保存した分の消去ができます。</li>

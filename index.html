@@ -272,6 +272,10 @@ canvas{display:block;touch-action:none}
 .rank{font:400 80px/1 var(--font);text-align:center;color:var(--hi);text-shadow:0 0 14px var(--glow)}
 .new{display:inline-block;background:var(--ink);color:var(--bg);font:400 11px/1.4 var(--font);padding:0 4px;margin-left:6px;vertical-align:middle;text-shadow:none}
 .graph{width:100%;height:110px;border:2px solid var(--faint);margin:6px 0;touch-action:pan-y}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:4px 0}.cal small{text-align:center;color:var(--dim)}.cal button{position:relative;width:100%;margin:0;padding:0;min-height:40px;border:1px solid var(--faint);background:none;color:var(--ink);font:400 13px var(--font);cursor:pointer;overflow:hidden}.cal button i{position:absolute;inset:0;background:var(--hi)}.cal button b{position:relative;font-weight:400}.cal button.hot b{color:#000;text-shadow:none}.cal button.now{outline:2px solid var(--ink);outline-offset:-2px}.cal button.sel{border:3px solid var(--hi)}.cal button:disabled{opacity:.35;cursor:default}
+.calh{display:flex;align-items:center;gap:8px;margin-top:12px}.calh b{flex:1;text-align:center;font-weight:400}.calh .ib{margin:0;padding:0 14px;min-height:40px}
+.tgs{display:flex;flex-wrap:wrap;gap:6px}.tgs .ib{width:auto;margin:0;padding:0 10px;min-height:40px;font-size:14px;white-space:normal;max-width:100%;overflow-wrap:anywhere}.tgs .on{background:var(--ink);color:var(--bg,#000);text-shadow:none}.tgl{font-size:12px;color:var(--hi);margin:2px 0;overflow-wrap:anywhere}
+.tdr{display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px dashed var(--faint)}.tdr input{width:24px;height:24px;flex:none;margin:0 6px}.tdr span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px;line-height:1.35}.tdr span small{display:block;color:var(--dim)}.tdr>b{flex:none;font-weight:400;text-align:right;font-size:14px}.tdr>b small{display:block;color:var(--dim)}
 .stgrid{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px}.stgrid b{text-align:right}
 .sbar{display:inline-block;flex:1;min-width:40px;height:8px;border:1px solid var(--faint);vertical-align:middle}.sbar i{display:block;height:100%;background:var(--ink)}
 .strow{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;font-size:13px}.strow b{text-align:right}
@@ -441,6 +445,7 @@ html.smoothFont,html.smoothFont body{-webkit-font-smoothing:antialiased}
     <button id="outBtn2" data-en="Timing for each speaker / earphone">スピーカー・イヤホンごとのズレ</button></div>
     <div id="spData">
     <div class="hlp" id="storeInfo"></div>
+    <button id="tidyBtn" data-en="🧹 Tidy up songs">🧹 曲の整理（容量を見て、まとめて消す）</button>
     <div class="hlp" data-en="Save your scores, clear lamps, replays, favourites, courses and settings to one file, and move them to another phone or browser. Songs themselves are not included: add the same song archives on the new device and the records reconnect.">スコア・クリアランプ・リプレイ・お気に入り・コース・設定を1つのファイルに書き出して、別の端末やブラウザに移せます。曲そのものは含まれません。移した先で同じ曲の書庫を「追加」すると、記録がつながります。</div>
     <button id="expBtn" data-en="Export data">データを書き出す（エクスポート）</button>
     <label class="btn" for="impIn" data-en="Import data">データを読み込む（インポート）</label>
@@ -623,6 +628,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
 THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 </pre></details>
+    <details><summary>FFmpeg 6.1.2 (LGPL 2.1 or later)</summary><div class="hlp">This software uses libraries from the FFmpeg project under the LGPLv2.1 (decoders for old BGA movies: vendor/vdec/vdec.wasm). Source: <a href="https://github.com/FFmpeg/FFmpeg/tree/n6.1.2" target="_blank" rel="noopener">github.com/FFmpeg/FFmpeg (n6.1.2)</a>, build steps: <a href="https://github.com/u1908inter/besmart/tree/main/vendor/vdec/src" target="_blank" rel="noopener">vendor/vdec/src</a>. License: <a href="licenses/ffmpeg_LGPLv2.1.txt" target="_blank">LGPL 2.1</a></div></details>
     <details><summary>wasm-audio-decoders / ogg-vorbis, ogg-opus (MIT), libvorbis, libopus &amp; libogg (BSD-3-Clause, Xiph.Org)</summary><pre style="white-space:pre-wrap;font-size:10px">MIT License
 
 Copyright (c) 2021-2025 Ethan Halsall
@@ -1154,7 +1160,7 @@ function parseRaw(text,rng){
   rng=rng||Math.random;
   const P={title:'',subtitle:'',artist:'',subartist:'',genre:'',bpm:130,playlevel:'',difficulty:0,rank:2,defexrank:0,total:0,
     lnobj:null,lnmode:0,player:1,volwav:100,stagefile:'',banner:'',backbmp:'',preview:'',
-    wav:{},bmp:{},bpms:{},stops:{},scrolls:{},len:{},data:[],maxM:0};
+    wav:{},bmp:{},bpms:{},stops:{},scrolls:{},exranks:{},speeds:{},crops:{},poorbga:0,len:{},data:[],maxM:0};
   const randStack=[],ifStack=[],swStack=[];
   const active=()=>ifStack.every(f=>f.on)&&swStack.every(s=>s.on);
   // #BASE 62: object ids are case-sensitive (00-zz); otherwise ids are base 36 and case does not matter
@@ -1187,11 +1193,14 @@ function parseRaw(text,rng){
       else P.data.push({m:mm,ch,str:val});
       continue;
     }
-    if((m=line.match(/^#(WAV|BMP|BPM|EXBPM|STOP|SCROLL)([0-9A-Za-z]{2})\s+(.+)$/i))){
+    if((m=line.match(/^#(WAV|BMP|BPM|EXBPM|STOP|SCROLL|EXRANK|SPEED|BGA|@BGA)([0-9A-Za-z]{2})\s+(.+)$/i))){
       const k=m[1].toUpperCase(),id=b62?m[2]:m[2].toUpperCase(),v=m[3].trim();
       if(k==='WAV')P.wav[id]=v;else if(k==='BMP')P.bmp[id]=v;
       else if(k==='STOP')P.stops[id]=parseFloat(v);
       else if(k==='SCROLL')P.scrolls[id]=parseFloat(v);
+      else if(k==='EXRANK')P.exranks[id]=parseFloat(v);
+      else if(k==='SPEED')P.speeds[id]=parseFloat(v);
+      else if(k==='BGA'||k==='@BGA'){const a=v.split(/[\s,]+/),q=a.slice(1).map(Number);if(q.length>=6&&q.every(x=>!isNaN(x)))P.crops[id]={of:b62?a[0]:a[0].toUpperCase(),x:q[0],y:q[1],w:k==='BGA'?q[2]-q[0]:q[2],h:k==='BGA'?q[3]-q[1]:q[3],dx:q[4],dy:q[5]};}
       else P.bpms[id]=parseFloat(v);
       continue;
     }
@@ -1205,6 +1214,7 @@ function parseRaw(text,rng){
         case 'RANK':P.rank=parseInt(v);if(isNaN(P.rank))P.rank=2;break;case 'DEFEXRANK':P.defexrank=parseFloat(v)||0;break;
         case 'TOTAL':P.total=parseFloat(v)||0;break;case 'LNOBJ':P.lnobj=b62?v.trim():v.toUpperCase();break;
         case 'LNMODE':P.lnmode=parseInt(v)||0;break;case 'PLAYER':P.player=parseInt(v)||1;break;
+        case 'POORBGA':P.poorbga=parseInt(v)||0;break;
         case 'VOLWAV':P.volwav=parseFloat(v)||100;break;
         case 'COMMENT':{const c=v.replace(/^"(.*)"$/,'$1').trim();if(c)P.comment=P.comment?P.comment+' '+c:c;break;}
         case 'STAGEFILE':P.stagefile=v;break;case 'BANNER':P.banner=v;break;case 'BACKBMP':P.backbmp=v;break;case 'PREVIEW':P.preview=v;break;
@@ -1266,6 +1276,7 @@ function compileBase(text,ext,rng){
   evs.sort((a,b)=>a.beat-b.beat||pri(a.ch)-pri(b.ch));
   let bpm=P.bpm,t=0,lb=0,minB=bpm,maxB=bpm;
   const segs=[{t:0,b:0,r:bpm/60}],sc=[{b:0,d:0,s:1}];
+  const sp=[],jr=[];
   const bpmDur=new Map();const addDur=(b,d)=>bpmDur.set(b,(bpmDur.get(b)||0)+d);
   for(const e of evs){
     const dt=(e.beat-lb)*60/bpm;addDur(bpm,dt);t+=dt;lb=e.beat;e.time=t;
@@ -1278,6 +1289,8 @@ function compileBase(text,ext,rng){
     }else if(e.ch==='SC'){
       const v=P.scrolls[e.id];
       if(v!==undefined&&!isNaN(v)){const last=sc[sc.length-1];sc.push({b:lb,d:last.d+(lb-last.b)*last.s,s:v});}
+    }else if(e.ch==='SP'){const v=P.speeds[e.id];if(v!==undefined&&!isNaN(v))sp.push({b:lb,v});
+    }else if(e.ch==='A0'){const v=P.exranks[e.id];if(v>0)jr.push({t,v});
     }
   }
   // mode
@@ -1292,7 +1305,7 @@ function compileBase(text,ext,rng){
   const M=MODES[mode];
   const VIS={},LN={},INV={},MINE={};
   for(const ch in M.map){VIS[ch]=M.map[ch];LN[chVariant(ch,'ln')]=M.map[ch];INV[chVariant(ch,'inv')]=M.map[ch];MINE[chVariant(ch,'mine')]=M.map[ch];}
-  const notes=[],bgm=[],bga=[],poor=[],layer=[],inv=[],mines=[],last={},lnOpen={};
+  const notes=[],bgm=[],bga=[],poor=[],layer=[],layer2=[],inv=[],mines=[],last={},lnOpen={};
   const mk=(lane,e)=>({lane,time:e.time,beat:e.beat,disp:beatToDisp(sc,e.beat),id:e.id,et:null,eb:null,ed:null});
   for(const e of evs){
     const ch=e.ch;
@@ -1300,6 +1313,7 @@ function compileBase(text,ext,rng){
     if(ch==='04'){bga.push({time:e.time,id:e.id});continue;}
     if(ch==='06'){poor.push({time:e.time,id:e.id});continue;}
     if(ch==='07'){layer.push({time:e.time,id:e.id});continue;}
+    if(ch==='0A'){layer2.push({time:e.time,id:e.id});continue;}
     if(VIS[ch]!==undefined){
       const lane=VIS[ch];
       if(P.lnobj&&e.id===P.lnobj){const p=last[lane];if(p&&p.et==null){p.et=e.time;p.eb=e.beat;p.ed=beatToDisp(sc,e.beat);}continue;}
@@ -1317,6 +1331,8 @@ function compileBase(text,ext,rng){
   // unterminated LN -> normal note
   for(const n of notes)if(n.et!=null&&n.et<=n.time){n.et=null;n.eb=null;n.ed=null;}
   notes.sort((a,b)=>a.time-b.time||a.lane-b.lane);
+  // #EXRANK (channel A0): the judge width changes from that point on
+  if(jr.length)for(const n of notes){const k=segSearch(jr,'t',n.time+1e-6);if(jr[k].t<=n.time+1e-6)n.jr=jr[k].v;}
   let endTime=0;
   for(const n of notes)endTime=Math.max(endTime,n.et!=null?n.et:n.time);
   for(const b of bgm)endTime=Math.max(endTime,b.time);
@@ -1330,7 +1346,7 @@ function compileBase(text,ext,rng){
   let diff=P.difficulty;
   if(!diff){const s=(P.title+' '+P.subtitle).toUpperCase();
     diff=/BEGINNER|\bBEG|\[B\]/.test(s)?1:/INSANE|LEGGENDARIA|★/.test(s)?5:/ANOTHER|\[A\]|EX\b/.test(s)?4:/HYPER|\[H\]/.test(s)?3:/NORMAL|\[N\]/.test(s)?2:0;}
-  return {P,mode,M,notes,mines,inv,bgm,bga,poor,layer,segs,sc,measures,endTime,minB,maxB,mainB,
+  return {P,mode,M,notes,mines,inv,bgm,bga,poor,layer,layer2,exrank:jr.length>0,sp:sp.length?sp:null,segs,sc,measures,endTime,minB,maxB,mainB,
     title:P.title||'(no title)',subtitle:P.subtitle,artist:P.artist,subartist:P.subartist,genre:P.genre,comment:P.comment||'',level:P.playlevel,difficulty:diff,
     bpm:P.bpm,total:P.total,rank:P.rank,defexrank:P.defexrank,lnmode:P.lnmode,lnCount,density:dens,hash:fnv(text)};
 }
@@ -1470,7 +1486,7 @@ function makePlay(base,o){
     for(const n of notes){n.beat=n.disp=f(n.time);if(n.et!=null){n.eb=n.ed=f(n.et);}}
     for(const m of mines){m.beat=m.disp=f(m.time);}
     const ms=(base.measures||[]).map(m=>{const t=beatToTime(base.segs,m.beat);return Object.assign({},m,{beat:f(t),disp:f(t)});});
-    extra={segs:[{t:0,b:0,r}],segsReal:base.segs,sc:[{b:0,d:0,s:1}],measures:ms,noScroll:true};}
+    extra={segs:[{t:0,b:0,r}],segsReal:base.segs,sc:[{b:0,d:0,s:1}],sp:null,measures:ms,noScroll:true};}
   return Object.assign({},base,{notes,mines,laneNotes,laneMines,laneInv,arrPat:sides.map(s=>s.pat||null)},extra);
 }
 
@@ -2006,9 +2022,13 @@ function applyI18n(){
 let FAV=new Set();try{FAV=new Set(JSON.parse(localStorage.getItem(LSK+'fav')||'[]'));}catch(e){}
 const saveFav=()=>{try{localStorage.setItem(LSK+'fav',JSON.stringify([...FAV]));}catch(e){}};
 let FOLDERS=[];try{FOLDERS=JSON.parse(localStorage.getItem(LSK+'folders')||'[]');if(!Array.isArray(FOLDERS))FOLDERS=[];}catch(e){}
+/* tags: {tag:[chart hashes]}; a tag is put on every difficulty of a song */
+let TAGS={};try{TAGS=JSON.parse(localStorage.getItem(LSK+'tags')||'{}');if(!TAGS||typeof TAGS!=='object'||Array.isArray(TAGS))TAGS={};}catch(e){TAGS={};}
+const saveTags=()=>{for(const t in TAGS)if(!TAGS[t].length)delete TAGS[t];TAGI=null;try{localStorage.setItem(LSK+'tags',JSON.stringify(TAGS));}catch(e){}};
+let TAGI=null;const tagsOf=c=>{if(!TAGI){TAGI=new Map();for(const t of Object.keys(TAGS))for(const h of TAGS[t]){if(!TAGI.has(h))TAGI.set(h,[]);TAGI.get(h).push(t);}}return TAGI.get(c.hash)||[];};
 const saveFolders=()=>{try{localStorage.setItem(LSK+'folders',JSON.stringify(FOLDERS));}catch(e){}};
 let STATS={};try{STATS=JSON.parse(localStorage.getItem(LSK+'stats')||'{}')||{};}catch(e){}
-const saveStats=()=>{try{const ks=Object.keys(STATS).sort();while(ks.length>400)delete STATS[ks.shift()];localStorage.setItem(LSK+'stats',JSON.stringify(STATS));}catch(e){}};
+const saveStats=()=>{try{const ks=Object.keys(STATS).sort();while(ks.length>1100)delete STATS[ks.shift()];localStorage.setItem(LSK+'stats',JSON.stringify(STATS));}catch(e){}};
 const dayKey=(d)=>{d=d?new Date(d):new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
 const ARR_OPTS=()=>[['off','OFF'],['mirror','MIRROR'],['random','RANDOM'],['rrandom','R-RANDOM'],['srandom','S-RANDOM'],['hrandom','H-RANDOM'],['allscr','ALL-SCRATCH'],['spiral','SPIRAL'],['randomex','RANDOM-EX'],['custom',L('RANDOM（並びを指定）','RANDOM (set pattern)')]];
 function SCHEMA(){return [
@@ -2966,7 +2986,7 @@ async function afterTableAdd(T,upd){track(upd?'table-update':'table-add',upd?'�
 }
 function renderLibrary(){
   const q=$('#q').value.trim().toLowerCase(),fm=S.fmode,so=S.sort;
-  let list=CHARTS.filter(c=>(fm==='all'||(fm==='fav'?FAV.has(c.hash):c.mode===fm))&&condOk(c,S.flt)&&(!q||(c.title+' '+(c.subtitle||'')+' '+(c.artist||'')+' '+(c.genre||'')).toLowerCase().includes(q)));
+  let list=CHARTS.filter(c=>(fm==='all'||(fm==='fav'?FAV.has(c.hash):c.mode===fm))&&condOk(c,S.flt)&&(!q||(c.title+' '+(c.subtitle||'')+' '+(c.artist||'')+' '+(c.genre||'')+tagsOf(c).map(t=>' #'+t).join('')).toLowerCase().includes(q)));
   const rec=c=>REC[c.hash]||{};
   const cmp={title:(a,b)=>a.title.localeCompare(b.title,'ja')||a.difficulty-b.difficulty||lvNum(a.level)-lvNum(b.level),
     level:(a,b)=>lvNum(a.level)-lvNum(b.level)||a.title.localeCompare(b.title,'ja'),
@@ -3108,6 +3128,8 @@ function wheelRootFolders(){
   add('all','💿',L('すべての曲','All songs'),all);
   add('fav','★',L('お気に入り','Favourites'),all.filter(c=>FAV.has(c.hash)));
   FOLDERS.forEach(f=>add('u:'+f.name,'📁',f.name,all.filter(c=>f.hashes.includes(c.hash))));
+  {const ts=Object.keys(TAGS).sort().map(t=>{const h=new Set(TAGS[t]);return {t,l:all.filter(c=>h.has(c.hash))};}).filter(x=>x.l.length);
+   if(ts.length)add('tags','🏷',L('タグ','Tags'),[],()=>ts.map(x=>({fid:'tag:'+x.t,fold:true,ic:'🏷',name:x.t,charts:x.l})));}
   const rec=all.filter(c=>(REC[c.hash]||{}).last).sort((a,b)=>REC[b.hash].last-REC[a.hash].last).slice(0,50);
   add('recent','🕘',L('最近遊んだ曲','Recently played'),rec);
   {const by=new Map();for(const c of all){if(c.builtin||!c.added||c.demo)continue;const k=c.archiveId;if(!by.has(k))by.set(k,{k,t:0,name:c.archName||'',list:[]});const g=by.get(k);if(c.added>g.t){g.t=c.added;if(c.archName)g.name=c.archName;}g.list.push(c);}
@@ -3162,8 +3184,8 @@ function wheelIndexStrip(){const st=$('#wIdx');if(!st)return;const n=WHL.n,secs=
 function wheelFav(){const c=WHL.cur;if(!c||!c.hash)return;if(FAV.has(c.hash))FAV.delete(c.hash);else FAV.add(c.hash);saveFav();toast(FAV.has(c.hash)?L('★ お気に入りに追加しました','★ Added to favourites'):L('お気に入りから外しました','Removed from favourites'),1200);wheelFavBtn();WHL.lastIdx=-1;wheelPaint();}
 function wheelFavBtn(){const b=$('#wFav');if(b){const on=WHL.cur&&WHL.cur.hash&&FAV.has(WHL.cur.hash);b.textContent=on?'★':'☆';b.style.color=on?'#fd3':'';}}
 function wheelQuickPop(c){const ov=document.createElement('div');ov.className='overlay';ov.style.zIndex=14;ov.style.display='flex';
-  ov.innerHTML=`<div class="box card"><h2 style="font-size:16px">${esc(c.title)}</h2><button class="pri" id="qpFav">${FAV.has(c.hash)?L('★ お気に入りから外す','★ Remove from favourites'):L('☆ お気に入りに追加','☆ Add to favourites')}</button><div class="hlp" style="margin:8px 0 2px">${L('フォルダに入れる','Add to a folder')}</div><div id="qpFld"></div><button data-x>${L('閉じる','Close')}</button></div>`;
-  document.body.appendChild(ov);renderDFld(ov.querySelector('#qpFld'),c);
+  ov.innerHTML=`<div class="box card"><h2 style="font-size:16px">${esc(c.title)}</h2><button class="pri" id="qpFav">${FAV.has(c.hash)?L('★ お気に入りから外す','★ Remove from favourites'):L('☆ お気に入りに追加','☆ Add to favourites')}</button><div class="hlp" style="margin:8px 0 2px">${L('フォルダに入れる','Add to a folder')}</div><div id="qpFld"></div><div class="hlp" style="margin:10px 0 2px">${L('タグを付ける','Tags')}</div><div id="qpTag"></div><button data-x>${L('閉じる','Close')}</button></div>`;
+  document.body.appendChild(ov);renderDFld(ov.querySelector('#qpFld'),c);renderDTag(ov.querySelector('#qpTag'),c);
   ov.querySelector('#qpFav').onclick=()=>{wheelFav();ov.remove();};ov.onclick=e=>{if(e.target===ov||e.target.hasAttribute('data-x')){ov.remove();WHL.lastIdx=-1;wheelPaint();}};}
 const WSORTS=[['title',L('曲名','Title')],['level',L('レベル','Level')],['lamp',L('ランプ','Clear')],['score',L('スコア','Score')],['added',L('追加日','Added')],['len',L('長さ','Length')],['artist',L('アーティスト','Artist')]];
 function wheelSortCycle(){const so=$('#sort'),i=WSORTS.findIndex(x=>x[0]===so.value),nx=WSORTS[(i+1)%WSORTS.length];so.value=nx[0];so.dispatchEvent(new Event('change',{bubbles:true}));toast(L('並び：','Sort: ')+nx[1],900);}
@@ -3406,7 +3428,7 @@ async function jbRender(c){
   const comp=oc.createDynamicsCompressor();comp.threshold.value=-10;comp.ratio.value=4;comp.connect(oc.destination);
   const g=oc.createGain();g.gain.value=(base.P.volwav||100)/100;g.connect(comp);
   for(const e of evs){const b=bufs[e.id];if(!b||e.time>=end)continue;const s=oc.createBufferSource();s.buffer=b.b;s.connect(g);try{s.start(Math.max(0,e.time),b.off,Math.max(0.01,b.dur));}catch(err){}}
-  const out=await oc.startRendering();const wb=wavBlob(out);return {url:URL.createObjectURL(wb),dur:(wb.size-44)/(2*Math.min(2,out.numberOfChannels)*out.sampleRate),base:{bga:base.bga,layer:base.layer,P:{bmp:base.P.bmp}}};
+  const out=await oc.startRendering();const wb=wavBlob(out);return {url:URL.createObjectURL(wb),dur:(wb.size-44)/(2*Math.min(2,out.numberOfChannels)*out.sampleRate),base:{bga:base.bga,layer:base.layer,layer2:base.layer2,P:{bmp:base.P.bmp,crops:base.P.crops}}};
 }
 function jbGet(i){const c=JB.list[i];if(!c)return Promise.reject(new Error('none'));const k=jbSongKey(c);
   if(JB.cache.has(k))return Promise.resolve(JB.cache.get(k));
@@ -3505,22 +3527,13 @@ function jbWatchResult(box){if(!box)return;const n=JB.list[(JB.idx+1)%JB.list.le
 // ===== ジュークボックスのBGA表示 =====
 const JBV={on:false,raf:0,key:null,imgs:{},bga:[],lay:[],stage:null,ui:true,uiT:0,vid:null,loading:false,c:null};
 async function jbvLoad(c,base){
-  const key=jbSongKey(c);if(JBV.key===key)return;JBV.key=key;JBV.c=c;JBV.imgs={};JBV.bga=[];JBV.lay=[];JBV.stage=null;JBV.vid=null;JBV.loading=true;
+  const key=jbSongKey(c);if(JBV.key===key)return;JBV.key=key;JBV.c=c;JBV.imgs={};JBV.bga=[];JBV.lay=[];JBV.lay2=[];JBV.stage=null;JBV.vid=null;JBV.loading=true;
   if(c.thumb){const im=new Image();im.onload=()=>{if(JBV.key===key)JBV.stage=im;};im.src=c.thumb;}
   try{const arch=await DB.get('archives',c.archiveId),ix=await getArchive(arch),imgs={};
-    const bids=new Set([...base.bga,...base.layer].map(b=>b.id));
-    for(const id of bids){if(JBV.key!==key)return;const nm=base.P.bmp[id];if(!nm)continue;let f=ix.resolve(c.dir,nm);if(!f)continue;
-      if(/\.(mpg|mpeg|avi|wmv|mp4|webm|m4v|mov|m1v|m2v|ogv)$/i.test(f.n)){
-        if(!/\.(mp4|webm|m4v|mov|ogv)$/i.test(f.n)){const stem=nm.replace(/\.[^.]+$/,'');f=ix.resolve(c.dir,stem+'.mp4')||ix.resolve(c.dir,stem+'.webm')||ix.resolve(c.dir,stem+'.m4v');if(!f)continue;}
-        const vkey='v|'+c.archiveId+'|'+f.n;
-        if(!imgCache.has(vkey))imgCache.set(vkey,f.get().then(ab=>loadVideo(new Blob([ab],{type:/webm$/i.test(f.n)?'video/webm':'video/mp4'}))).catch(()=>null));
-        const v=await imgCache.get(vkey);if(v)imgs[id]=v;continue;}
-      const k2=c.archiveId+'|'+f.n;
-      if(!imgCache.has(k2))imgCache.set(k2,f.get().then(ab=>new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=URL.createObjectURL(new Blob([ab]));})).catch(()=>null));
-      const im=await imgCache.get(k2);if(im)imgs[id]=im;}
+    const bids=new Set([...base.bga,...base.layer,...(base.layer2||[])].map(b=>b.id));
+    await bgaLoad(c.archiveId,c.dir,ix,base,bids,imgs,()=>JBV.key===key);
     if(JBV.key!==key)return;
-    for(const b of base.layer){const im=imgs[b.id];if(im&&!im._isVideo)layerKey(im);}
-    JBV.imgs=imgs;JBV.bga=base.bga.filter(e=>imgs[e.id]).sort((a,b)=>a.time-b.time);JBV.lay=base.layer.slice().sort((a,b)=>a.time-b.time);
+    JBV.imgs=imgs;JBV.bga=base.bga.filter(e=>imgs[e.id]).sort((a,b)=>a.time-b.time);JBV.lay=base.layer.slice().sort((a,b)=>a.time-b.time);JBV.lay2=(base.layer2||[]).slice().sort((a,b)=>a.time-b.time);
   }catch(e){console.warn(e);}finally{if(JBV.key===key)JBV.loading=false;}
 }
 function jbvAt(list,t){let lo=0,hi=list.length-1,r=-1;while(lo<=hi){const m=(lo+hi)>>1;if(list[m].time<=t){r=m;lo=m+1;}else hi=m-1;}return r<0?null:list[r];}
@@ -3540,10 +3553,11 @@ function jbvFrame(){
     if(im._isVideo){if(!JBV.vid)JBV.vid={v:im};const v=im,want=t-ev.time;
       if(playing){if(v.paused&&want<(v.duration||1e9))v.play().catch(()=>{});if(Math.abs(v.currentTime-want)>0.35&&want<(v.duration||1e9))try{v.currentTime=want;}catch(e){}}
       else{if(!v.paused)v.pause();if(Math.abs(v.currentTime-want)>0.1)try{v.currentTime=want;}catch(e){}}
-      if(v.readyState>=2)jbvFit(x,v,v.videoWidth||16,v.videoHeight||9,W,H);}
+      if(v.readyState>=2)jbvFit(x,v._cv||v,v.videoWidth||16,v.videoHeight||9,W,H);}
     else jbvFit(x,im,im.naturalWidth||im.width,im.naturalHeight||im.height,W,H);
-    const le=jbvAt(JBV.lay,t),li=le&&JBV.imgs[le.id];
-    if(li){const k=layerKey(li);if(k)jbvFit(x,k,k.width,k.height,W,H);else if(li._isVideo&&li.readyState>=2){x.globalCompositeOperation='lighter';jbvFit(x,li,li.videoWidth,li.videoHeight,W,H);x.globalCompositeOperation='source-over';}}
+    for(const ls of [JBV.lay,JBV.lay2||[]]){const le=jbvAt(ls,t),li=le&&JBV.imgs[le.id];if(!li)continue;
+      const k=layerKey(li);if(k)jbvFit(x,k,k.width,k.height,W,H);
+      else if(li._isVideo){syncOne({v:li,te:le.time},t,!playing,1);if(li.readyState>=2){x.globalCompositeOperation='lighter';jbvFit(x,li._cv||li,li.videoWidth,li.videoHeight,W,H);x.globalCompositeOperation='source-over';}}}
   }else if(c){
     if(JBV.stage){const s=JBV.stage;x.filter='blur(18px) brightness(.45)';jbvFit(x,s,s.width,s.height,W,H);x.filter='none';
       const sz=Math.min(W,H)*0.5;x.drawImage(s,(W-sz)/2,(H-sz)/2-H*0.06,sz,sz*(s.height/s.width||1));}
@@ -3595,8 +3609,10 @@ function openWMenu(){
    ${it('wmJuke','🎧',L('ジュークボックス','Jukebox'),L('曲を流しっぱなしにする（画面OFFでもOK）','Keep songs playing, even with the screen off'))}
    ${it('wmCourse','🎖',L('コース','Courses'),L('何曲か続けて遊ぶ','Play several songs in a row'))}
    ${it('wmRec','📊',L('記録','Records'),L('今日の傾向・実績・ランプ分布','Today, achievements, lamps'))}
-   <div class="wmsec">${L('曲を増やす','Add songs')}</div>
+   ${irJoined()?it('wmRank','🌐',L('自分の順位','My rankings'),`<span id="wmRankD">${irDownText()}</span>`):''}
+   <div class="wmsec">${L('曲を増やす・減らす','Add or remove songs')}</div>
    <div class="wmrow"><label class="wmi${CHARTS.some(c=>!c.builtin&&!c.demo)?'':' hl'}" for="fileIn" id="wmAdd"><span class="ic">＋</span><span class="tx"><b>${L('曲を追加','Add songs')}</b><small>zip・rar・7z・tar</small></span><span class="ar">›</span></label><button class="wms" id="wmGuide">${L('探し方','Guide')}</button></div>
+   ${CHARTS.some(c=>!c.demo)?it('wmTidy','🧹',L('曲の整理','Tidy up songs'),L('容量・遊んでいない曲・重複を見て、まとめて消す','See sizes, unplayed songs and duplicates')):''}
    <div class="wmsec">${L('せってい','Settings')}</div>
    ${it('wmSet','⚙',L('設定','Settings'),L('音ズレ・スピード・見た目など','Timing, speed, look…'))}</div>`;
   document.body.appendChild(ov);
@@ -3608,7 +3624,7 @@ function openWMenu(){
   if(q('#wmTbl')){q('#wmTbl').value=S.table||'';q('#wmTbl').onchange=()=>{$('#wTbl').value=q('#wmTbl').value;$('#wTbl').onchange();};}
   const go=(id,f)=>{const el=q(id);if(el)el.onclick=()=>{close();setTimeout(f,30);};};
   go('#wmFlt',()=>$('#wFlt').click());go('#wmRnd',()=>$('#wRnd').click());go('#wmRndC',()=>$('#rndCfg').click());
-  go('#wmCourse',()=>$('#courseBtn').click());go('#wmJuke',openJukebox);go('#wmDaily',()=>{track('daily-open','今日のチャレンジを開く');const D=dailyState();if(!D){toast(L('曲を追加すると今日のチャレンジが出ます','Add songs to get a daily challenge'));return;}const c=CHARTS.find(x=>x.hash===D.hash);if(c)openDetail(c);});go('#wmRec',()=>$('#recBtn').click());go('#wmGuide',openSongGuide);
+  go('#wmCourse',()=>$('#courseBtn').click());go('#wmJuke',openJukebox);go('#wmDaily',()=>{track('daily-open','今日のチャレンジを開く');const D=dailyState();if(!D){toast(L('曲を追加すると今日のチャレンジが出ます','Add songs to get a daily challenge'));return;}const c=CHARTS.find(x=>x.hash===D.hash);if(c)openDetail(c);});go('#wmRec',()=>$('#recBtn').click());go('#wmGuide',openSongGuide);go('#wmTidy',openTidy);go('#wmRank',openMyRank);irCheckDown(()=>{const e=q('#wmRankD');if(e)e.innerHTML=irDownText();});
   go('#wmSet',()=>$('#setBtn').click());
   q('#wmAdd').addEventListener('click',()=>setTimeout(close,50));
   NAV.ctx='';if(NAV.on)setTimeout(()=>navMark(navCtx()),30);
@@ -3710,7 +3726,7 @@ function wheelInfo0(){
   const ranks=['F','E','D','C','B','A','AA','AAA'],ri=rate>=8/9?7:rate>=7/9?6:rate>=6/9?5:rate>=5/9?4:rate>=4/9?3:rate>=3/9?2:rate>=2/9?1:0;
   const lampN=LAMPS[r.lamp||0]||'NO PLAY';
   box.innerHTML=`<div class="whead"><div style="flex:1;min-width:0"><div class="wgenre">${esc(c.genre||'')}&nbsp;</div><div class="wtitle">${esc(c.title)}</div>${c.subtitle?`<div class="wsub">${esc(c.subtitle)}</div>`:''}
-     <div class="wart">${esc(c.artist||'')}　<span>BPM ${bpm}</span>　<span>${c.notesN} notes</span>${lenOf(c)?`　<span>⏱ ${lenOf(c)}</span>`:''}</div>${traitsHTML(c)}${c.comment?`<div class="wart" style="opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">💬 ${esc(c.comment)}</div>`:''}</div>${c.thumb?`<img class="wthumb" src="${c.thumb}" alt="">`:''}<button class="wfvb${FAV.has(c.hash)?' on':''}" id="wInfoFav" aria-pressed="${FAV.has(c.hash)}" aria-label="${L('お気に入り','Favourite')}" title="${L('お気に入り（長押しでフォルダ）','Favourite (long press for folders)')}">${FAV.has(c.hash)?'★':'☆'}</button></div>
+     <div class="wart">${esc(c.artist||'')}　<span>BPM ${bpm}</span>　<span>${c.notesN} notes</span>${lenOf(c)?`　<span>⏱ ${lenOf(c)}</span>`:''}</div>${traitsHTML(c)}${tagLine(c)}${c.comment?`<div class="wart" style="opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">💬 ${esc(c.comment)}</div>`:''}</div>${c.thumb?`<img class="wthumb" src="${c.thumb}" alt="">`:''}<button class="wfvb${FAV.has(c.hash)?' on':''}" id="wInfoFav" aria-pressed="${FAV.has(c.hash)}" aria-label="${L('お気に入り','Favourite')}" title="${L('お気に入り（長押しでフォルダ）','Favourite (long press for folders)')}">${FAV.has(c.hash)?'★':'☆'}</button></div>
    <div class="wdfs">${df}</div>${unk?`<div class="hlp" style="margin:-4px 0 6px">${L('この譜面は難易度名なし','No difficulty name')}：☆${esc(String(c.level??'?'))}</div>`:''}
    <div class="wsc2"><div class="wscore"><div class="sr"><span>CLEAR</span><span style="color:${r.lamp?LAMPC[r.lamp]:'var(--dim)'};text-shadow:0 0 8px ${r.lamp?LAMPC[r.lamp]:'transparent'}">${esc(lampN)}</span></div>
     <div class="sr"><span>EX SCORE</span><span>${r.ex?`${r.ex.toLocaleString()} <small>(${(rate*100).toFixed(1)}%)</small>`:'----'}</span></div>
@@ -3771,6 +3787,7 @@ function condOk(c,f){
   if(!f)return true;const r=REC[c.hash]||{},lp=r.lamp||0;
   if(f.fd==='fav'&&!FAV.has(c.hash))return false;
   if(f.fd&&f.fd.startsWith('f:')){const F=FOLDERS.find(x=>x.name===f.fd.slice(2));if(!F||!F.hashes.includes(c.hash))return false;}
+  if(f.tg&&!tagsOf(c).includes(f.tg))return false;
   if(f.km&&f.km!=='all'&&c.mode!==f.km)return false;
   if(f.st&&f.st!=='all'){const ok={np:lp===0,nc:lp<4,ne:lp<3,nh:lp<5,nfc:lp<7,pl:lp>0}[f.st];if(ok===false)return false;}
   const num=v=>(v===''||v==null||isNaN(+v))?null:+v,rng=(x,a,b)=>{a=num(a);b=num(b);return (a==null||x>=a)&&(b==null||x<=b);};
@@ -3780,13 +3797,14 @@ function condOk(c,f){
   if(+f.rec>0&&r.last&&Date.now()-r.last<(+f.rec)*86400000)return false;
   return true;
 }
-function condCount(f){return ['fd','km','st'].filter(k=>f[k]&&f[k]!=='all').length+[['lv0','lv1'],['bp0','bp1'],['n0','n1']].filter(([a,b])=>(f[a]!==''&&f[a]!=null)||(f[b]!==''&&f[b]!=null)).length+(+f.rec>0?1:0);}
+function condCount(f){return ['fd','tg','km','st'].filter(k=>f[k]&&f[k]!=='all').length+[['lv0','lv1'],['bp0','bp1'],['n0','n1']].filter(([a,b])=>(f[a]!==''&&f[a]!=null)||(f[b]!==''&&f[b]!=null)).length+(+f.rec>0?1:0);}
 function condHTML(o){
   const sel=(k,opts)=>`<select data-c="${k}">${opts.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('')}</select>`;
   const pair=(a,b,ph)=>`<span style="display:flex;gap:4px;align-items:center"><input data-c="${a}" type="number" inputmode="decimal" placeholder="${ph}" style="width:4.6em"> 〜 <input data-c="${b}" type="number" inputmode="decimal" placeholder="${ph}" style="width:4.6em"></span>`;
   let h='';
   if(o.src)h+=`<div class="row"><span>${L('選ぶ範囲','Pick from')}</span>${sel('src',[['all',L('すべての曲','All songs')],['list',L('いま一覧に出ている曲','Songs in the list now')]])}</div>`;
   h+=`<div class="row"><span>${L('フォルダ','Folder')}</span>${sel('fd',[['',L('すべて','All')],['fav','★ '+L('お気に入り','Favourites')]].concat(FOLDERS.map(F=>['f:'+F.name,'📁 '+F.name])))}</div>`;
+  if(Object.keys(TAGS).length)h+=`<div class="row"><span>${L('タグ','Tag')}</span>${sel('tg',[['',L('すべて','All')]].concat(Object.keys(TAGS).sort().map(t=>[t,'🏷 '+t])))}</div>`;
   if(o.km)h+=`<div class="row"><span>${L('鍵盤','Keys')}</span>${sel('km',[['all',L('すべて','All')],['5k','5K'],['7k','7K'],['9k','9K'],['10k','10K'],['14k','14K']])}</div>`;
   h+=`<div class="row"><span>${L('クリア状況','Clear status')}</span>${sel('st',[['all',L('すべて','All')],['np',L('未プレイ','Not played')],['nc',L('CLEAR未満','Below CLEAR')],['ne',L('EASY CLEAR未満','Below EASY')],['nh',L('HARD CLEAR未満','Below HARD')],['nfc',L('フルコン未満','Below FULL COMBO')],['pl',L('プレイ済み','Played')]])}</div>`;
   h+=`<div class="row"><span>${L('レベル','Level')}</span>${pair('lv0','lv1','☆')}</div>`;
@@ -3801,13 +3819,17 @@ function wireCond(box,f,on){box.querySelectorAll('[data-c]').forEach(el=>{const 
 function fltSync(){const n=condCount(S.flt||{}),b=$('#fltBtn');if(!b)return;b.textContent=n?L(`絞り込み（${n}）`,`Filter (${n})`):L('絞り込み','Filter');b.classList.toggle('pri',n>0);}
 function renderFlt(){
   const box=$('#fltBox');S.flt=S.flt||{};
-  box.innerHTML=condHTML({})+`<div class="btns"><button class="ib" id="fltClr">${L('条件をクリア','Clear')}</button><button class="ib" id="fltFold">${L('フォルダの管理','Manage folders')}</button></div><div id="fltFoldBox"></div>`;
+  box.innerHTML=condHTML({})+`<div class="btns"><button class="ib" id="fltClr">${L('条件をクリア','Clear')}</button><button class="ib" id="fltFold">${L('フォルダとタグの管理','Folders & tags')}</button></div><div id="fltFoldBox"></div>`;
   wireCond(box,S.flt,()=>renderLibrary());
   $('#fltClr').onclick=()=>{S.flt={};saveS();renderFlt();renderLibrary();};
   $('#fltFold').onclick=()=>renderFoldMgr($('#fltFoldBox'));
 }
 function renderFoldMgr(b){
-  b.innerHTML=(FOLDERS.length?FOLDERS.map((F,i)=>`<div class="row" style="gap:6px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">📁 ${esc(F.name)} <small>(${F.hashes.length})</small></span><button class="ib" data-rn="${i}">${L('名前','Rename')}</button><button class="ib" data-dl="${i}">${L('削除','Delete')}</button></div>`).join(''):`<div class="hlp">${L('フォルダはまだありません。曲の詳細の 📁 から作れます','No folders yet. Create one from 📁 in a song’s details')}</div>`);
+  b.innerHTML=(FOLDERS.length?FOLDERS.map((F,i)=>`<div class="row" style="gap:6px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">📁 ${esc(F.name)} <small>(${F.hashes.length})</small></span><button class="ib" data-rn="${i}">${L('名前','Rename')}</button><button class="ib" data-dl="${i}">${L('削除','Delete')}</button></div>`).join(''):`<div class="hlp">${L('フォルダはまだありません。曲の詳細の 📁 から作れます','No folders yet. Create one from 📁 in a song’s details')}</div>`)
+    +Object.keys(TAGS).sort().map(t=>`<div class="row" style="gap:6px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">🏷 ${esc(t)} <small>(${TAGS[t].length})</small></span><button class="ib" data-tr="${esc(t)}">${L('名前','Rename')}</button><button class="ib" data-td="${esc(t)}">${L('削除','Delete')}</button></div>`).join('');
+  const reT=()=>{saveTags();saveS();renderFlt();renderLibrary();renderFoldMgr($('#fltFoldBox'));};
+  b.querySelectorAll('[data-tr]').forEach(x=>x.onclick=()=>{const t=x.dataset.tr,nm=tagName(prompt(L('新しいタグ名','New tag name'),t));if(!nm||nm===t)return;TAGS[nm]=[...new Set([...(TAGS[nm]||[]),...TAGS[t]])];delete TAGS[t];for(const f of [S.flt,S.rnd])if(f&&f.tg===t)f.tg=nm;reT();});
+  b.querySelectorAll('[data-td]').forEach(x=>x.onclick=()=>{if(x.dataset.ok!=='1'){x.dataset.ok='1';x.textContent=L('本当に削除','Really delete');return;}const t=x.dataset.td;delete TAGS[t];for(const f of [S.flt,S.rnd])if(f&&f.tg===t)f.tg='';reT();});
   b.querySelectorAll('[data-rn]').forEach(x=>x.onclick=()=>{const F=FOLDERS[+x.dataset.rn];const nm=(prompt(L('新しいフォルダ名','New folder name'),F.name)||'').trim();if(!nm||FOLDERS.some(G=>G!==F&&G.name===nm))return;if(S.flt.fd==='f:'+F.name)S.flt.fd='f:'+nm;if(S.rnd.fd==='f:'+F.name)S.rnd.fd='f:'+nm;F.name=nm;saveFolders();saveS();renderFlt();renderLibrary();renderFoldMgr($('#fltFoldBox'));});
   b.querySelectorAll('[data-dl]').forEach(x=>x.onclick=()=>{const i=+x.dataset.dl;if(x.dataset.ok!=='1'){x.dataset.ok='1';x.textContent=L('本当に削除','Really delete');return;}const F=FOLDERS[i];FOLDERS.splice(i,1);saveFolders();if(S.flt.fd==='f:'+F.name)S.flt.fd='';if(S.rnd.fd==='f:'+F.name)S.rnd.fd='';saveS();renderFlt();renderLibrary();renderFoldMgr($('#fltFoldBox'));});
 }
@@ -4580,7 +4602,7 @@ async function irLeave(){
   if(!IRID.pid)return;
   if(!confirm(L('BeSmartランキングへの参加をやめて、送った記録をすべてサーバーから消します。よろしいですか？','Leave the BeSmart ranking and delete everything you sent?')))return;
   try{const d=await irPost('/v1/delete',{pid:IRID.pid,secret:IRID.secret});if(!d||!d.ok)throw 0;
-    for(const k of Object.keys(IRID))delete IRID[k];irSave();irQSave([]);S.irOn=false;saveS();toast(L('参加をやめて、記録を消しました','Left the ranking and deleted your records'));}
+    for(const k of Object.keys(IRID))delete IRID[k];for(const k of Object.keys(RKM))delete RKM[k];rkSave();irSave();irQSave([]);S.irOn=false;saveS();toast(L('参加をやめて、記録を消しました','Left the ranking and deleted your records'));}
   catch(e){toast(L('⚠ 消せませんでした。ネットの接続を確かめてください','⚠ Could not delete. Check your connection'),3000);}
   try{renderIrBox();}catch(e){}
 }
@@ -4589,10 +4611,12 @@ function renderIrBox(){
   if(!IR_API){b.innerHTML='';return;}
   b.innerHTML=IRID.pid?`<div>${L('参加中','Joined')}：<b>${esc(IRID.name||'')}</b>${S.irOn?'':L('（送信を止めています）','(sending paused)')}</div>
     <div class="btns" style="margin-top:4px"><button id="irRen">${L('名前を変える','Rename')}</button><button id="irTog">${S.irOn?L('送るのを止める','Pause sending'):L('送るのを再開','Resume sending')}</button></div>
+    <button id="irMy" style="margin-top:4px">🌐 ${L('自分の順位一覧','My rankings')}</button>
     <button id="irDel" style="margin-top:4px">${L('参加をやめて記録を消す','Leave and delete records')}</button>`
     :`<button id="irJoin2">🌐 ${L('BeSmartランキングに参加する','Join the BeSmart ranking')}</button>`;
   const q=s=>b.querySelector(s);
   if(q('#irJoin2'))q('#irJoin2').onclick=()=>irJoinDlg();
+  if(q('#irMy'))q('#irMy').onclick=openMyRank;
   if(q('#irRen'))q('#irRen').onclick=()=>irJoinDlg();
   if(q('#irTog'))q('#irTog').onclick=()=>{S.irOn=!S.irOn;saveS();renderIrBox();};
   if(q('#irDel'))q('#irDel').onclick=irLeave;
@@ -4608,7 +4632,7 @@ async function irAfterPlay(R,meta){
     const body={pid:IRID.pid,md5:meta.md5,sha256:meta.sha256||'',title:meta.title||'',artist:meta.artist||'',keys:meta.mode||'',notes:Math.round(R.max/2),
       ex:R.ex,lamp:G&&G.failed?1:Math.max(1,R.lamp|0),bp:R.bp??null,combo:(G&&G.maxCombo)|0,opts:irOptStr(),var:(G&&G.redSaved)||'',at:Date.now()};
     tasks.push((async()=>{const d=await irSend(body);
-      if(d&&d.ok){WIR.clear();parts[i]=L(`BeSmart${body.var?'（'+RED_N[body.var]+'）':''}：<b>${d.rank}位</b>（${d.total}人中）${d.best&&d.best.ex===R.ex?'　自己ベストを記録しました':''}`,`BeSmart: <b>#${d.rank}</b> of ${d.total}`);IRC.clear();track('ir-submit','BeSmartランキングに送信');setTimeout(irFlush,500);}
+      if(d&&d.ok){WIR.clear();rkNote([{md5:body.md5,var:body.var,ex:d.best?d.best.ex:body.ex,rank:d.rank,total:d.total}]);parts[i]=L(`BeSmart${body.var?'（'+RED_N[body.var]+'）':''}：<b>${d.rank}位</b>（${d.total}人中）${d.best&&d.best.ex===R.ex?'　自己ベストを記録しました':''}`,`BeSmart: <b>#${d.rank}</b> of ${d.total}`);IRC.clear();track('ir-submit','BeSmartランキングに送信');setTimeout(irFlush,500);}
       else if(irNoReach(d)){if(IRID.pid===body.pid)irQAdd(body);parts[i]=L('BeSmart：サーバーにつながらないので、記録を端末に残しました。つながったときに自動で送ります','BeSmart: could not reach the server. The record is kept here and sent automatically later');}
       else parts[i]='BeSmart：'+irErrText(d);put();})());}
   if(S.birOn!==false&&!(G&&G.redSaved)&&!meta.builtin&&!why){const i=parts.push(L('BMS-IR：読み込み中…','BMS-IR: loading…'))-1;put();
@@ -4655,8 +4679,10 @@ async function openDetail(c){
   const fav=FAV.has(c.hash);
   box.innerHTML=`${c.thumb?`<img class="thumb" src="${c.thumb}">`:''}
     <div style="display:flex;gap:8px;align-items:flex-start"><div class="dt" style="flex:1"><span class="lv d${c.difficulty||0}">${DIFN()[c.difficulty]||''} ☆${esc(c.level||'?')}</span><br>${esc(c.title)} ${esc(c.subtitle||'')}</div>
-      <button class="ib" id="dFld" style="width:auto;margin:0;font-size:18px" title="${L('フォルダ','Folder')}">📁</button><button class="ib" id="dFav" style="width:auto;margin:0;font-size:20px;color:${fav?'#fd3':'#889'}">${fav?'★':'☆'}</button></div>
+      <button class="ib" id="dFld" style="width:auto;margin:0;font-size:18px" title="${L('フォルダ','Folder')}">📁</button><button class="ib" id="dTag" style="width:auto;margin:0;font-size:18px" title="${L('タグ','Tags')}" aria-label="${L('タグ','Tags')}">🏷</button><button class="ib" id="dFav" style="width:auto;margin:0;font-size:20px;color:${fav?'#fd3':'#889'}">${fav?'★':'☆'}</button></div>
+    <div id="dTagNow">${tagLine(c)}</div>
     <div id="dFldBox" class="card" style="display:none;padding:8px 10px;margin:6px 0"></div>
+    <div id="dTagBox" class="card" style="display:none;padding:8px 10px;margin:6px 0"></div>
     <div class="ds">${esc(c.artist||'')} ${esc(c.subartist||'')}${c.genre?' ／ '+esc(c.genre):''}</div>${c.comment?`<div class="ds" style="opacity:.8">💬 ${esc(c.comment)}</div>`:''}${traitsHTML(c)}
     <div class="grid"><span class="k">${L('鍵盤','Keys')}</span><span>${c.mode.toUpperCase()}</span><span class="k">BPM</span><span>${bpm}</span>
       <span class="k">${L('ノーツ','Notes')}</span><span>${c.notesN}${c.ln?`（LN ${c.ln}）`:''}${c.mines?` ${L('地雷','mines ')}${c.mines}`:''}</span><span class="k">${L('判定','Judge')}</span><span>${c.defexrank?'RANK '+c.defexrank+'%':rk}</span>
@@ -4704,6 +4730,7 @@ async function openDetail(c){
   const pE=$('#pE');
   const upP=()=>{if(+pE.value<+pM.value)pE.value=pM.value;$('#pMo').textContent=pM.value;$('#pEo').textContent=+pE.value>=+pE.max?L('最後','end'):pE.value;$('#pRo').textContent='×'+(+pR.value).toFixed(2);};pM.oninput=upP;pE.oninput=()=>{if(+pE.value<+pM.value)pM.value=pE.value;upP();};pR.oninput=()=>{S.rate=+pR.value;saveS();upP();};upP();
   if($('#dHist'))requestAnimationFrame(()=>drawHist($('#dHist'),r.hist,c.notesN));
+  $('#dTag').onclick=()=>{const b=$('#dTagBox'),on=b.style.display==='none';show('#dTagBox',on,'block');if(on)renderDTag(b,c,()=>{$('#dTagNow').innerHTML=tagLine(c);});};
   $('#dFld').onclick=()=>{const b=$('#dFldBox'),on=b.style.display==='none';show('#dFldBox',on,'block');if(on)renderDFld(b,c);};
   if($('#dPname')){$('#dPname').value=localStorage.getItem(LSK+'pname')||'';$('#dPname').oninput=e=>{try{localStorage.setItem(LSK+'pname',e.target.value.trim());}catch(_){}};}
   if($('#dRepOut')&&rep)$('#dRepOut').onclick=()=>exportReplay(c,rep);
@@ -4754,13 +4781,127 @@ async function openDetail(c){
   if($('#dDel'))$('#dDel').onclick=async()=>{
     const n=CHARTS.filter(x=>x.archiveId===c.archiveId).length;
     $('#dDel').textContent=L(`本当に削除する（${n}譜面）`,`Really delete (${n} charts)`);$('#dDel').onclick=async()=>{
-      for(const x of CHARTS.filter(x=>x.archiveId===c.archiveId))await DB.del('charts',x.key);
-      pvdDel(CHARTS.filter(x=>x.archiveId===c.archiveId).map(x=>x.hash));await DB.del('archives',c.archiveId);try{await DB.delPrefix('thumbs',c.archiveId+'|');}catch(e){}archCache.delete(c.archiveId);close();await refreshLibrary();toast(L('削除しました','Deleted'));};
+      await delArchive(c.archiveId);close();await refreshLibrary();toast(L('削除しました','Deleted'));};
   };
   show('#detail',true);
   playPreview(c);
 }
 
+/* ---------- tags ---------- */
+const tagName=v=>String(v||'').replace(/[#＃\s　]+/g,' ').trim().slice(0,20);
+const tagLine=c=>{const t=tagsOf(c);return t.length?`<div class="tgl">${t.map(x=>'🏷'+esc(x)).join('　')}</div>`:'';};
+const songCharts=c=>{const n=normTitle(c.title),l=CHARTS.filter(x=>x.archiveId===c.archiveId&&x.dir===c.dir&&normTitle(x.title)===n);return l.length?l:[c];};
+const TAG_IDEAS=()=>[L('練習用','Practice'),L('BGAが良い','Nice BGA'),L('曲が好き','Love the song'),L('皿が多い','Scratches'),L('あとで遊ぶ','Play later')];
+function renderDTag(b,c,cb){
+  const on=tagsOf(c),names=[...new Set([...Object.keys(TAGS).sort(),...(Object.keys(TAGS).length<4?TAG_IDEAS():[])])];
+  b.innerHTML=`<div class="tgs">${names.map(t=>`<button class="ib${on.includes(t)?' on':''}" data-t="${esc(t)}" aria-pressed="${on.includes(t)}">🏷 ${esc(t)}</button>`).join('')}</div>
+    <div style="display:flex;gap:6px;margin-top:6px"><input data-new type="text" maxlength="20" placeholder="${L('新しいタグ','New tag')}" style="flex:1;min-width:0;background:transparent;color:var(--ink);border:2px solid var(--ink);padding:8px 9px;font:400 16px var(--font)"><button class="ib" data-add style="width:auto;margin:0">${L('付ける','Add')}</button></div>
+    <div class="hlp" style="margin:6px 0 0">${L('同じ曲のほかの難易度にも付きます。「絞り込み」と、曲選択の「🏷 タグ」フォルダで使えます。検索で「#タグ名」でも探せます。','Tags apply to every difficulty of the song. Use them in Filter, in the “🏷 Tags” folder, or search for “#tag”.')}</div>`;
+  const set=(t,v)=>{const hs=songCharts(c).map(x=>x.hash),q=new Set(TAGS[t]||[]);for(const h of hs)v?q.add(h):q.delete(h);TAGS[t]=[...q];saveTags();renderLibrary();renderDTag(b,c,cb);if(cb)cb();};
+  b.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>set(x.dataset.t,!on.includes(x.dataset.t)));
+  const inp=b.querySelector('[data-new]'),go=()=>{const t=tagName(inp.value);if(t){track('tag','タグを付けた');set(t,true);}};b.querySelector('[data-add]').onclick=go;inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&!e.isComposing)go();};
+}
+/* ---------- tidy up: sizes, long-unplayed songs, duplicates ---------- */
+async function delArchive(id){const cs=CHARTS.filter(x=>x.archiveId===id);for(const x of cs)await DB.del('charts',x.key);
+  pvdDel(cs.map(x=>x.hash));await DB.del('archives',id);try{await DB.delPrefix('thumbs',id+'|');}catch(e){}archCache.delete(id);}
+const ASZ=jget('asz',{});
+async function archSizes(ids,prog){let n=0,ch=false;
+  for(const id of ids){n++;if(ASZ[id]!=null)continue;try{const a=await DB.get('archives',id);if(!a)continue;let z=a.file?a.file.size:0;for(const f of (a.files||[]))z+=f.blob?f.blob.size:0;for(const f of (a.extra||[]))z+=f.blob?f.blob.size:0;ASZ[id]=z;ch=true;}catch(e){}
+    if(prog&&n%10===0){prog(n,ids.length);await new Promise(r=>setTimeout(r,0));}}
+  if(ch){const live=new Set(CHARTS.map(c=>c.archiveId));for(const k in ASZ)if(!live.has(k))delete ASZ[k];jset('asz',ASZ);}}
+function tidyList(){const by=new Map();for(const c of CHARTS){if(c.demo)continue;if(!by.has(c.archiveId))by.set(c.archiveId,[]);by.get(c.archiveId).push(c);}
+  const out=[],dup=new Map();
+  for(const [id,cs] of by){const songs=new Map();for(const c of cs){const k=c.dir+'|'+normTitle(c.title);if(!songs.has(k))songs.set(k,c);}
+    const ns=[...new Set([...songs.values()].map(c=>c.dir))].length>1?songs.size:1,a=cs.slice().sort((x,y)=>String(x.title).length-String(y.title).length)[0];
+    let last=0,fav=false;for(const c of cs){last=Math.max(last,(REC[c.hash]||{}).last||0);if(FAV.has(c.hash)||tagsOf(c).length||FOLDERS.some(f=>f.hashes.includes(c.hash))||GOALS[c.hash])fav=true;}
+    const o={id,cs,ns,title:ns>1?(a.archName||a.title):a.title,artist:ns>1?'':a.artist||'',last,added:Math.max(...cs.map(c=>c.added||0)),fav,builtin:cs.every(c=>c.builtin),size:ASZ[id]||0,dup:0};
+    out.push(o);for(const k of new Set([...songs.values()].map(c=>normTitle(c.title)+'|'+String(c.artist||'').toLowerCase().replace(/[\s　]+/g,'').slice(0,12)))){if(k[0]==='|')continue;if(!dup.has(k))dup.set(k,[]);dup.get(k).push(o);}}
+  let g=0;for(const l of dup.values()){const u=[...new Set(l)];if(u.length>1){g++;for(const o of u)if(!o.dup)o.dup=g;}}
+  return out;}
+async function openTidy(){
+  if($('#tidyDlg'))return;track('tidy','曲の整理を開く');
+  const ov=document.createElement('div');ov.className='overlay';ov.id='tidyDlg';ov.style.cssText='display:flex;z-index:14';
+  ov.innerHTML=`<div class="box card" style="max-height:94vh;display:flex;flex-direction:column;overflow:hidden"><h2>🧹 ${L('曲の整理','Tidy up songs')}</h2>
+    <div class="hlp" id="tdSum" style="margin:0 0 6px"></div>
+    <select id="tdSort"><option value="size">${L('容量が大きい順','Largest first')}</option><option value="old">${L('長く遊んでいない順','Longest unplayed first')}</option><option value="np">${L('一度も遊んでいない曲','Never played')}</option><option value="dup">${L('同じ曲が2つ以上あるもの','Songs you have twice or more')}</option></select>
+    <div id="tdList" style="flex:1;min-height:120px;overflow:auto;margin:8px 0;overscroll-behavior:contain"></div>
+    <div class="hlp" id="tdNote" style="margin:0 0 6px">${L('消すのは曲のデータだけです。スコア・ランプ・お気に入り・タグなどの記録は残り、同じ曲をもう一度追加すると元に戻ります。','Only the song data is deleted. Scores, lamps, favourites and tags stay, and come back when you add the song again.')}</div>
+    <button class="danger" id="tdDel" disabled></button><button class="pri" id="tdX">${L('閉じる','Close')}</button></div>`;
+  document.body.appendChild(ov);const q=i=>ov.querySelector(i),pick=new Set();let list=[],arm=false,busy=false,lim=150;
+  const close=()=>{if(!busy)ov.remove();};q('#tdX').onclick=close;ov.onclick=e=>{if(e.target===ov)close();};
+  const foot=()=>{const z=list.filter(o=>pick.has(o.id)),b=q('#tdDel');b.disabled=!z.length||busy;const sz=fmtSize(z.reduce((a,o)=>a+o.size,0));
+    b.textContent=!z.length?L('消す曲を選んでください','Pick songs to delete'):arm?L(`本当に消す（${z.length}件・${sz}）`,`Really delete ${z.length} (${sz})`):L(`選んだ ${z.length}件・${sz} を消す`,`Delete ${z.length} selected (${sz})`);};
+  const day=t=>{const d=Math.floor((Date.now()-t)/86400000);return d<1?L('今日','today'):d<60?L(`${d}日前`,`${d} days ago`):L(`${Math.floor(d/30.4)}か月前`,`${Math.floor(d/30.4)} months ago`);};
+  const draw=()=>{const k=q('#tdSort').value,f={size:x=>x,old:x=>x.filter(o=>o.last),np:x=>x.filter(o=>!o.last),dup:x=>x.filter(o=>o.dup)}[k](list.slice()),c={size:(a,b)=>b.size-a.size,old:(a,b)=>a.last-b.last,np:(a,b)=>a.added-b.added,dup:(a,b)=>a.dup-b.dup||b.last-a.last}[k];f.sort(c);
+    let pg=0;q('#tdList').innerHTML=f.length?f.slice(0,lim).map(o=>{const h=k==='dup'&&o.dup!==pg?(pg=o.dup,`<div class="tblh">${esc(o.title)}</div>`):'';
+      return h+`<label class="tdr"><input type="checkbox" data-id="${esc(o.id)}" ${pick.has(o.id)?'checked':''}><span>${o.fav?'★ ':''}${esc(o.title)}<small>${[o.ns>1?L(`${o.ns}曲入り`,`${o.ns} songs`):esc(o.artist),L(`${o.cs.length}譜面`,`${o.cs.length} charts`),k==='dup'?esc(o.cs[0].archName||''):'',o.builtin?L('最初から入っている曲','built-in'):''].filter(Boolean).join('・')}</small></span><b>${o.size?fmtSize(o.size):'—'}<small>${o.last?day(o.last):L('未プレイ','not played')}</small></b></label>`;}).join('')+(f.length>lim?`<button id="tdMore">${L(`残り ${f.length-lim}件も表示`,`Show ${f.length-lim} more`)}</button>`:''):`<div class="hlp">${L('当てはまる曲はありません','Nothing here')}</div>`;
+    q('#tdList').querySelectorAll('[data-id]').forEach(x=>x.onchange=()=>{x.checked?pick.add(x.dataset.id):pick.delete(x.dataset.id);arm=false;foot();});const m=q('#tdMore');if(m)m.onclick=()=>{lim+=300;draw();};foot();};
+  const load=async()=>{q('#tdSum').textContent=L('容量を調べています…','Measuring…');await archSizes([...new Set(CHARTS.filter(c=>!c.demo).map(c=>c.archiveId))],(a,b)=>{q('#tdSum').textContent=L(`容量を調べています… ${a}/${b}`,`Measuring… ${a}/${b}`);});
+    list=tidyList();let free='';try{const e=await navigator.storage.estimate();free=L(`　／　保存できる残り 約${fmtSize(Math.max(0,e.quota-e.usage))}`,` / about ${fmtSize(Math.max(0,e.quota-e.usage))} left`);}catch(e){}
+    q('#tdSum').textContent=L(`曲のデータ ${list.length}件・合計 ${fmtSize(list.reduce((a,o)=>a+o.size,0))}`,`${list.length} items, ${fmtSize(list.reduce((a,o)=>a+o.size,0))} in total`)+free+L('　★＝お気に入り・フォルダ・タグ・目標に入っている曲',' ★ = in favourites, folders, tags or goals');draw();};
+  q('#tdSort').onchange=()=>{lim=150;arm=false;q('#tdList').scrollTop=0;draw();};
+  q('#tdDel').onclick=async()=>{if(!arm){arm=true;foot();return;}busy=true;arm=false;const ids=list.filter(o=>pick.has(o.id)).map(o=>o.id);let n=0;
+    try{if(JB.on&&ids.some(i=>JB.list.some(c=>c.archiveId===i)))jbStop();}catch(e){}stopPreview();
+    for(const id of ids){q('#tdDel').textContent=L(`消しています… ${++n}/${ids.length}`,`Deleting… ${n}/${ids.length}`);try{await delArchive(id);}catch(e){console.warn(e);}}
+    pick.clear();busy=false;await refreshLibrary();toast(L(`${ids.length}件の曲を消しました`,`Deleted ${ids.length} item(s)`));await load();};
+  await load();
+}
+$('#tidyBtn').onclick=openTidy;
+/* ---------- my rankings ---------- */
+const RKM=jget('rank',{});   // last known rank per chart: {r:rank, t:total, e:ex, d:places lost since, w:when}
+const rkSave=()=>jset('rank',RKM);
+function rkNote(rows){for(const x of rows){const k=x.md5+'|'+(x.var||''),o=RKM[k];if(!o||o.e!==x.ex||x.rank<=o.r-(o.d||0))RKM[k]={r:x.rank,t:x.total,e:x.ex};else if(x.rank!==o.r)RKM[k]={r:x.rank,t:x.total,e:x.ex,d:x.rank-(o.r-(o.d||0)),w:Date.now()};else o.t=x.total;}rkSave();}
+const irDownText=()=>{const n=Object.keys(RKM).filter(k=>k[0]!=='_'&&RKM[k].d>0).length;return n?L(`<b>${n}譜面で順位が下がっています</b>`,`<b>${n} chart(s) dropped in rank</b>`):L('参加した譜面の順位をまとめて見る','All your ranks in one place');};
+async function irMine(full){
+  const d=await irFetch(`${IR_API}/v1/mine?pid=${encodeURIComponent(IRID.pid)}`,null,30000);
+  if(d&&d.ok){rkNote(d.rows);jset('rankAt',Date.now());return {rows:d.rows,all:true};}
+  if(!full)return null;
+  // the server has no list yet: ask chart by chart (latest 80)
+  const want=[];for(const c of CHARTS){const x=REC[c.hash];if(!c.md5||!x)continue;if(x.ex)want.push({c,v:'',t:x.last||0});for(const v of ['5k','4k'])if(x.red&&x.red[v]&&x.red[v].ex)want.push({c,v,t:x.last||0});}
+  want.sort((a,b)=>b.t-a.t);const qn=want.slice(0,80),rows=[];
+  await Promise.all([1,2,3,4].map(async()=>{while(qn.length){const w=qn.shift();try{const e=await beRanking(w.c.md5,1,w.v);if(e&&e.me)rows.push({md5:w.c.md5,var:w.v,title:w.c.title,artist:w.c.artist,ex:e.me.ex,lamp:e.me.lamp,bp:e.me.bp,rank:e.me.rank,total:e.me.total,at:w.t});}catch(e){}}}));
+  rkNote(rows);return {rows,all:want.length<=80};
+}
+function irCheckDown(cb){if(!irJoined()||Date.now()-(+jget('rankAt',0)||0)<6*3600e3)return;irMine(false).then(x=>{if(!x)jset('rankAt',Date.now());cb();}).catch(()=>{});}
+async function openMyRank(){
+  if($('#myRkDlg'))return;track('my-rank','自分の順位一覧を開く');
+  const ov=document.createElement('div');ov.className='overlay';ov.id='myRkDlg';ov.style.cssText='display:flex;z-index:14';
+  ov.innerHTML=`<div class="box card" style="max-height:94vh;overflow:auto"><h2>🌐 ${L('自分の順位','My rankings')}</h2><div id="mrBody"><div class="hlp">${L('読み込み中…','Loading…')}</div></div><button class="pri" id="mrX">${L('閉じる','Close')}</button></div>`;
+  document.body.appendChild(ov);const q=i=>ov.querySelector(i);q('#mrX').onclick=()=>ov.remove();ov.onclick=e=>{if(e.target===ov)ov.remove();};
+  let R=null;try{R=await irMine(true);}catch(e){}if(!document.body.contains(ov))return;
+  if(!R){q('#mrBody').innerHTML=`<div class="hlp">${L('ネットにつながっていないか、サーバーが応答しませんでした。','Offline, or the server did not respond.')}</div>`;return;}
+  if(!R.rows.length){q('#mrBody').innerHTML=`<div class="hlp">${L('まだランキングに記録がありません。曲を最後まで遊ぶと、ここに順位が出ます。','No ranked records yet. Finish a song and your rank appears here.')}</div>`;return;}
+  const by=new Map();for(const c of CHARTS)if(c.md5)by.set(c.md5.toLowerCase(),c);
+  const dn=x=>(RKM[x.md5+'|'+(x.var||'')]||{}).d||0,solo=x=>x.total<2;let sort=R.rows.some(dn)?'down':'rank';
+  const top=R.rows.filter(x=>x.rank===1&&!solo(x)).length,t3=R.rows.filter(x=>x.rank<=3&&!solo(x)).length,down=R.rows.filter(dn).length;
+  const draw=()=>{const c={rank:(a,b)=>solo(a)-solo(b)||a.rank-b.rank||b.total-a.total,down:(a,b)=>dn(b)-dn(a)||solo(a)-solo(b)||a.rank-b.rank,at:(a,b)=>(b.at||0)-(a.at||0),near:(a,b)=>(a.next!=null?a.next-a.ex:1e9)-(b.next!=null?b.next-b.ex:1e9)}[sort],l=R.rows.slice().sort(c);
+    const near=R.rows.some(x=>x.next!=null);
+    q('#mrBody').innerHTML=`<div class="stt"><div><small>${L('参加した譜面','Charts')}</small><b>${R.rows.length}</b></div><div><small>${L('1位（2人以上）','1st (2+ players)')}</small><b>${top}</b></div><div><small>${L('3位以内','Top 3')}</small><b>${t3}</b></div></div>
+      ${down?`<div class="advc"><b>▼ ${L(`${down}譜面で順位が下がりました`,`${down} chart(s) dropped in rank`)}</b></div>`:''}${R.all?'':`<div class="hlp">${L('最近遊んだ80譜面までを表示しています。','Showing your latest 80 charts.')}</div>`}
+      <select id="mrSort"><option value="rank">${L('順位が高い順','Best rank first')}</option><option value="down">${L('順位が下がった順','Dropped first')}</option>${near?`<option value="near">${L('あと少しで順位が上がる順','Closest to the next rank')}</option>`:''}<option value="at">${L('記録が新しい順','Newest record first')}</option></select>
+      <div style="margin-top:6px">${l.slice(0,400).map((x,i)=>{const o=by.get(x.md5),d=dn(x);return `<div class="tdr" ${o?`data-h="${esc(o.hash)}" role="button" tabindex="0" style="cursor:pointer"`:''}><b style="min-width:4.2em;text-align:left;${x.rank===1&&!solo(x)?'color:var(--hi)':''}">${x.rank}${L('位','')}<small>${L(`${x.total}人中`,`of ${x.total}`)}</small></b><span>${esc(o?o.title:x.title||'?')}${x.var?` <small style="display:inline">[${RED_N[x.var]||esc(x.var)}]</small>`:''}<small>${o?`☆${esc(o.level)}　`:L('この端末にない曲　','not on this device　')}EX ${x.ex}${x.next!=null?L(`　上の人まであと ${x.next-x.ex+1}`,`　${x.next-x.ex+1} to go up`):''}</small></span>${d?`<b style="color:var(--alert)">▼${d}</b>`:''}</div>`;}).join('')}</div>`;
+    const s=q('#mrSort');s.value=sort;s.onchange=()=>{sort=s.value;draw();};
+    q('#mrBody').querySelectorAll('[data-h]').forEach(e=>e.onclick=()=>{const c=CHARTS.find(x=>x.hash===e.dataset.h);if(c){ov.remove();show('#settings',false);openDetail(c);}});};
+  draw();
+}
+/* ---------- play calendar ---------- */
+let CALM=null,CALD=null;
+function renderCal(){const box=$('#recCal');if(!box)return;const now=new Date(),t0=dayKey();if(!CALM)CALM=[now.getFullYear(),now.getMonth()];
+  const [y,m]=CALM,n=new Date(y,m+1,0).getDate(),off=new Date(y,m,1).getDay(),ks=Object.keys(STATS).filter(k=>(STATS[k]||{}).p).sort(),first=ks[0]||t0;
+  const v=ks.slice(-90).map(k=>STATS[k].n||0).sort((a,b)=>a-b),hi=Math.max(500,v[Math.floor(v.length*.9)]||0),key=d=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  let p=0,no=0,s=0,dd=0,cells='';for(let i=0;i<off;i++)cells+='<span></span>';
+  for(let d=1;d<=n;d++){const k=key(d),q=STATS[k]||{},a=q.p?Math.min(1,.18+.82*Math.sqrt((q.n||0)/hi)):0;if(q.p){p+=q.p;no+=q.n||0;s+=q.s||0;dd++;}
+    cells+=`<button data-d="${k}" class="${a>.55?'hot ':''}${k===t0?'now ':''}${k===CALD?'sel':''}" ${q.p?'':'disabled'} aria-label="${m+1}/${d} ${q.p||0}">${a?`<i style="opacity:${a.toFixed(2)}"></i>`:''}<b>${d}</b></button>`;}
+  const prev=`${y}-${String(m+1).padStart(2,'0')}`>first.slice(0,7),next=y*12+m<now.getFullYear()*12+now.getMonth();
+  box.innerHTML=`<div class="calh"><button class="ib" id="calP" ${prev?'':'disabled'} aria-label="${L('前の月','Previous month')}">◀</button><b>📅 ${L(`${y}年${m+1}月`,new Date(y,m,1).toLocaleString('en',{month:'long',year:'numeric'}))}</b><button class="ib" id="calN" ${next?'':'disabled'} aria-label="${L('次の月','Next month')}">▶</button></div>
+    <div class="cal">${L('日月火水木金土','SMTWTFS').split('').map(x=>`<small>${x}</small>`).join('')}${cells}</div>
+    <div class="hlp" style="margin:2px 0 6px">${dd?L(`この月：${dd}日・${p}回・${no.toLocaleString()}ノーツ・${fmtDur(s)}（色が濃い日ほど、多く叩いた日です）`,`This month: ${dd} days, ${p} plays, ${no.toLocaleString()} notes, ${fmtDur(s)} (brighter = more notes)`):L('この月の記録はありません','No plays this month')}</div><div id="calD"></div>`;
+  $('#calP').onclick=()=>{CALD=null;CALM=m?[y,m-1]:[y-1,11];renderCal();};$('#calN').onclick=()=>{CALD=null;CALM=m<11?[y,m+1]:[y+1,0];renderCal();};
+  box.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{CALD=CALD===b.dataset.d?null:b.dataset.d;renderCal();});
+  if(CALD&&STATS[CALD]){const q=STATS[CALD],by=new Map(),h=new Map(CHARTS.map(c=>[c.hash,c]));for(const x of PSTAT)if(dayKey(x.t)===CALD){const o=by.get(x.h)||{n:0,lp:0,r:0};o.n++;o.lp=Math.max(o.lp,x.lp||0);o.r=Math.max(o.r,x.r||0);by.set(x.h,o);}
+    const l=[...by].filter(([k])=>h.has(k));$('#calD').innerHTML=`<div class="advc" style="margin-top:0"><b>${+CALD.slice(5,7)}/${+CALD.slice(8)}</b><div>${L(`${q.p}回・${(q.n||0).toLocaleString()}ノーツ・${fmtDur(q.s||0)}`,`${q.p} plays, ${(q.n||0).toLocaleString()} notes, ${fmtDur(q.s||0)}`)}</div>
+      ${l.slice(0,12).map(([k,o])=>`<div class="strow1"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(h.get(k).title)}${o.n>1?` ×${o.n}`:''}</span><span style="color:${LAMPC[o.lp]||'var(--dim)'}">${LAMPS[o.lp]||''}</span><b>${(o.r*100).toFixed(1)}%</b></div>`).join('')}${l.length>12?`<div>${L(`ほか ${l.length-12}譜面`,`and ${l.length-12} more`)}</div>`:''}</div>`;}
+}
 /* ---------- settings screen ---------- */
 $('#setQ').oninput=e=>{setQ=e.target.value;buildSettings();};
 $('#outBtn2').onclick=()=>$('#outBtn').click();
@@ -4809,7 +4950,7 @@ importShared();
 /* ---------- data export / import ---------- */
 async function exportData(){
   let replays=[];try{replays=await DB.all('replays')||[];}catch(e){}
-  const data={app:'BeSmart',kind:'backup',v:1,date:new Date().toISOString(),rec:REC,fav:[...FAV],folders:FOLDERS,stats:STATS,ach:ACH,achc:ACHC,courses:COURSES,settings:S,presets:PRESETS,replays,memo:MEMO,goals:GOALS,daily:jget('daily',{}),listen:LISTEN,ir:IRID.pid?{pid:IRID.pid,secret:IRID.secret,name:IRID.name}:null};
+  const data={app:'BeSmart',kind:'backup',v:1,date:new Date().toISOString(),rec:REC,fav:[...FAV],folders:FOLDERS,tags:TAGS,stats:STATS,ach:ACH,achc:ACHC,courses:COURSES,settings:S,presets:PRESETS,replays,memo:MEMO,goals:GOALS,daily:jget('daily',{}),listen:LISTEN,ir:IRID.pid?{pid:IRID.pid,secret:IRID.secret,name:IRID.name}:null};
   const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
   const d=new Date(),p=n=>String(n).padStart(2,'0');
   const name=`besmart-backup-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`;
@@ -4897,7 +5038,7 @@ $('#impIn').onchange=async e=>{
 $('#impCancel').onclick=()=>{impData=null;show('#impDlg',false);};
 $('#impGo').onclick=async()=>{
   const d=impData;if(!d)return;const replace=$$('input[name=impMode]')[1].checked;
-  if(replace){REC=d.rec||{};FAV=new Set(d.fav||[]);FOLDERS=Array.isArray(d.folders)?d.folders:[];STATS=d.stats||{};ACH=d.ach||{};ACHC=d.achc||{};COURSES=Array.isArray(d.courses)?d.courses:[];try{await DB.clear('replays');}catch(e){}}
+  if(replace){REC=d.rec||{};FAV=new Set(d.fav||[]);FOLDERS=Array.isArray(d.folders)?d.folders:[];TAGS={};STATS=d.stats||{};ACH=d.ach||{};ACHC=d.achc||{};COURSES=Array.isArray(d.courses)?d.courses:[];try{await DB.clear('replays');}catch(e){}}
   else{
     for(const k in d.rec)REC[k]=mergeRecOne(REC[k],d.rec[k]);
     (d.fav||[]).forEach(x=>FAV.add(x));
@@ -4916,7 +5057,8 @@ $('#impGo').onclick=async()=>{
   if(d.memo&&typeof d.memo==='object'){for(const k in d.memo)if(replace||!MEMO[k])MEMO[k]=d.memo[k];memoSave();}
   if(d.goals&&typeof d.goals==='object'){for(const k in d.goals)if(replace||!GOALS[k])GOALS[k]=d.goals[k];goalsSave();}
   if(d.daily&&typeof d.daily==='object'){const D=jget('daily',{});if((d.daily.best||0)>(D.best||0)||replace)jset('daily',Object.assign({},D,{streak:d.daily.streak,best:Math.max(D.best||0,d.daily.best||0),last:d.daily.last,total:Math.max(D.total||0,d.daily.total||0)}));}
-  saveRec();saveFav();saveFolders();saveStats();saveAch();try{localStorage.setItem(LSK+'achc',JSON.stringify(ACHC));}catch(e){}saveCourses();impData=null;show('#impDlg',false);
+  for(const t in (d.tags||{}))if(Array.isArray(d.tags[t]))TAGS[t]=[...new Set([...(TAGS[t]||[]),...d.tags[t]])];
+  saveTags();saveRec();saveFav();saveFolders();saveStats();saveAch();try{localStorage.setItem(LSK+'achc',JSON.stringify(ACHC));}catch(e){}saveCourses();impData=null;show('#impDlg',false);
   toast(L(`読み込みました（記録 ${Object.keys(d.rec).length}件・リプレイ ${nr}件）`,`Imported (${Object.keys(d.rec).length} records, ${nr} replays)`));
   buildSettings();renderPwaBox();if(typeof applyPhosphor==='function')applyPhosphor();
 };
@@ -5486,19 +5628,8 @@ async function startPlay(meta,mode){
       }
       if(bufCache.size>3000)bufCache.clear();
       if(S.bga==='on'){
-        const bids=new Set([...base.bga,...base.poor,...base.layer].map(b=>b.id));bids.add('00');
-        for(const id of bids){const nm=base.P.bmp[id];if(!nm)continue;let f=ix.resolve(meta.dir,nm);if(!f)continue;
-          if(/\.(mpg|mpeg|avi|wmv|mp4|webm|m4v|mov|m1v|m2v|ogv)$/i.test(f.n)){
-            // video BGA: browsers play mp4/webm; for mpg/wmv etc. use a same-named mp4/webm if the song includes one
-            if(!/\.(mp4|webm|m4v|mov|ogv)$/i.test(f.n)){const stem=nm.replace(/\.[^.]+$/,'');f=ix.resolve(meta.dir,stem+'.mp4')||ix.resolve(meta.dir,stem+'.webm')||ix.resolve(meta.dir,stem+'.m4v');if(!f)continue;}
-            const vkey='v|'+meta.archiveId+'|'+f.n;
-            if(!imgCache.has(vkey))imgCache.set(vkey,f.get().then(ab=>loadVideo(new Blob([ab],{type:/webm$/i.test(f.n)?'video/webm':'video/mp4'}))).catch(()=>null));
-            const v=await imgCache.get(vkey);if(v)images[id]=v;continue;
-          }
-          const key=meta.archiveId+'|'+f.n;
-          if(!imgCache.has(key))imgCache.set(key,f.get().then(ab=>new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=URL.createObjectURL(new Blob([ab]));})).catch(()=>null));
-          const im=await imgCache.get(key);if(im)images[id]=im;}
-        for(const b of base.layer){const im=images[b.id];if(im&&!im._isVideo)layerKey(im);}
+        const bids=new Set([...base.bga,...base.poor,...base.layer,...(base.layer2||[])].map(b=>b.id));bids.add('00');
+        await bgaLoad(meta.archiveId,meta.dir,ix,base,bids,images);
         if(imgCache.size>400)imgCache.clear();
       }
       setLoad(fail?L(`準備完了（読めなかった音声 ${fail}件）`,`Ready (${fail} sounds could not be read)`):L('準備完了','Ready'),1);
@@ -5673,9 +5804,10 @@ function startGame(chart,buffers,images,o){
     gauges,cur,startGauge:o.course&&o.course.carry?o.course.carry.startGauge:o.opts.gauge,failed:false,
     autoLanes,laneIdx:Array(chart.M.lanes).fill(0),mineIdx:Array(chart.M.lanes).fill(0),laneLast:Array(chart.M.lanes).fill(null),
     pressed:Array(chart.M.lanes).fill(false),beam:Array(chart.M.lanes).fill(-9),bombs:[],judge:null,fs:{f:0,s:0},dts:[],glog:[],
-    rafT:[],drawT:[],lastDraw:0,bgmIdx:0,autoIdx:0,bgaIdx:0,layerIdx:0,poorIdx:0,curBga:null,curLayer:null,curPoor:null,poorUntil:0,
+    rafT:[],drawT:[],lastDraw:0,bgmIdx:0,autoIdx:0,bgaIdx:0,layerIdx:0,layer2Idx:0,curLayer2:null,poorIdx:0,curBga:null,curLayer:null,curPoor:null,poorUntil:0,
     rec:[],repIdx:0,t0ms:performance.now(),khint:(!o.auto&&!o.replay&&!o.viewer&&totalPlays()<5)?performance.now():0,khintTouch:matchMedia('(pointer:coarse)').matches,ended:false,paused:false,drawIdx:0,playing:{},lastFrame:0,
     record:!o.auto&&!o.practice&&!o.replay&&!o.viewer&&!o.tutorial&&!o.course&&!o.reduced&&!(o.opts.playRate&&o.opts.playRate!==1&&!o.practice),reduced:!!o.reduced,celebrate:null,ls:[],ks:{}};
+  G.wMax=G.W.BD;if(chart.exrank){const wc={};for(const n of chart.notes)if(n.jr){n.W=wc[n.jr]||(wc[n.jr]=judgeWindows(chart.rank,n.jr,o.opts.expand,o.opts.judgeBase,chart.mode));G.wMax=Math.max(G.wMax,n.W.BD);}}
   {const tm=new Map();for(const n of chart.notes){if(n.mine)continue;const k=Math.round(n.time*1000);tm.set(k,(tm.get(k)||0)+1);}for(const n of chart.notes)n.ch=!n.mine&&tm.get(Math.round(n.time*1000))>1;}
   if(startT!=null){G.bgmIdx=chart.bgm.findIndex(b=>b.time>=startT-0.001);if(G.bgmIdx<0)G.bgmIdx=chart.bgm.length;
     G.autoIdx=chart.notes.findIndex(n=>n.time>=startT-0.001);if(G.autoIdx<0)G.autoIdx=chart.notes.length;
@@ -5842,7 +5974,8 @@ function applyJudge(j,dt,lane){
   if(j==='PR'||j==='KP'||j==='BD')G.poorUntil=performance.now()+600;
   gaugeApply(j);
 }
-const judgeOf=a=>a<=G.W.PG?'PG':a<=G.W.GR?'GR':a<=G.W.GD?'GD':'BD';
+const judgeOf=(a,w)=>{w=w||G.W;return a<=w.PG?'PG':a<=w.GR?'GR':a<=w.GD?'GD':'BD';};
+const jW=n=>n&&n.W||G.W;
 
 function keysoundFor(lane,t,n){
   if(n&&n.time-t<1.0)return n.id;
@@ -5864,20 +5997,20 @@ function press(lane,src,tOv){
   for(;i<list.length;i++){const x=list[i];if(x.state===4&&t<x.et){x.state=1;if(!G.ksAuto)playSound(x.id,0,'key');return;}if(x.state===0){n=x;break;}}
   const alg=G.opts.judgeAlg||'lowest';
   if(n&&alg!=='lowest'){
-    const lim=G.W.BD*G.rate;let best=null;
-    for(let j=i;j<list.length;j++){const x=list[j];if(x.time-t>lim)break;if(x.state!==0)continue;const ad=Math.abs(t-x.time)/G.rate;if(ad>G.W.BD)continue;
+    const lim=(G.wMax||G.W.BD)*G.rate;let best=null;
+    for(let j=i;j<list.length;j++){const x=list[j];if(x.time-t>lim)break;if(x.state!==0)continue;const ad=Math.abs(t-x.time)/G.rate;if(ad>jW(x).BD)continue;
       if(alg==='duration'){if(!best||ad<Math.abs(t-best.time)/G.rate)best=x;}
-      else if(alg==='combo'){if(ad<=G.W.GD){best=x;break;}}}
+      else if(alg==='combo'){if(ad<=jW(x).GD){best=x;break;}}}
     if(best)n=best;
   }
   if(!G.ksAuto&&!(n&&n.ksp)){const id=keysoundFor(lane,t,n);if(id)playSound(id,0,'key');}
   if(!n)return;
-  const dt=(t-n.time)/G.rate;
-  if(Math.abs(dt)<=G.W.BD){G.lastHit={lane,t:performance.now()};
-    const j=judgeOf(Math.abs(dt));JK=n.ch?'chord':'tap';applyJudge(j,dt,lane);JK='tap';
+  const dt=(t-n.time)/G.rate,w=jW(n);
+  if(Math.abs(dt)<=w.BD){G.lastHit={lane,t:performance.now()};
+    const j=judgeOf(Math.abs(dt),w);JK=n.ch?'chord':'tap';applyJudge(j,dt,lane);JK='tap';
     if(n.et!=null){n.state=1;n.hj=j;}else{n.state=2;n.ej=dt<0&&(j==='BD'||j==='GD')?1:0;}
     G.laneLast[lane]=n.id;
-  }else if(dt<-G.W.BD&&dt>=-G.W.KP)applyJudge('KP',null,null);
+  }else if(dt<-w.BD&&dt>=-w.KP)applyJudge('KP',null,null);
 }
 function release(lane,src,tOv){
   if(!G||!G.pressed[lane])return;
@@ -5889,12 +6022,12 @@ function release(lane,src,tOv){
   const list=G.chart.laneNotes[lane];let n=null;
   for(let i=G.laneIdx[lane];i<list.length;i++){if(list[i].state===1){n=list[i];break;}if(list[i].state===0)break;}
   if(!n)return;
-  const dt=(t-n.et)/G.rate;
+  const dt=(t-n.et)/G.rate,w=jW(n);
   if(G.lnmode==='ln'){
-    if(dt<-G.W.BD){n.state=2;breakLN(n,lane);}else{n.state=2;if(G.ks){const k=G.ks.ln||(G.ks.ln=[0,0,0,0,0]);k[0]++;}}
+    if(dt<-w.BD){n.state=2;breakLN(n,lane);}else{n.state=2;if(G.ks){const k=G.ks.ln||(G.ks.ln=[0,0,0,0,0]);k[0]++;}}
   }else{
-    JK='ln';if(dt<-G.W.BD){if(G.lnmode==='hcn')n.state=4;else{n.state=2;applyJudge('PR',null,lane);}}
-    else{applyJudge(judgeOf(Math.abs(dt)),dt,lane);n.state=2;}JK='tap';
+    JK='ln';if(dt<-w.BD){if(G.lnmode==='hcn')n.state=4;else{n.state=2;applyJudge('PR',null,lane);}}
+    else{applyJudge(judgeOf(Math.abs(dt),w),dt,lane);n.state=2;}JK='tap';
   }
 }
 function breakLN(n,lane){
@@ -5913,15 +6046,16 @@ function update(){
   if(!G.noSound)schedSound(at);
   const dtime=t+S.vofs/1000;
   while(G.bgaIdx<c.bga.length&&c.bga[G.bgaIdx].time<=dtime){const ev=c.bga[G.bgaIdx],im=G.images[ev.id];if(im){if(G.curVid&&G.curVid.v!==im){try{G.curVid.v.pause();}catch(e){}G.curVid=null;}G.curBga=im;if(im._isVideo)G.curVid={v:im,te:ev.time};}G.bgaIdx++;}
-  while(G.layerIdx<c.layer.length&&c.layer[G.layerIdx].time<=dtime){G.curLayer=G.images[c.layer[G.layerIdx].id]||null;G.layerIdx++;}
+  while(G.layerIdx<c.layer.length&&c.layer[G.layerIdx].time<=dtime){const im=G.images[c.layer[G.layerIdx].id]||null;swVid('layVid',im,c.layer[G.layerIdx].time);G.curLayer=im;G.layerIdx++;}
+  if(c.layer2)while(G.layer2Idx<c.layer2.length&&c.layer2[G.layer2Idx].time<=dtime){const im=G.images[c.layer2[G.layer2Idx].id]||null;swVid('lay2Vid',im,c.layer2[G.layer2Idx].time);G.curLayer2=im;G.layer2Idx++;}
   while(G.poorIdx<c.poor.length&&c.poor[G.poorIdx].time<=dtime){G.curPoor=G.images[c.poor[G.poorIdx].id]||null;G.poorIdx++;}
   if(G.replay){const ev=G.replay.events;while(G.repIdx<ev.length&&ev[G.repIdx][0]<=t){const [et,l,d]=ev[G.repIdx++];if(d)press(l,'rep',et);else release(l,'rep',et);}}
-  const W=G.W,R=G.rate;
+  const R=G.rate;let W=G.W;
   for(let lane=0;lane<c.M.lanes;lane++){
     const list=c.laneNotes[lane];let i=G.laneIdx[lane];
     const auto=G.autoLanes.has(lane);
     while(i<list.length){
-      const n=list[i];
+      const n=list[i];W=n.W||G.W;
       if(n.state===2){i++;continue;}
       if(auto){
         if(n.state===0&&n.time<=t){JK='auto';applyJudge('PG',0,lane);JK='tap';G.beam[lane]=now;G.laneLast[lane]=n.id;n.state=n.et!=null?1:2;if(n.state===2){i++;continue;}}
@@ -5958,12 +6092,14 @@ function update(){
 /* ---------- drawing ---------- */
 function hexA(hex,a){const n=parseInt(hex.slice(1),16);const r=hex.length===4?[(n>>8&15)*17,(n>>4&15)*17,(n&15)*17]:[n>>16&255,n>>8&255,n&255];return `rgba(${r[0]},${r[1]},${r[2]},${a})`;}
 function curBpmAt(segs,t){let r=segs[0].r;for(const s of segs){if(s.t<=t){if(s.r>0)r=s.r;}else break;}return r*60;}
+/* #SPEED (channel SP): spacing of all notes, changing smoothly between the points */
+function speedAt(sp,b){if(!sp)return 1;const i=segSearch(sp,'b',b),a=sp[i],n=sp[i+1];if(b<=a.b||!n)return a.v;return a.v+(n.v-a.v)*(b-a.b)/Math.max(1e-9,n.b-a.b);}
 function curScroll(sc,b){return sc[segSearch(sc,'b',b)].s;}
 function coverFrac(){return (S.suddenOn?S.sudden/100:0)+(S.hiddenOn?S.hidden/100:0);}
 function effHS(){if(!S.fhs)return S.hs;return Math.max(0.25,(1-coverFrac())*4000/S.green);}
 function animHS(){const tg=effHS(),ms=+S.hsAnim||0;if(!G||ms<=0){if(G)G.hsA=null;return tg;}const now=performance.now();
   if(!G.hsA){G.hsA={v:tg,t:now};return tg;}const a=G.hsA,dt=now-a.t;a.t=now;a.v+=(tg-a.v)*Math.min(1,dt/ms*3);if(Math.abs(tg-a.v)<1e-3)a.v=tg;return a.v;}
-function ppb(){const f=G.ppbFix;return animHS()*L_.len*0.1*(f?150/f:1);}
+function ppb(){const f=G.ppbFix;return animHS()*L_.len*0.1*(f?150/f:1)*Math.max(1e-4,G.spd==null?1:G.spd);}
 function greenNum(t){const b=timeToBeat(G.chart.segs,t),s=Math.abs(curScroll(G.chart.sc,b))||1;return Math.round((1-coverFrac())*L_.len/(ppb()*curBpmAt(G.chart.segs,t)/60*s)*1000);}
 function trunc(s,maxW){let o=s;while(o.length>1&&g.measureText(o).width>maxW)o=o.slice(0,-1);return o===s?s:o+'…';}
 /* BMS layer images use pure black as the transparent colour: make a keyed copy once per image */
@@ -5972,7 +6108,7 @@ function layerKey(im){if(!im||im._isVideo)return null;if(im._key!==undefined)ret
     const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
     const d=x.getImageData(0,0,w,h),a=d.data;for(let i=0;i<a.length;i+=4)if(a[i]<=4&&a[i+1]<=4&&a[i+2]<=4)a[i+3]=0;x.putImageData(d,0,0);im._key=cv;}
   catch(e){im._key=null;}return im._key;}
-function drawImg(im,x,y,w,h,alpha){if(im._isVideo){if(im.readyState<2)return;im={_v:im,width:im.videoWidth||16,height:im.videoHeight||9};}const src=im._v||im;g.globalAlpha=alpha;
+function drawImg(im,x,y,w,h,alpha){if(im._isVideo){if(im.readyState<2)return;im={_v:im._cv||im,width:im.videoWidth||16,height:im.videoHeight||9};}const src=im._v||im;g.globalAlpha=alpha;
   if(S.bgaFit==='full'){g.drawImage(src,x,y,w,h);}
   else{let s=Math.min(w/im.width,h/im.height);if(S.bgaFit==='int'){s=s>=1?Math.floor(s):s;g.imageSmoothingEnabled=false;}g.drawImage(src,x+(w-im.width*s)/2,y+(h-im.height*s)/2,im.width*s,im.height*s);g.imageSmoothingEnabled=true;}
   g.globalAlpha=1;}
@@ -5989,17 +6125,18 @@ function quad(x,y,w,h){
 }
 
 function draw(){
-  const c=G.chart,t=songTime()+S.vofs/1000,beat=timeToBeat(c.segs,t),cd=beatToDisp(c.sc,beat);
+  const c=G.chart,t=songTime()+S.vofs/1000,beat=timeToBeat(c.segs,t),cd=beatToDisp(c.sc,beat);G.spd=c.sp?speedAt(c.sp,beat):1;
   const nowMs=performance.now();
   g.setTransform(dpr,0,0,dpr,0,0);
   const PP=gpal(),CL=CLASSIC(),NE=NEON(),FL=CL||NE;g.fillStyle=PP.bg;g.fillRect(0,0,W,H);
   const {xs,ws,judgeY,colors,areaX,areaW,len}=L_;
   setupPersp();
   if(S.bga==='on'&&!G.viewer){
-    const poor=nowMs<G.poorUntil?(G.curPoor||G.images['00']||null):null;
+    const pm=c.P&&c.P.poorbga||0,poor0=nowMs<G.poorUntil&&pm!==2?(G.curPoor||G.images['00']||null):null,poor=pm===1?null:poor0;
     const im=poor||G.curBga;
     if(L_.bga){g.fillStyle='#0a0a10';g.fillRect(L_.bga.x,L_.bga.y,L_.bga.w,L_.bga.h);if(im)drawImg(im,L_.bga.x,L_.bga.y,L_.bga.w,L_.bga.h,1);
-      if(G.curLayer&&!poor){const lk=layerKey(G.curLayer);if(lk)drawImg(lk,L_.bga.x,L_.bga.y,L_.bga.w,L_.bga.h,1);else{g.globalCompositeOperation='lighter';drawImg(G.curLayer,L_.bga.x,L_.bga.y,L_.bga.w,L_.bga.h,1);g.globalCompositeOperation='source-over';}}}
+      const b=L_.bga,lay=q=>{if(!q)return;const lk=layerKey(q);if(lk)drawImg(lk,b.x,b.y,b.w,b.h,1);else{g.globalCompositeOperation='lighter';drawImg(q,b.x,b.y,b.w,b.h,1);g.globalCompositeOperation='source-over';}};
+      if(!poor){lay(G.curLayer);lay(G.curLayer2);if(pm===1)lay(poor0);}}
     else if(im){drawImg(im,0,0,W,H,S.bgaA);}
   }
   g.fillStyle=PP.bg;g.globalAlpha=(S.bga==='on'&&!L_.bga&&!G.viewer)?S.laneA:1;quad(areaX,0,areaW,judgeY);g.fillRect(areaX,judgeY,areaW,H-judgeY);g.globalAlpha=1;
@@ -6228,7 +6365,7 @@ function loopBattle(ts){
   pollPads(padHandler);
   for(let i=0;i<2;i++){bAct(i);if(!G.paused&&!G.ended)update();}
   if(BT.P[0].ended&&!BT.P[1].ended){bAct(0);schedSound(audioTime());}
-  bAct(0);if(G.curVid)syncVideo();
+  bAct(0);syncVideo();
   if(BT.P.some(p=>!p.ended)||performance.now()-Math.max(...BT.P.map(p=>p.endAt||0))<1200){
     g.setTransform(dpr,0,0,dpr,0,0);
     for(let i=0;i<2;i++){bAct(i);const x0=i?W/2:0;
@@ -6249,7 +6386,7 @@ function loop(ts){
   pollPads(padHandler);
   if(!G.paused&&!G.ended&&!G.wait)update();
   if(GHOST&&G&&!G.ended){const m=G;if(m.paused)GHOST.lastFrame=0;else{GHOST.clock0=m.clock0;GHOST.T0=m.T0;G=GHOST;try{if(!G.ended)update();}finally{G=m;}}}
-  if(G&&G.curVid)syncVideo();
+  if(G)syncVideo();
   const live=!G.ended||(G.celebrate&&performance.now()-G.celebrate.t<1850);
   if(G&&live){
     const tgt=S.eco?30:S.fps==='auto'?0:+S.fps;
@@ -6271,7 +6408,7 @@ function pracLoop(){
   G.laneIdx.fill(0);G.mineIdx.fill(0);G.drawIdx=0;G.pressed.fill(false);hold.clear();
   const idx=(arr,f)=>{const i=arr.findIndex(f);return i<0?arr.length:i;};
   G.bgmIdx=idx(c.bgm,b=>b.time>=st-0.001);G.autoIdx=idx(c.notes,n=>n.time>=st-0.001);
-  stopVideos();G.bgaIdx=0;G.layerIdx=0;G.poorIdx=0;G.curBga=null;G.curLayer=null;G.curPoor=null;
+  stopVideos();G.bgaIdx=0;G.layerIdx=0;G.layer2Idx=0;G.curLayer2=null;G.poorIdx=0;G.curBga=null;G.curLayer=null;G.curPoor=null;
   for(const k in G.counts)G.counts[k]=0;G.combo=0;G.judged=0;G.dts=[];G.fs={f:0,s:0};G.glog=[];G.glogA=[];G.judge=null;G.bombs=[];
   G.gauges=JSON.parse(JSON.stringify(G.pracG));
   G.pracLoops++;bumpC('lp');
@@ -6472,6 +6609,7 @@ function renderRec(){
     <div class="hlp">${L('プレイ記録（オートやリプレイは数えません）','Play stats (autoplay and replays are not counted)')}</div>
     <div class="stt">${cell(L('今日','Today'),t)}${cell(L('7日間','7 days'),w)}${cell(L('累計','Total'),all)}</div>
     <canvas class="graph" id="recDays" style="height:90px"></canvas>
+    <div id="recCal"></div>
     <button class="pri" id="statOpen" style="margin:10px 0 4px">${L('📊 詳しい統計を見る（キー別・モード別など）','📊 Detailed statistics (per key, per mode…)')}</button>
     <div class="hlp" style="margin-top:10px">${L('ノーツレーダー（得意・苦手）','Notes radar (strengths)')}</div>
     <div id="recRadar"></div>
@@ -6482,7 +6620,7 @@ function renderRec(){
   $('#recGloss').onclick=openGloss;
   const sel=$('#recSrc');sel.value=TABLES.some(T=>T.url===src)?src:'';
   sel.onchange=()=>{S.recSrc=sel.value;saveS();renderDist();};
-  renderDist();renderRadar();{const so=$('#statOpen');if(so)so.onclick=openStats;}
+  renderCal();renderDist();renderRadar();{const so=$('#statOpen');if(so)so.onclick=openStats;}
   requestAnimationFrame(()=>{
     const cv=$('#recDays');if(!cv)return;const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;const x=cv.getContext('2d');x.scale(d,d);
     const ks=[];for(let i=13;i>=0;i--)ks.push(dayKey(Date.now()-i*86400000));const v=ks.map(k=>(STATS[k]||{}).p||0),mx=Math.max(1,...v);
@@ -6520,7 +6658,7 @@ function viewerSeek(t){
   G.laneIdx.fill(0);G.mineIdx.fill(0);G.drawIdx=0;
   const idx=(arr,f)=>{const i=arr.findIndex(f);return i<0?arr.length:i;};
   G.bgmIdx=idx(c.bgm,b=>b.time>=t);G.autoIdx=idx(c.notes,n=>n.time>=t);
-  stopVideos();G.bgaIdx=0;G.layerIdx=0;G.poorIdx=0;G.curBga=null;G.curLayer=null;
+  stopVideos();G.bgaIdx=0;G.layerIdx=0;G.layer2Idx=0;G.curLayer2=null;G.poorIdx=0;G.curBga=null;G.curLayer=null;
   G.combo=combo;G.counts.PG=combo;G.judged=combo;
   G.T0=t+G.ofs/1000;G.clock0=actx.currentTime+(G.paused?0:0.05);
   resumeTails(G.T0,true);
@@ -6899,15 +7037,62 @@ function loadVideo(blob){return new Promise(res=>{
   v.onloadeddata=()=>fin(v);v.onerror=()=>fin(null);setTimeout(()=>fin(v.readyState>=2?v:null),10000);
   v._isVideo=true;v.src=URL.createObjectURL(blob);try{v.load();}catch(e){}
 });}
-function syncVideo(){
-  const cv=G.curVid;if(!cv)return;const v=cv.v;
-  const exp=songTime()-cv.te;
-  if(G.paused||G.ended||exp<0||(v.duration&&exp>=v.duration)){if(!v.paused)v.pause();if(exp>=0&&v.duration&&exp<v.duration&&Math.abs(v.currentTime-exp)>0.05&&G.paused){try{v.currentTime=exp;}catch(e){}}return;}
-  if(v.playbackRate!==G.rate)v.playbackRate=G.rate;
+function syncOne(cv,now,stop,rate){
+  const v=cv.v,exp=now-cv.te;
+  if(stop||exp<0||(v.duration&&exp>=v.duration)){if(!v.paused)v.pause();if(exp>=0&&v.duration&&exp<v.duration&&Math.abs(v.currentTime-exp)>0.05&&stop){try{v.currentTime=exp;}catch(e){}}return;}
+  if(v.playbackRate!==rate)v.playbackRate=rate;
   if(Math.abs(v.currentTime-exp)>0.25){try{v.currentTime=exp;}catch(e){}}
   if(v.paused){const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{});}
 }
-function stopVideos(){if(G&&G.curVid){try{G.curVid.v.pause();}catch(e){}}if(G)G.curVid=null;}
+const VKEYS=['curVid','layVid','lay2Vid'];
+function syncVideo(){for(const k of VKEYS)if(G[k])syncOne(G[k],songTime(),G.paused||G.ended,G.rate);}
+function swVid(k,im,te){const o=G[k];if(o&&o.v!==im){try{o.v.pause();}catch(e){}}G[k]=im&&im._isVideo?{v:im,te}:null;}
+function stopVideos(){if(G)for(const k of VKEYS){if(G[k])try{G[k].v.pause();}catch(e){}G[k]=null;}}
+/* movies the browser cannot play (mpg / wmv / avi): decoded in a worker, used like a <video> */
+const OV={w:null,n:0,m:new Map(),use:0,bad:false};
+function ovWorker(){if(OV.w)return OV.w;const w=OV.w=new Worker('vendor/vdec/vdec-worker.js');
+  w.onmessage=e=>{const d=e.data,v=OV.m.get(d.id);if(!v)return;
+    if(d.k==='open'){v.ready=true;v.videoWidth=d.w;v.videoHeight=d.h;v.duration=d.dur>1?d.dur:0;}
+    else if(d.k==='fail'){v.fail=true;v.q.length=0;v.out=0;if(v.first)v.first(false);}
+    else if(d.gen===v.gen){v.out=Math.max(0,v.out-1);if(d.k==='end'){v.end=true;v.out=0;if(v.real>0)v.duration=v.real+0.04;}else{v.q.push(d);v.edge=v.real=d.t;if(!v.readyState)v.paint(v.q[0]);if(v.first)v.first(true);}}};
+  w.onerror=()=>{OV.bad=true;for(const v of OV.m.values()){v.fail=true;if(v.first)v.first(false);}};
+  return w;}
+class OldVideo{
+  constructor(blob){Object.assign(this,{_isVideo:true,blob,id:++OV.n,readyState:0,videoWidth:0,videoHeight:0,duration:0,paused:true,q:[],out:0,gen:0,edge:-1,end:false,ct:0,at:0,rt:1,cv:document.createElement('canvas'),open:false});this.x=this.cv.getContext('2d');}
+  get playbackRate(){return this.rt;}set playbackRate(r){this.ct=this.currentTime;this.at=performance.now();this.rt=r;}
+  get currentTime(){return this.paused?this.ct:this.ct+(performance.now()-this.at)/1000*this.rt;}
+  set currentTime(t){this.ct=Math.max(0,t);this.at=performance.now();}
+  play(){if(this.paused){this.at=performance.now();this.paused=false;}return Promise.resolve();}
+  pause(){this.ct=this.currentTime;this.paused=true;}
+  ensure(){if(this.open||this.fail)return;this.open=true;this.gen++;this.q=[];this.out=0;this.edge=-1;this.end=false;
+    const live=[...OV.m.values()].filter(v=>v.open&&v!==this).sort((a,b)=>a.used-b.used);while(live.length>=3){const o=live.shift();o.open=false;OV.w.postMessage({k:'close',id:o.id});OV.m.delete(o.id);}
+    OV.m.set(this.id,this);const w=ovWorker(),g0=this.gen;this.opening=this.blob.arrayBuffer().then(ab=>{if(!this.open||g0!==this.gen)return;w.postMessage({k:'open',id:this.id,ab},[ab]);this.opening=null;this.ask();});}
+  ask(){const w=OV.w,t=this.currentTime;while(!this.end&&this.out+this.q.length<6){this.out++;w.postMessage({k:'get',id:this.id,gen:this.gen,skip:t-0.05});}}
+  paint(f){if(this.cv.width!==f.w||this.cv.height!==f.h){this.cv.width=f.w;this.cv.height=f.h;this.videoWidth=f.w;this.videoHeight=f.h;}this.x.putImageData(new ImageData(f.b,f.w,f.h),0,0);this.shown=f.t;this.readyState=4;}
+  get _cv(){ // called when drawing: show the frame for the current time and keep a few frames ready
+    this.used=++OV.use;if(this.fail)return this.cv;if(!this.open){this.ensure();return this.cv;}if(this.opening)return this.cv;
+    const t=this.currentTime,q=this.q;
+    if((t<(this.shown!=null?this.shown:this.sk||0)-0.3&&!(q.length&&q[0].t<=t))||(!this.end&&t>Math.max(this.edge,this.sk||0)+2)){this.gen++;q.length=0;this.out=1;this.end=false;this.edge=t;this.sk=t;this.shown=null;OV.w.postMessage({k:'seek',id:this.id,gen:this.gen,t});return this.cv;}
+    let f=null;while(q.length&&(q[0].t<=t+0.004||(this.shown==null&&!f)))f=q.shift();if(f)this.paint(f);this.ask();return this.cv;}
+}
+function loadOldVideo(blob){return new Promise(res=>{if(OV.bad||typeof Worker==='undefined'||typeof WebAssembly==='undefined'){res(null);return;}
+  const v=new OldVideo(blob);let done=false;const fin=ok=>{if(done)return;done=true;v.first=null;res(ok?v:null);};v.first=fin;setTimeout(()=>fin(v.readyState>=2),15000);try{v.ensure();}catch(e){fin(false);}});}
+const RX_VID=/\.(mpg|mpeg|avi|wmv|asf|mp4|webm|m4v|mov|m1v|m2v|ogv|flv)$/i,RX_VNAT=/\.(mp4|webm|m4v|mov|ogv)$/i;
+/* load the pictures and movies used by the BGA events of a chart */
+async function bgaLoad(arcId,dir,ix,base,ids,out,alive){
+  const cached=(k,fn)=>{if(!imgCache.has(k))imgCache.set(k,fn().catch(()=>null));return imgCache.get(k);};
+  const one=async nm=>{let f=ix.resolve(dir,nm);if(!f)return null;
+    if(RX_VID.test(f.n)){let v=null;
+      if(!RX_VNAT.test(f.n)){const st=nm.replace(/\.[^.]+$/,''),a=['.mp4','.webm','.m4v'].map(x=>ix.resolve(dir,st+x)).find(y=>y&&RX_VNAT.test(y.n));
+        if(!a)return cached('v|'+arcId+'|'+f.n,()=>f.get().then(ab=>loadOldVideo(new Blob([ab]))));f=a;}
+      return cached('v|'+arcId+'|'+f.n,()=>f.get().then(ab=>loadVideo(new Blob([ab],{type:/webm$/i.test(f.n)?'video/webm':'video/mp4'}))));}
+    return cached(arcId+'|'+f.n,()=>f.get().then(ab=>new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=URL.createObjectURL(new Blob([ab]));})));};
+  const cr=base.P.crops||{};
+  for(const id of ids){if(alive&&!alive())return;const c=cr[id],nm=base.P.bmp[c?c.of:id];if(!nm)continue;let im=await one(nm);if(!im)continue;
+    if(c&&!im._isVideo){const cv=document.createElement('canvas');cv.width=cv.height=256;try{cv.getContext('2d').drawImage(im,c.x,c.y,c.w,c.h,c.dx,c.dy,c.w,c.h);im=cv;}catch(e){}}
+    out[id]=im;}
+  for(const b of [...base.layer,...(base.layer2||[])]){const im=out[b.id];if(im&&!im._isVideo)layerKey(im);}
+}
 function computeLamp(agg){
   const c=agg||G.counts;
   const cleared=t=>{const s=G.gauges[t];return GT[t].surv?!s.dead:s.v>=GT[t].border;};

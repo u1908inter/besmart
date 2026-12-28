@@ -1,7 +1,7 @@
 /* BeSmart service worker: offline cache + Android share target */
-const CACHE = 'besmart-v8';
+const CACHE = 'besmart-v9';
 const SHELL = ['./', './index.html', './unrar.js', './unrar.wasm', './unrar-worker.js', './vendor/sql-wasm.js', './vendor/sql-wasm.wasm', './la/libarchive.js', './la/worker-bundle.js', './la/libarchive.wasm',
-  './vendor/ogg-vorbis-decoder.min.js', './vendor/ogg-opus-decoder.min.js', './songs/BeSmartPV.zip', './songs/PQ2_Grass.zip', './songs/PQ2_Desert.zip', './songs/PQ2_Boss1.zip', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
+  './vendor/ogg-vorbis-decoder.min.js', './vendor/ogg-opus-decoder.min.js', './vendor/vdec/vdec-worker.js', './vendor/vdec/vdec.wasm', './songs/BeSmartPV.zip', './songs/PQ2_Grass.zip', './songs/PQ2_Desert.zip', './songs/PQ2_Boss1.zip', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   // cache: 'reload' bypasses the browser HTTP cache so a new version is really fetched
